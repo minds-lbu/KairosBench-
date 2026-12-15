@@ -1,0 +1,8 @@
+[
+  {
+    "name": "postgres-monitoring",
+    "listen": "0.0.0.0:5432",
+    "upstream": "postgres-monitoring:5432",
+    "enabled": true
+  }
+]

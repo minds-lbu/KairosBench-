@@ -1,0 +1,11 @@
+{
+  "episodes": 20,
+  "seed": 42,
+  "best_off_the_shelf_per_config": [
+    {
+      "config": "C1",
+      "model": "passive_aggressive_scaled",
+      "f1": 0.7716535433070866
+    }
+  ]
+}

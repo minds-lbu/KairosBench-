@@ -1,0 +1,184 @@
+# Prometheus — RQ2 (resource efficiency) and RQ4 (saturation) collector.
+#
+# Two things here are load-bearing for the existing Grafana dashboard and for
+# docs/metrics.md; do not "clean them up":
+#
+#  1. job_name MUST stay `otel-collector` and `services-actuator`. The OTel
+#     metrics arrive already carrying a `job` label, so Prometheus renames it to
+#     `exported_job` on the otel-collector scrape — every latency/error panel
+#     selects on `exported_job`. The JVM panels select on `job="services-actuator"`.
+#  2. There is no cAdvisor DaemonSet: in Kubernetes cAdvisor is built into the
+#     kubelet, so we scrape /metrics/cadvisor via the API-server proxy. Those
+#     series are labelled (namespace, pod, container) rather than compose's
+#     `name`, so metric_relabel_configs synthesises `name=erp-ai-hybrid-<pod>`.
+#     That keeps the dashboard's container_*{name=~"erp-ai-hybrid.*"} panels and
+#     any published queries working unchanged across compose and k8s.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+  namespace: observability
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: prometheus
+rules:
+  - apiGroups: [""]
+    resources: [nodes, nodes/metrics, nodes/proxy, services, endpoints, pods]
+    verbs: [get, list, watch]
+  - nonResourceURLs: ["/metrics", "/metrics/cadvisor"]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: prometheus
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: prometheus
+subjects:
+  - kind: ServiceAccount
+    name: prometheus
+    namespace: observability
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: observability
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 5s
+
+    scrape_configs:
+      # OTLP metrics re-exported by the collector. Keeps the `exported_job` label.
+      - job_name: otel-collector
+        static_configs:
+          - targets: ["otel-collector.observability.svc.cluster.local:8889"]
+
+      # Spring Boot actuator. Pod-role SD (not a Service DNS name) so that when a
+      # service is scaled to N replicas every pod is scraped individually —
+      # a ClusterIP target would round-robin and silently corrupt the series.
+      - job_name: services-actuator
+        metrics_path: /actuator/prometheus
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [microservice]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: "true"
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            target_label: app
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: instance
+
+      # FastAPI AI layer exposes no actuator; its metrics arrive over OTLP via the
+      # collector. Nothing to scrape here — see the otel-collector job above.
+
+      # Per-container CPU/memory for ALL pods in both namespaces, from the
+      # kubelet's built-in cAdvisor.
+      - job_name: cadvisor
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          insecure_skip_verify: true
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        kubernetes_sd_configs:
+          - role: node
+        relabel_configs:
+          - action: labelmap
+            regex: __meta_kubernetes_node_label_(.+)
+          - target_label: __address__
+            replacement: kubernetes.default.svc:443
+          - source_labels: [__meta_kubernetes_node_name]
+            regex: (.+)
+            target_label: __metrics_path__
+            replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
+        metric_relabel_configs:
+          # Drop the pod-level cgroup rollups (empty `container`), keeping one
+          # series per real container — this is what compose's cAdvisor gave us.
+          - source_labels: [container]
+            regex: ^$
+            action: drop
+          # Synthesise compose's `name` label so existing dashboards/queries match.
+          - source_labels: [namespace, pod]
+            regex: (microservice|ai-services|observability);(.+)
+            target_label: name
+            replacement: erp-ai-hybrid-${2}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: observability
+  labels: { app: prometheus }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: prometheus }
+  template:
+    metadata:
+      labels: { app: prometheus }
+    spec:
+      serviceAccountName: prometheus
+      securityContext:
+        # prom/prometheus runs as nobody (65534); the PVC must be group-writable.
+        fsGroup: 65534
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v2.54.0
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            # Long enough to survive a full experiment matrix without eviction.
+            - --storage.tsdb.retention.time=15d
+            - --web.enable-lifecycle
+          ports:
+            - { name: http, containerPort: 9090 }
+          volumeMounts:
+            - { name: config, mountPath: /etc/prometheus }
+            - { name: data, mountPath: /prometheus }
+          readinessProbe:
+            httpGet: { path: /-/ready, port: 9090 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "2", memory: "1536Mi" }
+      volumes:
+        - name: config
+          configMap: { name: prometheus-config }
+        - name: data
+          persistentVolumeClaim: { claimName: prometheus-data }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: prometheus-data
+  namespace: observability
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: observability
+  labels: { app: prometheus }
+spec:
+  selector: { app: prometheus }
+  ports:
+    - { name: http, port: 9090, targetPort: 9090 }

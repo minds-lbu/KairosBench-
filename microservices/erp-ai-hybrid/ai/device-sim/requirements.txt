@@ -1,0 +1,11 @@
+fastapi==0.115.*
+uvicorn==0.30.*
+paho-mqtt==2.1.*
+confluent-kafka==2.5.*
+opentelemetry-distro==0.48b0
+opentelemetry-exporter-otlp==1.27.0
+opentelemetry-instrumentation-fastapi==0.48b0
+
+# NOTE: as in ai/rag-worker, opentelemetry-instrumentation-confluent-kafka is
+# deliberately absent. device-sim is the harness: it consumes actuation.results to
+# score decisions, and must not graft span links onto the system's traces.

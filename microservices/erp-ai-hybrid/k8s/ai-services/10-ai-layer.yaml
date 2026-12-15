@@ -1,0 +1,229 @@
+# The AI layer: knowledge -> rag -> llm, plus the async worker.
+#
+# Invariant #4: the sync path (llm-gateway -> rag-service) and the async path
+# (rag-worker -> rag-service) share ONE RAG pipeline. Benchmark 6 varies only the
+# communication pattern, so both arms below point at the same rag-service.
+#
+# The knowledge corpus is mounted from the `knowledge-corpus` ConfigMap, which the
+# deploy script generates from data/knowledge/*.md — the same files the compose
+# bind-mount served, so retrieval results are identical across both stacks.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: knowledge-service
+  namespace: ai-services
+  labels: { app: knowledge-service, tier: ai }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: knowledge-service }
+  template:
+    metadata:
+      labels: { app: knowledge-service, tier: ai }
+    spec:
+      containers:
+        - name: knowledge-service
+          image: erp-ai-hybrid-knowledge-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ai-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: knowledge-service }
+          ports: [{ name: http, containerPort: 8001 }]
+          volumeMounts:
+            - { name: corpus, mountPath: /data/knowledge, readOnly: true }
+          readinessProbe:
+            httpGet: { path: /health, port: 8001 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          # x-py-limits
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "1", memory: "384Mi" }
+      volumes:
+        - name: corpus
+          configMap: { name: knowledge-corpus }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: knowledge-service
+  namespace: ai-services
+  labels: { app: knowledge-service }
+spec:
+  selector: { app: knowledge-service }
+  ports: [{ name: http, port: 8001, targetPort: 8001 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-service
+  namespace: ai-services
+  labels: { app: rag-service, tier: ai }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: rag-service }
+  template:
+    metadata:
+      labels: { app: rag-service, tier: ai }
+    spec:
+      containers:
+        - name: rag-service
+          image: erp-ai-hybrid-rag-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ai-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: rag-service }
+          ports: [{ name: http, containerPort: 8002 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 8002 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "1", memory: "384Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-service
+  namespace: ai-services
+  labels: { app: rag-service }
+spec:
+  selector: { app: rag-service }
+  ports: [{ name: http, port: 8002, targetPort: 8002 }]
+---
+# Benchmark 6, Architecture B: consumes assist.requests from Kafka and drives the
+# same rag-service the sync path uses. No HTTP server, hence no probes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-worker
+  namespace: ai-services
+  labels: { app: rag-worker, tier: ai }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: rag-worker }
+  template:
+    metadata:
+      labels: { app: rag-worker, tier: ai }
+    spec:
+      initContainers:
+        # Do not start the consumer until Kafka is actually reachable.
+        #
+        # Without this, rag-worker boots before Kafka's DNS exists, rdkafka fails
+        # to resolve the broker, and by the time it recovers and joins the group the
+        # first assist.requests message is already sitting at offset 0 — which the
+        # consumer then SKIPS, because rdkafka defaults to auto.offset.reset=latest.
+        # The message is never processed and the caller polls PENDING forever.
+        # Observed exactly that on the first deploy. For Benchmark 6 this is the
+        # worst possible failure: it is silent, and the dropped requests would be
+        # recorded as async timeouts — i.e. the async arm would look worse than it
+        # is, in the headline sync-vs-async comparison.
+        - name: wait-for-kafka
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z kafka.microservice.svc.cluster.local 9092; do echo 'waiting for kafka'; sleep 2; done"]
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits: { cpu: "200m", memory: "64Mi" }
+      containers:
+        - name: rag-worker
+          image: erp-ai-hybrid-rag-worker:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ai-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: rag-worker }
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "1", memory: "384Mi" }
+---
+# The controlled baseline LLM: deterministic extraction + lognormal latency model.
+# Both are methodology features — tune via MOCK_LLM_* in ai-config, never in code.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-llm
+  namespace: ai-services
+  labels: { app: mock-llm, tier: ai }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: mock-llm }
+  template:
+    metadata:
+      labels: { app: mock-llm, tier: ai }
+    spec:
+      containers:
+        - name: mock-llm
+          image: erp-ai-hybrid-mock-llm:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ai-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: mock-llm }
+          ports: [{ name: http, containerPort: 8003 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 8003 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "1", memory: "384Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mock-llm
+  namespace: ai-services
+  labels: { app: mock-llm }
+spec:
+  selector: { app: mock-llm }
+  ports: [{ name: http, port: 8003, targetPort: 8003 }]
+---
+# Adapter in front of the real, self-hosted LLM (OpenAI-compatible). Points at the
+# in-cluster Ollama by default; override LOCAL_LLM_BASE_URL for vLLM/llama.cpp/TGI.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: local-llm
+  namespace: ai-services
+  labels: { app: local-llm, tier: ai }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: local-llm }
+  template:
+    metadata:
+      labels: { app: local-llm, tier: ai }
+    spec:
+      containers:
+        - name: local-llm
+          image: erp-ai-hybrid-local-llm:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ai-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: local-llm }
+          ports: [{ name: http, containerPort: 8004 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 8004 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "1", memory: "384Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: local-llm
+  namespace: ai-services
+  labels: { app: local-llm }
+spec:
+  selector: { app: local-llm }
+  ports: [{ name: http, port: 8004, targetPort: 8004 }]

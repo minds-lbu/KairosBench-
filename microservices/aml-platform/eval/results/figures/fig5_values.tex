@@ -1,0 +1,84 @@
+% Written by eval/runner/paper_values.py. Do not edit.
+%
+% Every number in sn-article.tex resolves through this file. A macro that
+% is absent here renders in the manuscript as a red [TBD: ...] marker and
+% is counted by check_placeholders.py, which is the intended behaviour for
+% a quantity no run has produced.
+%
+% run          : 20261105T161533Z-f7fbc5
+% commit       : 6b8804c7da03b50ab3eb4b9102532c7d6eaf217d  (DIRTY WORKING TREE)
+% trials scored: 9 of 9
+% macros       : 71
+% not produced : 0
+
+\newcommand{\achievedRequestRate}{74.3 [60.7--87.6]}
+\newcommand{\detectionLatency}{24.6 [14.4--35.4]}
+\newcommand{\egressDestinations}{\texttt{192.168.65.254:53} in 235 samples, \texttt{172.18.0.2:1273} in 42 samples and \texttt{34.49.170.206:443} in 2 samples}
+\newcommand{\egressMethod}{connection-tracking table read from a host-network pod every 60\,s, destinations classified against the cluster's own pod, service and node ranges}
+\newcommand{\egressWindow}{12 minutes}
+\newcommand{\failureCases}{9}
+\newcommand{\faultClassCount}{three}
+\newcommand{\faultClassList}{causal cascade, latency anomaly and resource anomaly}
+\newcommand{\lokiIngestRate}{2345 [1443--3036]}
+\newcommand{\narrationLatency}{51.0 [49.4--52.6]}
+\newcommand{\preconditionExcluded}{no}
+\newcommand{\promSampleRate}{1644 [1624--1662]}
+\newcommand{\rqOneFOneAllThree}{0.18 [0.00--0.40]}
+\newcommand{\rqOneFOneByClassAllThree}{0.29 [0.00--0.86] for causal cascade, 0.00 [0.00--0.00] for latency anomaly and 0.26 [0.00--0.55] for resource anomaly}
+\newcommand{\rqOneFOneByClassMetricsLogs}{0.71 [0.40--0.88] for causal cascade, 0.22 [0.22--0.22] for latency anomaly and 0.21 [0.00--0.40] for resource anomaly}
+\newcommand{\rqOneFOneByClassMetricsOnly}{0.80 [0.67--0.88] for causal cascade, 0.21 [0.00--0.40] for latency anomaly and 0.21 [0.00--0.40] for resource anomaly}
+\newcommand{\rqOneFOneGainPP}{-22.4}
+\newcommand{\rqOneFOneMetricsLogs}{0.38 [0.21--0.57]}
+\newcommand{\rqOneFOneMetricsOnly}{0.40 [0.21--0.62]}
+\newcommand{\rqOneIntervalOverlap}{the metrics only and metrics and logs intervals overlap and the metrics and logs and all three signals intervals overlap}
+\newcommand{\rqOneLatencyAllThree}{199.6 [59.8--419.4]}
+\newcommand{\rqOneLatencyMetricsLogs}{231.9 [149.4--321.4]}
+\newcommand{\rqOneLatencyMetricsOnly}{179.4 [85.4--282.4]}
+\newcommand{\rqOnePrecisionAllThree}{0.23 [0.06--0.47]}
+\newcommand{\rqOnePrecisionMetricsLogs}{0.56 [0.39--0.71]}
+\newcommand{\rqOnePrecisionMetricsOnly}{0.54 [0.32--0.73]}
+\newcommand{\rqOneRecallAllThree}{0.16 [0.02--0.37]}
+\newcommand{\rqOneRecallMetricsLogs}{0.32 [0.14--0.53]}
+\newcommand{\rqOneRecallMetricsOnly}{0.35 [0.16--0.56]}
+\newcommand{\rqOneWeakestClasses}{latency anomaly and resource anomaly at F1 0.21, a recall failure}
+\newcommand{\rqThreeCpuFifty}{1.38 [1.31--1.45] cores}
+\newcommand{\rqThreeCpuHundred}{1.36 [1.31--1.41] cores}
+\newcommand{\rqThreeCpuSeventyFive}{1.31 [1.27--1.36] cores}
+\newcommand{\rqThreeCpuTen}{1.29 [1.21--1.38] cores}
+\newcommand{\rqThreeCpuZero}{1.22 [1.22--1.22] cores}
+\newcommand{\rqThreeHighestRateWithinSLO}{100 per cent}
+\newcommand{\rqThreeProvenance}{Sweep completed as planned: 10 of 10 observations across 5 sampling rates, each a separate load-generator run, visited in randomised order so that warm-up and thermal drift do not align with sampling rate; no run failed and none had to be repeated}
+\newcommand{\rqThreeRepeats}{2}
+\newcommand{\rqThreeShape}{not well described by a line over the five rates ($R^2 = 0.567$, largest residual 1\,ms, slope 2\,ms per unit rate)}
+\newcommand{\rqThreeTailFifty}{17 [16--18]}
+\newcommand{\rqThreeTailHundred}{17 [15--19]}
+\newcommand{\rqThreeTailInflation}{+3\,ms (+19 per cent)}
+\newcommand{\rqThreeTailSeventyFive}{18 [14--22]}
+\newcommand{\rqThreeTailTen}{16 [14--19]}
+\newcommand{\rqThreeTailZero}{14 [14--14]}
+\newcommand{\rqThreeThroughputFifty}{79.6 [79.2--79.9]}
+\newcommand{\rqThreeThroughputHundred}{79.5 [79.4--79.6]}
+\newcommand{\rqThreeThroughputReduction}{+0.1\,req/s (+0 per cent)}
+\newcommand{\rqThreeThroughputSeventyFive}{79.4 [79.2--79.6]}
+\newcommand{\rqThreeThroughputTen}{79.2 [78.7--79.7]}
+\newcommand{\rqThreeThroughputZero}{79.3 [79.1--79.6]}
+\newcommand{\rqTwoCascadeReachability}{top-1 moving from 0.67 to 1.00 over the 3 causal cascade trials in which the restriction applied, which resolves the tie}
+\newcommand{\rqTwoFailureCases}{customer-kyc in 6 trials and transaction-monitoring in 1 trial}
+\newcommand{\rqTwoTopOneByClassPearson}{0.67 [0.00--1.00] for causal cascade, 0.00 [0.00--0.00] for latency anomaly and 0.00 [0.00--0.00] for resource anomaly}
+\newcommand{\rqTwoTopOnePearson}{0.22 [0.00--0.56]}
+\newcommand{\rqTwoTopOneThreshold}{0.56 [0.22--0.89]}
+\newcommand{\rqTwoTopOneTrace}{0.33 [0.11--0.67]}
+\newcommand{\rqTwoTopThreeCaveat}{$\dagger$~Top-3 is not informative here: only 3 services are under test, so any method that ranks all of them scores 1.00 by construction. Top-1 is the discriminating column}
+\newcommand{\rqTwoTopThreePearson}{1.00 [1.00--1.00]\textsuperscript{$\dagger$}}
+\newcommand{\rqTwoTopThreeThreshold}{0.89 [0.67--1.00]\textsuperscript{$\dagger$}}
+\newcommand{\rqTwoTopThreeTrace}{1.00 [1.00--1.00]\textsuperscript{$\dagger$}}
+\newcommand{\rqTwoUnrestricted}{top-1 0.00 [0.00--0.00] and top-3 0.11 [0.00--0.33] when ranking over all 8 monitored services rather than the 3 under test; the service ranked first instead was ml-engine in 8 trials and decision-engine in 1 trial}
+\newcommand{\rqTwoWorstPearson}{latency-anomaly and resource-anomaly (0.00)}
+\newcommand{\rqTwoWorstThreshold}{causal-cascade and latency-anomaly (0.33)}
+\newcommand{\rqTwoWorstTrace}{latency-anomaly and resource-anomaly (0.00)}
+\newcommand{\schemaConformanceBefore}{100 per cent (60 of 60)}
+\newcommand{\schemaConformanceN}{60}
+\newcommand{\tempoSpanRate}{220.0 [180.7--257.5]}
+\newcommand{\trialsPerClass}{3}
+\newcommand{\trialsScored}{9}
+\newcommand{\trialsTotal}{9}

@@ -1,0 +1,65 @@
+# KairosBench fault-injection overlay for erp-ai-hybrid.
+#
+# Composed on top of the application's own file:
+#
+#   docker compose -f <app>/docker-compose.yml \
+#                  -f <kairosbench>/faults/docker/erp-ai-hybrid.override.yml up -d
+#
+# Measurement equipment. No application file is modified, and nothing here is
+# present in a normal deployment. Every change is in force for EVERY phase of
+# EVERY run, baseline included, so it is part of the system being measured
+# rather than part of any fault.
+#
+# The application already pins per-container CPU and memory limits itself, so
+# unlike the regulatory overlay this one does not have to add them.
+
+services:
+
+  # Carries order-service -> inventory-service, which is the synchronous hop
+  # F1 and F2 are injected on. Both callers of inventory-service are routed
+  # through it so the fault is a property of the dependency rather than of one
+  # caller's view of it.
+  kb-toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ${KB_FAULT_DIR:-.}/toxiproxy-erp.json:/config/toxiproxy.json:ro
+    ports:
+      - "8474:8474"          # control API, reachable from the harness
+    depends_on: [inventory-service]
+
+  order-service:
+    environment:
+      INVENTORY_URL: http://kb-toxiproxy:8084
+    depends_on: [kb-toxiproxy]
+
+  # The model endpoint is reached through the proxy for the whole campaign, so
+  # F6 (degradation) and F7 (unavailability) are injected on the connection
+  # carrying it rather than by editing the AI layer.
+  rag-service:
+    environment:
+      LLM_URL: http://kb-toxiproxy:8004
+    depends_on: [kb-toxiproxy]
+
+  # The circuit breaker in front of the model tier. It is a FACTOR, not a
+  # fault: it is set for a whole campaign and never changed inside one, because
+  # the same fault is meant to produce opposite signals under the two settings
+  # and a mid-campaign restart would make the comparison a comparison of
+  # restarts.
+  llm-gateway:
+    environment:
+      AI_FAILURE_MODE: ${AI_FAILURE_MODE:-fail_open}
+
+  api-gateway:
+    environment:
+      INVENTORY_URL: http://kb-toxiproxy:8084
+      # The JWT gate is a fixed cost or an experimental factor, never silently
+      # both. It is disabled for the whole campaign so that the offered load is
+      # one request rather than a login plus a request, and recorded here.
+      GATEWAY_AUTH_ENABLED: "false"
+      # The OpenTelemetry agent exports metrics every 60 s by default, and every
+      # indicator in the profile is a one-minute rate on top of that. Left alone,
+      # no time-to-detect below about two minutes can be resolved and a matrix
+      # cell would report the export interval rather than the fault. Applied to
+      # the entry service only, since that is where the profile is read.
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"

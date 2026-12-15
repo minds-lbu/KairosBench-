@@ -1,0 +1,60 @@
+# Config for the AI layer. Mirrors the x-otel-env anchor plus the AI env vars
+# from docker-compose.yml / .env.example.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ai-config
+  namespace: ai-services
+data:
+  # --- OTel (x-otel-env). The Python services are instrumented zero-code via
+  # `opentelemetry-instrument`, so these vars are the entire wiring. ---
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4318"
+  OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+  OTEL_TRACES_EXPORTER: "otlp"
+  OTEL_METRICS_EXPORTER: "otlp"
+  OTEL_LOGS_EXPORTER: "none"
+
+  # --- intra-namespace wiring ---
+  KNOWLEDGE_URL: "http://knowledge-service:8001"
+  RAG_URL: "http://rag-service:8002"
+  # Multimodal track (k8s/ai-services/20-multimodal.yaml). Read only by rag-service's
+  # C3 escalation graph; the linear pipeline never touches them.
+  PERCEPTION_URL: "http://perception-service:8009"
+  TOOLS_URL: "http://tools-mcp:8010"
+  TOOL_TRANSPORT: "mcp"
+  KNOWLEDGE_DATA_DIR: "/data/knowledge"
+
+  # Kafka lives in the ERP namespace; rag-worker consumes assist.requests from it.
+  KAFKA_BOOTSTRAP: "kafka.microservice.svc.cluster.local:9092"
+
+  # --- Active LLM backend for rag-service ---
+  # Controlled mock baseline (default here): http://mock-llm:8003
+  # Real self-hosted LLM:                    http://local-llm:8004
+  #
+  # NOTE — this default is INVERTED relative to docker-compose/.env, deliberately.
+  # This Docker VM has 7.75 GiB total and the cluster itself takes ~1 GiB; a
+  # resident llama3.2:1b would put the stack at ~6.5-7 GiB and risk an OOM-kill
+  # under benchmark load. A run that dies to host memory pressure produces numbers
+  # explained by contention rather than by the architecture, which is exactly what
+  # the protocol forbids. mock-llm is the controlled baseline the headline
+  # benchmarks (B1/B4/B6) use anyway.
+  #
+  # For the real-LLM appendix runs: give Docker >= 16 GiB, then
+  #   kubectl apply -f k8s/optional/ollama.yaml
+  #   kubectl -n ai-services set env deploy/rag-service LLM_URL=http://local-llm:8004
+  LLM_URL: "http://mock-llm:8003"
+  RAG_TOP_K: "4"
+
+  # --- Mock LLM lognormal latency model (the controlled baseline). These are a
+  # methodology feature: change the profile HERE, never in code. ---
+  MOCK_LLM_P50_MS: "800"
+  MOCK_LLM_SIGMA: "0.6"
+  MOCK_LLM_TOKENS_PER_SEC: "40"
+  MOCK_LLM_ERROR_RATE: "0.0"
+
+  # --- Real local LLM (OpenAI-compatible), served by the in-cluster Ollama ---
+  LOCAL_LLM_BASE_URL: "http://ollama:11434/v1"
+  LOCAL_LLM_MODEL: "llama3.2:1b"
+  LOCAL_LLM_API_KEY: ""
+  LOCAL_LLM_TEMPERATURE: "0.2"
+  LOCAL_LLM_TIMEOUT_S: "120"

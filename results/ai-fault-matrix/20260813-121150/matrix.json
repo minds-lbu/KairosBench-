@@ -1,0 +1,1100 @@
+{
+  "campaign": "ai-fault-matrix",
+  "app": "erp-ai-hybrid",
+  "context": "transactional",
+  "results_dir": "D:\\ResearchWithDrSatish\\kairosbench\\results\\ai-fault-matrix\\20260813-121150",
+  "runs": [
+    {
+      "run_id": "F6-r1",
+      "fault": "F6-llm-degradation",
+      "variant": "",
+      "target": "local-llm",
+      "repetition": 1,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 5.8,
+          "baseline_breached": true,
+          "baseline_mean": 4.9627,
+          "baseline_sd": 0.01,
+          "baseline_n": 18,
+          "injection_mean": 8.0375,
+          "injection_sd": 1.3422,
+          "injection_n": 34,
+          "delta": 3.0748,
+          "delta_baseline_sd": 306.893,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 7.4083,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 34,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.2002,
+          "baseline_sd": 0.0044,
+          "baseline_n": 18,
+          "injection_mean": 0.182,
+          "injection_sd": 0.0109,
+          "injection_n": 34,
+          "delta": -0.0182,
+          "delta_baseline_sd": -4.157,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.2177,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.2002,
+          "p99_s": 4.9627
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.182,
+          "p99_s": 8.0375
+        }
+      }
+    },
+    {
+      "run_id": "F6-r2",
+      "fault": "F6-llm-degradation",
+      "variant": "",
+      "target": "local-llm",
+      "repetition": 2,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 5.0,
+          "baseline_breached": true,
+          "baseline_mean": 4.9626,
+          "baseline_sd": 0.0068,
+          "baseline_n": 18,
+          "injection_mean": 7.2034,
+          "injection_sd": 0.7079,
+          "injection_n": 34,
+          "delta": 2.2408,
+          "delta_baseline_sd": 329.013,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 7.4542,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 34,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.1992,
+          "baseline_sd": 0.0002,
+          "baseline_n": 18,
+          "injection_mean": 0.1884,
+          "injection_sd": 0.0092,
+          "injection_n": 34,
+          "delta": -0.0108,
+          "delta_baseline_sd": -60.381,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.1995,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.1992,
+          "p99_s": 4.9626
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.1884,
+          "p99_s": 7.2034
+        }
+      }
+    },
+    {
+      "run_id": "F6-r3",
+      "fault": "F6-llm-degradation",
+      "variant": "",
+      "target": "local-llm",
+      "repetition": 3,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 9.3,
+          "baseline_breached": true,
+          "baseline_mean": 5.5936,
+          "baseline_sd": 1.0379,
+          "baseline_n": 18,
+          "injection_mean": 8.1079,
+          "injection_sd": 1.225,
+          "injection_n": 34,
+          "delta": 2.5142,
+          "delta_baseline_sd": 2.422,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 7.4607,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 34,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.2001,
+          "baseline_sd": 0.0042,
+          "baseline_n": 18,
+          "injection_mean": 0.1868,
+          "injection_sd": 0.0087,
+          "injection_n": 34,
+          "delta": -0.0134,
+          "delta_baseline_sd": -3.144,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.2177,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.2001,
+          "p99_s": 5.5936
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.1868,
+          "p99_s": 8.1079
+        }
+      }
+    },
+    {
+      "run_id": "F7-r1",
+      "fault": "F7-llm-unavailable",
+      "variant": "",
+      "target": "local-llm",
+      "repetition": 1,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 5.0,
+          "baseline_breached": true,
+          "baseline_mean": 4.9691,
+          "baseline_sd": 0.0031,
+          "baseline_n": 18,
+          "injection_mean": 2.2517,
+          "injection_sd": 2.0222,
+          "injection_n": 36,
+          "delta": -2.7174,
+          "delta_baseline_sd": -876.331,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 7.225,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 36,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.2102,
+          "baseline_sd": 0.0091,
+          "baseline_n": 18,
+          "injection_mean": 0.1991,
+          "injection_sd": 0.0002,
+          "injection_n": 36,
+          "delta": -0.0111,
+          "delta_baseline_sd": -1.216,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.1995,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.2102,
+          "p99_s": 4.9691
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.1991,
+          "p99_s": 2.2517
+        }
+      }
+    },
+    {
+      "run_id": "F7-r2",
+      "fault": "F7-llm-unavailable",
+      "variant": "",
+      "target": "local-llm",
+      "repetition": 2,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 5.0,
+          "baseline_breached": true,
+          "baseline_mean": 5.2191,
+          "baseline_sd": 0.7252,
+          "baseline_n": 18,
+          "injection_mean": 1.5548,
+          "injection_sd": 2.2669,
+          "injection_n": 36,
+          "delta": -3.6643,
+          "delta_baseline_sd": -5.053,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 4.975,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 36,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.2092,
+          "baseline_sd": 0.0093,
+          "baseline_n": 18,
+          "injection_mean": 0.1997,
+          "injection_sd": 0.003,
+          "injection_n": 36,
+          "delta": -0.0096,
+          "delta_baseline_sd": -1.031,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.2177,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.2092,
+          "p99_s": 5.2191
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.1997,
+          "p99_s": 1.5548
+        }
+      }
+    },
+    {
+      "run_id": "F7-r3",
+      "fault": "F7-llm-unavailable",
+      "variant": "",
+      "target": "local-llm",
+      "repetition": 3,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 5.0,
+          "baseline_breached": true,
+          "baseline_mean": 4.9703,
+          "baseline_sd": 0.0041,
+          "baseline_n": 18,
+          "injection_mean": 2.8986,
+          "injection_sd": 2.3895,
+          "injection_n": 27,
+          "delta": -2.0717,
+          "delta_baseline_sd": -508.143,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 7.225,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 30,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.169,
+          "baseline_sd": 0.0421,
+          "baseline_n": 18,
+          "injection_mean": 0.1732,
+          "injection_sd": 0.0211,
+          "injection_n": 30,
+          "delta": 0.0042,
+          "delta_baseline_sd": 0.1,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.1995,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.169,
+          "p99_s": 4.9703
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 0.1732,
+          "p99_s": 2.8986
+        }
+      }
+    }
+  ],
+  "cells": {
+    "F6-llm-degradation": {
+      "fault": "F6-llm-degradation",
+      "variant": "",
+      "target": "local-llm",
+      "runs": [
+        {
+          "run_id": "F6-r1",
+          "fault": "F6-llm-degradation",
+          "variant": "",
+          "target": "local-llm",
+          "repetition": 1,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 5.8,
+              "baseline_breached": true,
+              "baseline_mean": 4.9627,
+              "baseline_sd": 0.01,
+              "baseline_n": 18,
+              "injection_mean": 8.0375,
+              "injection_sd": 1.3422,
+              "injection_n": 34,
+              "delta": 3.0748,
+              "delta_baseline_sd": 306.893,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 7.4083,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 34,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.2002,
+              "baseline_sd": 0.0044,
+              "baseline_n": 18,
+              "injection_mean": 0.182,
+              "injection_sd": 0.0109,
+              "injection_n": 34,
+              "delta": -0.0182,
+              "delta_baseline_sd": -4.157,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.2177,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.2002,
+              "p99_s": 4.9627
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.182,
+              "p99_s": 8.0375
+            }
+          }
+        },
+        {
+          "run_id": "F6-r2",
+          "fault": "F6-llm-degradation",
+          "variant": "",
+          "target": "local-llm",
+          "repetition": 2,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 5.0,
+              "baseline_breached": true,
+              "baseline_mean": 4.9626,
+              "baseline_sd": 0.0068,
+              "baseline_n": 18,
+              "injection_mean": 7.2034,
+              "injection_sd": 0.7079,
+              "injection_n": 34,
+              "delta": 2.2408,
+              "delta_baseline_sd": 329.013,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 7.4542,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 34,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.1992,
+              "baseline_sd": 0.0002,
+              "baseline_n": 18,
+              "injection_mean": 0.1884,
+              "injection_sd": 0.0092,
+              "injection_n": 34,
+              "delta": -0.0108,
+              "delta_baseline_sd": -60.381,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.1995,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.1992,
+              "p99_s": 4.9626
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.1884,
+              "p99_s": 7.2034
+            }
+          }
+        },
+        {
+          "run_id": "F6-r3",
+          "fault": "F6-llm-degradation",
+          "variant": "",
+          "target": "local-llm",
+          "repetition": 3,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 9.3,
+              "baseline_breached": true,
+              "baseline_mean": 5.5936,
+              "baseline_sd": 1.0379,
+              "baseline_n": 18,
+              "injection_mean": 8.1079,
+              "injection_sd": 1.225,
+              "injection_n": 34,
+              "delta": 2.5142,
+              "delta_baseline_sd": 2.422,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 7.4607,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 34,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.2001,
+              "baseline_sd": 0.0042,
+              "baseline_n": 18,
+              "injection_mean": 0.1868,
+              "injection_sd": 0.0087,
+              "injection_n": 34,
+              "delta": -0.0134,
+              "delta_baseline_sd": -3.144,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.2177,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.2001,
+              "p99_s": 5.5936
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.1868,
+              "p99_s": 8.1079
+            }
+          }
+        }
+      ],
+      "excluded": [],
+      "repetitions": 3,
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 4.9627,
+          "throughput_rps": 0.2001
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 8.0375,
+          "throughput_rps": 0.1868
+        }
+      },
+      "families": {
+        "latency": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 3,
+          "effect_median_baseline_sd": 306.893,
+          "baseline_mean_median": 4.9627,
+          "injection_mean_median": 8.0375
+        },
+        "error": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": null,
+          "baseline_mean_median": 0.0,
+          "injection_mean_median": 0.0
+        },
+        "saturation": {
+          "status": "no objective",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -4.157,
+          "baseline_mean_median": 0.2001,
+          "injection_mean_median": 0.1868
+        }
+      }
+    },
+    "F7-llm-unavailable": {
+      "fault": "F7-llm-unavailable",
+      "variant": "",
+      "target": "local-llm",
+      "runs": [
+        {
+          "run_id": "F7-r1",
+          "fault": "F7-llm-unavailable",
+          "variant": "",
+          "target": "local-llm",
+          "repetition": 1,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 5.0,
+              "baseline_breached": true,
+              "baseline_mean": 4.9691,
+              "baseline_sd": 0.0031,
+              "baseline_n": 18,
+              "injection_mean": 2.2517,
+              "injection_sd": 2.0222,
+              "injection_n": 36,
+              "delta": -2.7174,
+              "delta_baseline_sd": -876.331,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 7.225,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 36,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.2102,
+              "baseline_sd": 0.0091,
+              "baseline_n": 18,
+              "injection_mean": 0.1991,
+              "injection_sd": 0.0002,
+              "injection_n": 36,
+              "delta": -0.0111,
+              "delta_baseline_sd": -1.216,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.1995,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.2102,
+              "p99_s": 4.9691
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.1991,
+              "p99_s": 2.2517
+            }
+          }
+        },
+        {
+          "run_id": "F7-r2",
+          "fault": "F7-llm-unavailable",
+          "variant": "",
+          "target": "local-llm",
+          "repetition": 2,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 5.0,
+              "baseline_breached": true,
+              "baseline_mean": 5.2191,
+              "baseline_sd": 0.7252,
+              "baseline_n": 18,
+              "injection_mean": 1.5548,
+              "injection_sd": 2.2669,
+              "injection_n": 36,
+              "delta": -3.6643,
+              "delta_baseline_sd": -5.053,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 4.975,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 36,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.2092,
+              "baseline_sd": 0.0093,
+              "baseline_n": 18,
+              "injection_mean": 0.1997,
+              "injection_sd": 0.003,
+              "injection_n": 36,
+              "delta": -0.0096,
+              "delta_baseline_sd": -1.031,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.2177,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.2092,
+              "p99_s": 5.2191
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.1997,
+              "p99_s": 1.5548
+            }
+          }
+        },
+        {
+          "run_id": "F7-r3",
+          "fault": "F7-llm-unavailable",
+          "variant": "",
+          "target": "local-llm",
+          "repetition": 3,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 5.0,
+              "baseline_breached": true,
+              "baseline_mean": 4.9703,
+              "baseline_sd": 0.0041,
+              "baseline_n": 18,
+              "injection_mean": 2.8986,
+              "injection_sd": 2.3895,
+              "injection_n": 27,
+              "delta": -2.0717,
+              "delta_baseline_sd": -508.143,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 7.225,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 30,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.169,
+              "baseline_sd": 0.0421,
+              "baseline_n": 18,
+              "injection_mean": 0.1732,
+              "injection_sd": 0.0211,
+              "injection_n": 30,
+              "delta": 0.0042,
+              "delta_baseline_sd": 0.1,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.1995,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.169,
+              "p99_s": 4.9703
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 0.1732,
+              "p99_s": 2.8986
+            }
+          }
+        }
+      ],
+      "excluded": [],
+      "repetitions": 3,
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 4.9703,
+          "throughput_rps": 0.2092
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 2.2517,
+          "throughput_rps": 0.1991
+        }
+      },
+      "families": {
+        "latency": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 3,
+          "effect_median_baseline_sd": -508.143,
+          "baseline_mean_median": 4.9703,
+          "injection_mean_median": 2.2517
+        },
+        "error": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": null,
+          "baseline_mean_median": 0.0,
+          "injection_mean_median": 0.0
+        },
+        "saturation": {
+          "status": "no objective",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -1.031,
+          "baseline_mean_median": 0.2092,
+          "injection_mean_median": 0.1991
+        }
+      }
+    }
+  }
+}

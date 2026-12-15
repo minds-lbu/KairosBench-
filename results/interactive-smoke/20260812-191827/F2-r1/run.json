@@ -1,0 +1,84 @@
+{
+  "campaign": "interactive-smoke",
+  "app": "traceflix-platform",
+  "regime": "interactive",
+  "fault_id": "F2-error-injection",
+  "variant": "",
+  "target": "movie-service",
+  "repetition": 1,
+  "started": "2026-08-12T18:22:04+00:00",
+  "injection": {
+    "fault_id": "F2-error-injection",
+    "mechanism": "chaos-mesh",
+    "target": "movie-service",
+    "params": {
+      "kind": "HTTPChaos",
+      "name": "kb-f2-error",
+      "spec": {
+        "mode": "all",
+        "selector": {
+          "labelSelectors": {
+            "app": "movie-service"
+          }
+        },
+        "target": "Request",
+        "port": 8080,
+        "abort": true
+      }
+    },
+    "path": "request",
+    "taxonomy_params": {
+      "error_rate": 1.0,
+      "status_code": 500
+    },
+    "injection_start_t": 30.6,
+    "injection_end_t": 75.6,
+    "verified": true,
+    "evidence": {
+      "manifest": {
+        "apiVersion": "chaos-mesh.org/v1alpha1",
+        "kind": "HTTPChaos",
+        "metadata": {
+          "name": "kb-f2-error",
+          "namespace": "on-demand-observability"
+        },
+        "spec": {
+          "mode": "all",
+          "selector": {
+            "labelSelectors": {
+              "app": "movie-service"
+            },
+            "namespaces": [
+              "on-demand-observability"
+            ]
+          },
+          "target": "Request",
+          "port": 8080,
+          "abort": true
+        }
+      },
+      "applied": "httpchaos.chaos-mesh.org/kb-f2-error created",
+      "container_records": [
+        {
+          "id": "on-demand-observability/movie-service-5866758c4b-7sfkn",
+          "phase": "Injected"
+        }
+      ],
+      "conditions": {
+        "Paused": "False",
+        "Selected": "True",
+        "AllInjected": "True",
+        "AllRecovered": "False"
+      }
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.0,
+    "gauges": {}
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F2-r1",
+  "samples": 21
+}

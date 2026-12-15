@@ -1,0 +1,41 @@
+{
+  "campaign": "transactional-detection-matrix",
+  "app": "erp-ai-hybrid",
+  "regime": "transactional",
+  "fault_id": "F3-resource-exhaustion",
+  "variant": "",
+  "target": "inventory-service",
+  "repetition": 2,
+  "started": "2026-08-12T21:13:08+00:00",
+  "injection": {
+    "fault_id": "F3-resource-exhaustion",
+    "mechanism": "cpu-burn",
+    "target": "inventory-service",
+    "params": {
+      "workers": 2
+    },
+    "path": "saga",
+    "taxonomy_params": {
+      "resource": "cpu",
+      "load_pct": 95
+    },
+    "injection_start_t": 90.9,
+    "injection_end_t": 270.9,
+    "verified": true,
+    "evidence": {
+      "workers_running": 2,
+      "cpu_percent_under_fault": 102.05
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.1,
+    "gauges": {},
+    "breaching": [],
+    "probe_request": "ok"
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F3-r2",
+  "samples": 78
+}

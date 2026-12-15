@@ -1,0 +1,120 @@
+# Multimodal track (docs/design/multimodal-agents.md): Class C2's backend and the C3
+# agent's tool hosts. Optional — apply after the AI layer:
+#   kubectl apply -f k8s/ai-services/20-multimodal.yaml
+#
+# Scaling notes (design doc §Scaling):
+#   * perception-service keeps its belief read model IN MEMORY, fed by a Kafka consumer
+#     group. With >1 replica each replica owns a subset of telemetry.raw partitions, so a
+#     decide request can land on a replica without that shelf's frames (it then falls back
+#     to the request's own history — degraded evidence, not an error). Scale it only with
+#     SKU-affine routing or an external read model (compacted percept.beliefs topic or
+#     Redis). Pinned to 1 replica until then, and the run manifest must say so.
+#   * tools-mcp is stateless (stateless Streamable HTTP): scale freely; HPA on request
+#     concurrency, not CPU — it is latency-bound on inventory/knowledge.
+#   * The IoT tier is not deployed to k8s (docs/k8s.md), so here C2/C3 decide from the
+#     request history unless telemetry.raw is produced into the cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perception-service
+  namespace: ai-services
+  labels: { app: perception-service, tier: ai }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: perception-service }
+  template:
+    metadata:
+      labels: { app: perception-service, tier: ai }
+    spec:
+      containers:
+        - name: perception-service
+          image: erp-ai-hybrid-perception-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ai-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: perception-service }
+            - { name: ESCALATION_TAU, value: "0.8" }
+            - { name: FUSION_PLACEMENT, value: "core" }
+          ports: [{ name: http, containerPort: 8009 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 8009 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "1", memory: "384Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: perception-service
+  namespace: ai-services
+  labels: { app: perception-service }
+spec:
+  selector: { app: perception-service }
+  ports: [{ name: http, port: 8009, targetPort: 8009 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tools-mcp
+  namespace: ai-services
+  labels: { app: tools-mcp, tier: ai }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: tools-mcp }
+  template:
+    metadata:
+      labels: { app: tools-mcp, tier: ai }
+    spec:
+      containers:
+        - name: tools-mcp
+          image: erp-ai-hybrid-tools-mcp:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: ai-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: tools-mcp }
+            - { name: INVENTORY_URL, value: "http://inventory-service.microservice.svc.cluster.local:8084" }
+          ports: [{ name: http, containerPort: 8010 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 8010 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests: { cpu: "50m", memory: "96Mi" }
+            limits: { cpu: "500m", memory: "256Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tools-mcp
+  namespace: ai-services
+  labels: { app: tools-mcp }
+spec:
+  selector: { app: tools-mcp }
+  ports: [{ name: http, port: 8010, targetPort: 8010 }]
+---
+# The second permitted ERP -> AI edge, and still from the SAME single pod: llm-gateway
+# (ai-egress=true) -> perception-service:8009. Invariant #2 holds — the choke point is the
+# pod, not the destination; C2/C3 are routed by it, never reached around it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-llm-gateway-to-perception
+  namespace: ai-services
+spec:
+  podSelector:
+    matchLabels: { app: perception-service }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { name: microservice }
+          podSelector:
+            matchLabels: { ai-egress: "true" }
+      ports:
+        - { protocol: TCP, port: 8009 }

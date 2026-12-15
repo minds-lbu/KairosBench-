@@ -1,0 +1,254 @@
+# Fault mapping: aml-platform
+#
+# `faults/taxonomy.yaml` says WHAT each fault is. This file says how that fault
+# is produced against this deployment, and nothing else. It is the second and
+# last coupling point between the harness and an application, alongside the
+# descriptor -- no application source is read, imported or modified.
+#
+# The taxonomy names Chaos Mesh as this application's mechanism, which assumes
+# the Kubernetes deployment. The mechanisms below are their Docker Compose
+# equivalents, so that a campaign can run on the single-host testbed. They are
+# NOT identical, and each divergence is recorded next to the fault it belongs
+# to, because a mechanism difference is indistinguishable from a result unless
+# it is written down.
+
+app: aml-platform
+version: 1
+mechanism_family: docker-compose        # taxonomy declares chaos-mesh (k8s)
+
+# -- how the stack is composed ----------------------------------------------
+# ${APP} is the application checkout, ${KB} this repository. The overlay is
+# harness equipment and lives here; the other two files belong to the
+# application and are used unmodified.
+compose:
+  files:
+    - ${APP}/infrastructure/docker-compose.yml
+    - ${APP}/infrastructure/docker-compose.rq2.yml
+    - ${KB}/faults/docker/aml-platform.override.yml
+  env:
+    KB_FAULT_DIR: ${KB}/faults/docker
+  # Values from the application's own overlay that change what a result means,
+  # restated here so they are recorded in every run's provenance.
+  declares:
+    obligation_window_s: 30             # production default is 300
+    sweep_interval_ms: 5000             # production default is 10000
+
+# -- where the indicators are read ------------------------------------------
+# The profiles in slis/ are written in OpenTelemetry semantic-convention names.
+# This service publishes the same measurements under Micrometer's names via
+# the Spring Boot Actuator, so the translation is declared rather than assumed.
+# It is a naming difference only: the same histogram, the same counter.
+entry:
+  service: transaction-monitoring
+  health_url:  http://localhost:8081/actuator/health
+  metrics_url: http://localhost:8081/actuator/prometheus
+  metrics:
+    url: http://localhost:8081/actuator/prometheus
+    uri_contains: evaluate              # the ingestion endpoint only
+    latency_bucket: http_server_requests_seconds_bucket   # OTel: http.server.request.duration
+    request_count: http_server_requests_seconds_count
+    error_status_prefix: "5"
+    counters:
+      - aml_obligations_opened_total
+      - aml_obligations_discharged_total
+      - aml_obligations_discharged_late_total
+      - aml_obligations_deadline_missed_total
+    gauges:
+      - aml_obligations_outstanding
+      - aml_obligations_overdue
+
+# -- indicator families evaluated per tick ----------------------------------
+# Objectives are taken from the profiles, not invented here:
+#   latency, error  <- slis/interactive.yaml (inherited unchanged, on purpose:
+#                      they are the control indicators and are expected to miss)
+#   deadline, completeness <- slis/regulatory.yaml
+families:
+  latency:
+    source: p99_windowed_ms
+    objective: {operator: "<", threshold: 500}      # 0.5 s, slis/interactive.yaml
+    unit: ms
+    profile_sli: tail-latency
+  error:
+    source: error_ratio
+    objective: {operator: "<", threshold: 0.01}     # slis/interactive.yaml
+    unit: ratio
+    profile_sli: error-rate
+  deadline:
+    source: obligations_overdue
+    objective: {operator: "==", threshold: 0}       # slis/regulatory.yaml
+    unit: count
+    profile_sli: obligations-overdue
+    context_specific: true
+  completeness:
+    source: completeness_ratio
+    objective: {operator: ">=", threshold: 0.99}    # slis/regulatory.yaml
+    unit: ratio
+    profile_sli: pipeline-completeness
+    context_specific: true
+    # Trailing window, not per tick. An obligation opened now discharges about
+    # one obligation window later, so a per-tick ratio of the two counters is
+    # noise; the window must exceed the obligation window (30 s here) for the
+    # ratio to describe the pipeline rather than the sampling.
+    window_s: 60
+    # Undefined when no obligation was opened in the window. A ratio of 0/0 is
+    # not a completeness failure, and reporting it as one would manufacture a
+    # detection out of an idle interval.
+    undefined_when_no_denominator: true
+
+# -- the load -------------------------------------------------------------
+# The request class comes from the descriptor. It trips the high-value and
+# corridor rules, so each transaction raises exactly one alert and opens
+# exactly one obligation: obligation counts are readable off the request count
+# with no inference.
+load:
+  request_class: A0-evaluate
+  url: http://localhost:8081/api/v1/transactions/evaluate
+  transactions_per_tick: 2
+  client_timeout_s: 5
+
+# -- faults ---------------------------------------------------------------
+# `target` is a free parameter of the taxonomy (`targets: any-single-service`).
+# Every target below is on the path from transaction ingestion to obligation
+# discharge:
+#
+#   client -> transaction-monitoring -> [proxy] -> customer-kyc
+#          -> kafka -> case-management -> kafka -> transaction-monitoring
+#
+# F3 is run at two targets, one on the synchronous request path and one on the
+# asynchronous discharge path, so that the same fault class is observed at both
+# ends of the pipeline. Without that pair, a difference between rows could be
+# attributed to the target rather than to the fault.
+faults:
+
+  - id: F1-latency-injection
+    target: postgres-monitoring
+    path: request                       # synchronous, inside the API call
+    mechanism: toxic
+    params:
+      proxy: postgres-monitoring
+      name: kb-F1
+      type: latency
+      stream: downstream                # responses from the target
+      toxicity: 1.0
+      attributes: {latency: 100, jitter: 50}
+    taxonomy_params: {delay_ms: 100, jitter_ms: 50}
+    note: >
+      The target is the datastore because the application has no synchronous
+      service-to-service hop on this path: `evaluate` is a single database
+      transaction and the Kafka publication is behind an outbox. The declared
+      dependency on customer-kyc is not exercised at runtime -- the client
+      exists but nothing calls it -- so injecting there would have produced a
+      fault that reached nothing. The delay is added per response packet, so a
+      request pays it once per database round trip rather than once per
+      request; the resulting per-request effect is measured, not assumed.
+
+  - id: F2-error-injection
+    target: postgres-monitoring
+    path: request
+    mechanism: toxic
+    params:
+      proxy: postgres-monitoring
+      name: kb-F2
+      type: reset_peer
+      stream: downstream
+      toxicity: 0.25
+      attributes: {timeout: 0}
+    taxonomy_params: {error_rate: 0.25, status_code: 500}
+    note: >
+      A quarter of the connections carrying the dependency are reset rather
+      than a quarter of HTTP responses being rewritten to 500, because the
+      dependency speaks the Postgres wire protocol and not HTTP. The
+      application converts the reset into a failed transaction, which surfaces
+      at the API boundary as 5xx -- so the fault arrives at the indicator in
+      the form the taxonomy intends. Toxiproxy applies toxicity per connection
+      and the application pools its connections, so the realised fraction of
+      failed requests is a measured quantity, not the configured 0.25.
+
+  - id: F2-error-injection
+    variant: total
+    target: postgres-monitoring
+    path: request
+    mechanism: toxic
+    params:
+      proxy: postgres-monitoring
+      name: kb-F2
+      type: reset_peer
+      stream: downstream
+      toxicity: 1.0
+      attributes: {timeout: 0}
+    taxonomy_params: {error_rate: 1.0, status_code: 500}
+    note: >
+      The taxonomy lists three error rates and this runs a second one, because
+      the pilot campaign (results/regulatory-smoke) showed the 0.25 rate being
+      absorbed completely: every reset connection was re-established by the
+      pool without a single request failing, so the fault never reached any
+      indicator. Reporting that row as a non-detection alone would say the
+      indicator missed a fault it was never shown. Both rates are reported.
+
+  - id: F3-resource-exhaustion
+    target: transaction-monitoring
+    path: request
+    mechanism: cpu-burn
+    params: {workers: 2}
+    taxonomy_params: {resource: cpu, load_pct: 95}
+    note: >
+      Busy loops started inside the target container, so the pressure is
+      applied within its cgroup rather than to the host. The container is
+      limited to one CPU for the whole campaign (see the overlay), so two
+      workers saturate its allocation while leaving the rest of the host, the
+      backends and the load generator unaffected. Chaos Mesh StressChaos
+      applies pressure at the node; this applies it at the container.
+
+  - id: F3-resource-exhaustion
+    variant: discharge
+    target: case-management
+    path: discharge                     # asynchronous, behind the broker
+    mechanism: cpu-burn
+    params: {workers: 2}
+    taxonomy_params: {resource: cpu, load_pct: 95}
+
+  - id: F4-network-partition
+    target: case-management
+    path: discharge
+    mechanism: network-partition
+    params: {direction: both-ways}
+    taxonomy_params: {direction: both-ways}
+    note: >
+      The container is detached from the compose network for the injection
+      window, which severs it from the broker and from its database in both
+      directions simultaneously. It is reattached on recovery and receives a
+      new address, so the recovery phase also measures client re-resolution.
+
+  - id: F5-dependency-stall
+    target: kafka
+    path: discharge
+    mechanism: pause
+    params: {}
+    taxonomy_params: {dependency: kafka}
+    note: >
+      SIGSTOP to the broker. Sockets stay open and nothing is refused or reset,
+      which is the distinguishing property of F5: the dependency stops
+      answering without producing an error for anyone to see. Stopping the
+      container instead would close the connections and generate exactly the
+      error signal the fault is defined to withhold.
+
+# -- mechanisms ------------------------------------------------------------
+# Executed by src/kairosbench/campaign.py. Each is a pair of docker verbs or
+# proxy control calls; the harness runs no application-specific code.
+mechanisms:
+  toxic:
+    # Toxiproxy 2.12.0, controlled over its HTTP API. The proxy itself is
+    # declared in faults/docker/toxiproxy.json and carries traffic in every
+    # phase; only the toxic is attached and detached.
+    api: http://localhost:8474
+  cpu-burn:
+    # Shell fragments run with `docker exec sh -c`. A marker file records the
+    # pid of each worker so the exact processes started can be stopped again,
+    # rather than pattern-matching the process table of a container we do not
+    # own.
+    start_sh: 'echo $$ >> /tmp/kb-stress.pids; while :; do :; done'
+    stop_sh: 'kill $(cat /tmp/kb-stress.pids 2>/dev/null) 2>/dev/null; rm -f /tmp/kb-stress.pids; true'
+  network-partition:
+    verb: network
+  pause:
+    verb: pause

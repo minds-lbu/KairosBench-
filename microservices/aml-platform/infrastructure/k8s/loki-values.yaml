@@ -1,0 +1,24 @@
+# loki-stack values for the evaluation campaign.
+#
+# Grafana comes from kube-prometheus-stack, so the bundled one is off. The
+# ServiceMonitor is the part that matters: without Prometheus scraping Loki's own
+# metrics there is no `loki_distributor_lines_received_total`, and the paper's log
+# ingestion rate (`lokiIngestRate`) has no source. Verified absent on a default
+# install.
+
+grafana:
+  enabled: false
+
+prometheus:
+  enabled: false
+
+loki:
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+
+promtail:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s

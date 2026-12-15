@@ -1,0 +1,21 @@
+target/
+*.class
+__pycache__/
+*.pyc
+.venv/
+.idea/
+*.iml
+.vscode/
+results/
+*.log
+.env
+.claude/
+proposal/
+.agents/
+skills-lock.json
+# React console build artefacts (package-lock.json IS committed — see ui/Dockerfile)
+ui/node_modules/
+ui/dist/
+
+# Research-plane run outputs (models, cards, manifests) — publish deliberately via ml.cli publish
+research/runs/

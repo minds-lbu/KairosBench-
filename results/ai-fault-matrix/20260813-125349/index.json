@@ -1,0 +1,32 @@
+[
+  {
+    "run_id": "F7-r3",
+    "dir": "F7-r3",
+    "fault": "F7-llm-unavailable",
+    "variant": "",
+    "target": "local-llm",
+    "repetition": 3,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F7-r2",
+    "dir": "F7-r2",
+    "fault": "F7-llm-unavailable",
+    "variant": "",
+    "target": "local-llm",
+    "repetition": 2,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F7-r1",
+    "dir": "F7-r1",
+    "fault": "F7-llm-unavailable",
+    "variant": "",
+    "target": "local-llm",
+    "repetition": 1,
+    "valid": true,
+    "invalid_reason": ""
+  }
+]

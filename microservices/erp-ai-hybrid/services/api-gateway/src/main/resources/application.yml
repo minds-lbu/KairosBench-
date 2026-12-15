@@ -1,0 +1,43 @@
+server.port: 8080
+spring:
+  application.name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: auth
+          uri: ${AUTH_URL:http://localhost:8081}
+          predicates: [ "Path=/api/auth/**" ]
+          filters: [ "StripPrefix=1" ]
+        - id: customers
+          uri: ${CUSTOMER_URL:http://localhost:8082}
+          predicates: [ "Path=/api/customers/**" ]
+          filters: [ "StripPrefix=1" ]
+        - id: products
+          uri: ${PRODUCT_URL:http://localhost:8083}
+          predicates: [ "Path=/api/products/**" ]
+          filters: [ "StripPrefix=1" ]
+        - id: inventory
+          uri: ${INVENTORY_URL:http://localhost:8084}
+          predicates: [ "Path=/api/stock/**" ]
+          filters: [ "StripPrefix=1" ]
+        # Batches live on inventory-service too, but under their own root rather than
+        # /stock, so they need their own predicate — a UI behind the gateway could not
+        # reach the cold-chain endpoints at all until this existed.
+        - id: batches
+          uri: ${INVENTORY_URL:http://localhost:8084}
+          predicates: [ "Path=/api/batches/**" ]
+          filters: [ "StripPrefix=1" ]
+        - id: orders
+          uri: ${ORDER_URL:http://localhost:8085}
+          predicates: [ "Path=/api/orders/**" ]
+          filters: [ "StripPrefix=1" ]
+        - id: assist
+          uri: ${LLM_GATEWAY_URL:http://localhost:8086}
+          predicates: [ "Path=/api/v1/assist/**" ]
+          filters: [ "StripPrefix=1" ]
+gateway:
+  auth:
+    enabled: ${GATEWAY_AUTH_ENABLED:true}
+    # HS256 secret — MUST match auth-service's JWT_SECRET.
+    jwt-secret: ${JWT_SECRET:erp-ai-hybrid-dev-secret-change-me-please-0123456789}
+management.endpoints.web.exposure.include: health,prometheus

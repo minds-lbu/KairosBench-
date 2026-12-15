@@ -1,0 +1,38 @@
+# Campaign: pilot for the regulatory detection matrix.
+#
+# One repetition per configuration at a fifth of the phase durations, run to
+# prove out the five injection mechanisms end to end before committing hours of
+# machine time to the real matrix. It exists because a mechanism that reaches
+# nothing is indistinguishable, in the results, from an indicator that cannot
+# see a fault -- and the first version of the fault mapping had exactly that
+# problem, targeting a declared dependency that carries no runtime traffic.
+#
+# NOT A RESULT, and it fills nothing in the paper. The phases are far too short
+# for the effect sizes to mean anything and there is one repetition per cell.
+# Use `regulatory-detection-matrix` for anything that will be reported.
+
+id: regulatory-smoke
+app: aml-platform
+context: regulatory
+fills: []                      # deliberately empty -- see above
+
+faults:
+  - F1-latency-injection
+  - F2-error-injection
+  - F3-resource-exhaustion
+  - F4-network-partition
+  - F5-dependency-stall
+
+# Short enough to run the whole matrix in about a quarter of an hour. The
+# injection window still exceeds the 30 s obligation window, so a deadline
+# breach is reachable and the context-specific mechanisms are genuinely
+# exercised rather than merely started.
+schedule:
+  baseline_s: 30
+  injection_s: 45
+  recovery_s: 30
+  tick_s: 5
+  repetitions: 1
+  settle_timeout_s: 300
+
+seed: 20260812

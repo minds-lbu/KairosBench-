@@ -1,0 +1,80 @@
+{
+  "campaign": "transactional-detection-matrix",
+  "app": "erp-ai-hybrid",
+  "regime": "transactional",
+  "fault_id": "F1-latency-injection",
+  "variant": "",
+  "target": "inventory-service",
+  "repetition": 2,
+  "started": "2026-08-12T22:05:54+00:00",
+  "injection": {
+    "fault_id": "F1-latency-injection",
+    "mechanism": "toxic",
+    "target": "inventory-service",
+    "params": {
+      "proxy": "inventory-service",
+      "name": "kb-F1",
+      "type": "latency",
+      "stream": "downstream",
+      "toxicity": 1.0,
+      "attributes": {
+        "latency": 100,
+        "jitter": 50
+      }
+    },
+    "path": "saga",
+    "taxonomy_params": {
+      "delay_ms": 100,
+      "jitter_ms": 50
+    },
+    "injection_start_t": 90.5,
+    "injection_end_t": 270.5,
+    "verified": true,
+    "evidence": {
+      "requested": {
+        "name": "kb-F1",
+        "type": "latency",
+        "stream": "downstream",
+        "toxicity": 1.0,
+        "attributes": {
+          "latency": 100,
+          "jitter": 50
+        }
+      },
+      "created": {
+        "attributes": {
+          "latency": 100,
+          "jitter": 50
+        },
+        "name": "kb-F1",
+        "type": "latency",
+        "stream": "downstream",
+        "toxicity": 1
+      },
+      "proxy_enabled": true,
+      "attached": [
+        {
+          "attributes": {
+            "latency": 100,
+            "jitter": 50
+          },
+          "name": "kb-F1",
+          "type": "latency",
+          "stream": "downstream",
+          "toxicity": 1
+        }
+      ]
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.1,
+    "gauges": {},
+    "breaching": [],
+    "probe_request": "ok"
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F1-r2",
+  "samples": 78
+}

@@ -1,0 +1,45 @@
+# Latency anomaly — Chaos Mesh NetworkChaos.
+#
+# Injects egress delay on the target pod's traffic toward the Kafka broker,
+# which stalls the AML consumer loop. This is the closest Chaos Mesh primitive
+# to the paper's "500 ms Kafka consumer delay"; it delays the network path
+# rather than the consumer itself. Describe it as such.
+#
+# Dollar-brace placeholders below are substituted by eval/runner/inject.py --
+# written without the syntax here on purpose, because string.Template treats a
+# comment no differently from a field and substitute() raises on a name it has
+# no value for. That is the right behaviour for a real placeholder and it made
+# every injection fail with KeyError: 'PLACEHOLDERS'. The rendered
+# manifest for every trial is written to results/raw/<run_id>/manifests/ so the
+# exact resource that was applied is recoverable.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: eval-latency-anomaly-t002
+  namespace: aml
+  labels:
+    eval.aml-platform/run-id: "20260825T144524Z-61ef4f"
+    eval.aml-platform/trial: "2"
+    eval.aml-platform/fault-class: latency-anomaly
+spec:
+  action: delay
+  mode: all
+  selector:
+    namespaces:
+      - aml
+    labelSelectors:
+      app: transaction-monitoring
+  delay:
+    latency: "500ms"
+    jitter: "50ms"
+    correlation: "0"
+  direction: to
+  target:
+    mode: all
+    selector:
+      namespaces:
+        - aml
+      labelSelectors:
+        app: kafka
+  # No spec.duration: the runner deletes the resource explicitly so that T1 is
+  # observed from the API rather than assumed from a declared duration.

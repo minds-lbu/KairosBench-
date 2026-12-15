@@ -1,0 +1,89 @@
+{
+  "campaign": "interactive-smoke",
+  "app": "traceflix-platform",
+  "regime": "interactive",
+  "fault_id": "F5-dependency-stall",
+  "variant": "",
+  "target": "movie-service",
+  "repetition": 1,
+  "started": "2026-08-12T18:33:28+00:00",
+  "injection": {
+    "fault_id": "F5-dependency-stall",
+    "mechanism": "chaos-mesh",
+    "target": "movie-service",
+    "params": {
+      "kind": "NetworkChaos",
+      "name": "kb-f5-stall",
+      "spec": {
+        "action": "loss",
+        "mode": "all",
+        "selector": {
+          "labelSelectors": {
+            "app": "movie-service"
+          }
+        },
+        "loss": {
+          "loss": "100",
+          "correlation": "0"
+        }
+      }
+    },
+    "path": "request",
+    "taxonomy_params": {
+      "dependency": "downstream-service",
+      "duration_s": 180
+    },
+    "injection_start_t": 30.5,
+    "injection_end_t": 75.5,
+    "verified": true,
+    "evidence": {
+      "manifest": {
+        "apiVersion": "chaos-mesh.org/v1alpha1",
+        "kind": "NetworkChaos",
+        "metadata": {
+          "name": "kb-f5-stall",
+          "namespace": "on-demand-observability"
+        },
+        "spec": {
+          "action": "loss",
+          "mode": "all",
+          "selector": {
+            "labelSelectors": {
+              "app": "movie-service"
+            },
+            "namespaces": [
+              "on-demand-observability"
+            ]
+          },
+          "loss": {
+            "loss": "100",
+            "correlation": "0"
+          }
+        }
+      },
+      "applied": "networkchaos.chaos-mesh.org/kb-f5-stall created",
+      "container_records": [
+        {
+          "id": "on-demand-observability/movie-service-5866758c4b-7sfkn",
+          "phase": "Injected"
+        }
+      ],
+      "conditions": {
+        "Selected": "True",
+        "AllInjected": "True",
+        "AllRecovered": "False",
+        "Paused": "False"
+      }
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.1,
+    "gauges": {},
+    "breaching": []
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F5-r1",
+  "samples": 17
+}

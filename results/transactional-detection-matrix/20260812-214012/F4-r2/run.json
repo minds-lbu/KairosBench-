@@ -1,0 +1,48 @@
+{
+  "campaign": "transactional-detection-matrix",
+  "app": "erp-ai-hybrid",
+  "regime": "transactional",
+  "fault_id": "F4-network-partition",
+  "variant": "",
+  "target": "inventory-service",
+  "repetition": 2,
+  "started": "2026-08-12T21:52:43+00:00",
+  "injection": {
+    "fault_id": "F4-network-partition",
+    "mechanism": "network-partition",
+    "target": "inventory-service",
+    "params": {
+      "direction": "both-ways"
+    },
+    "path": "saga",
+    "taxonomy_params": {
+      "direction": "both-ways"
+    },
+    "injection_start_t": 91.1,
+    "injection_end_t": 271.1,
+    "verified": true,
+    "evidence": {
+      "network": "erp-ai-hybrid_default",
+      "aliases": [
+        "erp-ai-hybrid-inventory-service-1",
+        "inventory-service"
+      ],
+      "attached_networks_under_fault": [],
+      "aliases_after_clear": [
+        "erp-ai-hybrid-inventory-service-1",
+        "inventory-service"
+      ]
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.1,
+    "gauges": {},
+    "breaching": [],
+    "probe_request": "ok"
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F4-r2",
+  "samples": 78
+}

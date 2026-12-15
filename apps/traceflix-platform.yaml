@@ -1,0 +1,87 @@
+# KairosBench application descriptor — see apps/aml-platform.yaml for the contract.
+
+id: traceflix-platform
+name: TraceFlix
+repo: https://github.com/ducanhptitb19cn028/traceflix-platform
+local_path: ../traceflix-platform
+ref: main
+commit: TBD-tag-the-repository-first
+
+# ── Design-space coordinates ───────────────────────────────────────────────
+regime: interactive
+ai_class: [A1]
+deployment: kubernetes
+constraint: non-stationary-telemetry   # concept drift is the defining property
+domain: media-streaming
+
+# ── Topology ───────────────────────────────────────────────────────────────
+services:
+  domain:
+    - gateway-service
+    - auth-service
+    - catalog-service
+    - movie-service
+    - actor-service
+    - review-service
+    - search-service
+    - user-service
+    - recommendation-service
+languages: [java, python]
+communication: [rest]
+
+backends:
+  tempo:      http://localhost:3200
+  prometheus: http://localhost:9090
+  loki:       http://localhost:3100
+
+lifecycle:
+  up:     make up
+  seed:   make seed
+  down:   make down
+  health: curl -sf http://localhost:8080/actuator/health
+
+# Corrected 2026-08-12 against the running deployment. The three classes
+# previously declared here -- /api/catalog/movies, /api/search, /api/recommendations
+# -- all return 404 at the gateway: they were written from the service-level
+# APIs rather than from the routes the gateway exposes. Every one was probed
+# before this was changed.
+#
+# As deployed the gateway exposes exactly one route, and a trace of it shows it
+# fanning out across all nine services INCLUDING recommendation-service. There
+# is therefore no entry point that avoids the ML tier, and the class cannot be
+# labelled A0: the A0/A1 separation this suite needs for tab:topology is not
+# available at the gateway until a non-recommending route is exposed.
+request_classes:
+  - id: A1-browse
+    ai_class: A1                      # classical ML on the critical path
+    method: GET
+    path: /api/browse?userId=1
+    port: 8080
+    trace_query: '{name="GET /api/browse"}'
+    note: >
+      Nine services, depth 4, 18 ms critical path on an idle cluster. The
+      userId is rotated across 1-5 by the harness so the reads are not all
+      served from one cache entry.
+
+slis:
+  profile: interactive
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ⚠ MEASUREMENT GATE — read before using this app in a campaign.
+#
+# Every number previously reported from TraceFlix came from the `_synth`
+# telemetry simulator, NOT from the running cluster (stated plainly in the
+# repo's own README). KairosBench results MUST come from the live path.
+#
+# Required: run with TF_LIVE=1 so `aiops/collectors/telemetry.py` issues real
+# PromQL / LogQL / TraceQL instead of generating windows.
+#
+# The harness refuses to record a run from this app unless live mode is
+# asserted — see `verify.live_mode_check` below and src/kairosbench/cli.py.
+# ─────────────────────────────────────────────────────────────────────────────
+verify:
+  live_mode_check:
+    env: TF_LIVE
+    must_equal: "1"
+    reason: >
+      Guards against silently publishing simulator output as measured results.

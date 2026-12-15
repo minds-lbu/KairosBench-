@@ -1,0 +1,296 @@
+{
+  "run_id": "rq3-20260909T143703Z-34eb8f",
+  "slo_ms": 500,
+  "points": [
+    {
+      "rate": 0.0,
+      "rate_pct": 0.0,
+      "failed_runs": 0,
+      "repeats_recovered": 2,
+      "p95_ms": {
+        "mean": 25.163526149999996,
+        "sd": 2.804658932378141,
+        "lo": 23.18033279999999,
+        "hi": 27.146719500000003,
+        "n": 2
+      },
+      "throughput_rps": {
+        "mean": 75.25554943453895,
+        "sd": 0.09264552681526833,
+        "lo": 75.19003915428127,
+        "hi": 75.32105971479662,
+        "n": 2
+      },
+      "cpu_cores": {
+        "mean": 1.47,
+        "sd": 0.028284271247461926,
+        "lo": 1.45,
+        "hi": 1.49,
+        "n": 2
+      }
+    },
+    {
+      "rate": 0.1,
+      "rate_pct": 10.0,
+      "failed_runs": 0,
+      "repeats_recovered": 2,
+      "p95_ms": {
+        "mean": 29.98431742499998,
+        "sd": 4.284657926651512,
+        "lo": 26.95460675,
+        "hi": 33.014028099999955,
+        "n": 2
+      },
+      "throughput_rps": {
+        "mean": 75.70759938063938,
+        "sd": 0.28135467047417473,
+        "lo": 75.50865158522859,
+        "hi": 75.90654717605018,
+        "n": 2
+      },
+      "cpu_cores": {
+        "mean": 1.545,
+        "sd": 0.09192388155425125,
+        "lo": 1.48,
+        "hi": 1.61,
+        "n": 2
+      }
+    },
+    {
+      "rate": 0.5,
+      "rate_pct": 50.0,
+      "failed_runs": 0,
+      "repeats_recovered": 2,
+      "p95_ms": {
+        "mean": 25.042680999999995,
+        "sd": 0.7077519454136825,
+        "lo": 24.542224800000007,
+        "hi": 25.54313719999998,
+        "n": 2
+      },
+      "throughput_rps": {
+        "mean": 75.20995679646825,
+        "sd": 0.029220285259195615,
+        "lo": 75.18929493461326,
+        "hi": 75.23061865832322,
+        "n": 2
+      },
+      "cpu_cores": {
+        "mean": 1.49,
+        "sd": 0.028284271247461926,
+        "lo": 1.47,
+        "hi": 1.51,
+        "n": 2
+      }
+    },
+    {
+      "rate": 0.75,
+      "rate_pct": 75.0,
+      "failed_runs": 0,
+      "repeats_recovered": 2,
+      "p95_ms": {
+        "mean": 37.70874242499999,
+        "sd": 17.89020825648484,
+        "lo": 25.058454849999997,
+        "hi": 50.35902999999998,
+        "n": 2
+      },
+      "throughput_rps": {
+        "mean": 74.99457206640957,
+        "sd": 0.618886374985061,
+        "lo": 74.55695331387368,
+        "hi": 75.43219081894547,
+        "n": 2
+      },
+      "cpu_cores": {
+        "mean": 1.5899999999999999,
+        "sd": 0.11313708498984755,
+        "lo": 1.51,
+        "hi": 1.67,
+        "n": 2
+      }
+    },
+    {
+      "rate": 1.0,
+      "rate_pct": 100.0,
+      "failed_runs": 0,
+      "repeats_recovered": 2,
+      "p95_ms": {
+        "mean": 29.87738979999999,
+        "sd": 2.490878106195567,
+        "lo": 28.116073,
+        "hi": 31.63870659999998,
+        "n": 2
+      },
+      "throughput_rps": {
+        "mean": 75.33294366743343,
+        "sd": 0.4467329641103003,
+        "lo": 75.01705575913147,
+        "hi": 75.64883157573539,
+        "n": 2
+      },
+      "cpu_cores": {
+        "mean": 1.565,
+        "sd": 0.021213203435596444,
+        "lo": 1.55,
+        "hi": 1.58,
+        "n": 2
+      }
+    }
+  ],
+  "observations": [
+    {
+      "rate": 0.75,
+      "rate_pct": 75.0,
+      "repeat": 0,
+      "p95_ms": 50.35902999999998,
+      "throughput_rps": 74.55695331387368,
+      "cpu_cores": 1.67,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 0.0,
+      "rate_pct": 0.0,
+      "repeat": 0,
+      "p95_ms": 27.146719500000003,
+      "throughput_rps": 75.19003915428127,
+      "cpu_cores": 1.49,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 1.0,
+      "rate_pct": 100.0,
+      "repeat": 0,
+      "p95_ms": 28.116073,
+      "throughput_rps": 75.01705575913147,
+      "cpu_cores": 1.55,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 0.5,
+      "rate_pct": 50.0,
+      "repeat": 0,
+      "p95_ms": 24.542224800000007,
+      "throughput_rps": 75.23061865832322,
+      "cpu_cores": 1.47,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 0.1,
+      "rate_pct": 10.0,
+      "repeat": 0,
+      "p95_ms": 33.014028099999955,
+      "throughput_rps": 75.50865158522859,
+      "cpu_cores": 1.61,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 1.0,
+      "rate_pct": 100.0,
+      "repeat": 1,
+      "p95_ms": 31.63870659999998,
+      "throughput_rps": 75.64883157573539,
+      "cpu_cores": 1.58,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 0.1,
+      "rate_pct": 10.0,
+      "repeat": 1,
+      "p95_ms": 26.95460675,
+      "throughput_rps": 75.90654717605018,
+      "cpu_cores": 1.48,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 0.5,
+      "rate_pct": 50.0,
+      "repeat": 1,
+      "p95_ms": 25.54313719999998,
+      "throughput_rps": 75.18929493461326,
+      "cpu_cores": 1.51,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 0.75,
+      "rate_pct": 75.0,
+      "repeat": 1,
+      "p95_ms": 25.058454849999997,
+      "throughput_rps": 75.43219081894547,
+      "cpu_cores": 1.51,
+      "cpu_cores_precision": "2dp, recovered from log"
+    },
+    {
+      "rate": 0.0,
+      "rate_pct": 0.0,
+      "repeat": 1,
+      "p95_ms": 23.18033279999999,
+      "throughput_rps": 75.32105971479662,
+      "cpu_cores": 1.45,
+      "cpu_cores_precision": "2dp, recovered from log"
+    }
+  ],
+  "schedule_randomised": true,
+  "reconstructed": {
+    "from_log": "eval\\results\\logs\\rq3-sweep.log",
+    "observations_recovered": 10,
+    "observations_planned": 10,
+    "complete": true,
+    "caveats": [
+      "per-run k6 summary exports are not retained",
+      "processor use rounded to 2 decimal places by the log format",
+      "repeats per rate are uneven; a rate with n=1 has no interval"
+    ]
+  },
+  "_provenance": {
+    "generated_at": "2026-09-09T15:42:46.388812+00:00",
+    "git": {
+      "commit": "5b223700f94a2bf402735b9c8759efdcc3d93a4c",
+      "dirty": true,
+      "dirty_files": [
+        "?? eval/results/raw/20260909T084318Z-25a109/egress.json"
+      ],
+      "branch": "feat/obligation-ledger"
+    },
+    "cluster": {
+      "available": true,
+      "node_count": 3,
+      "nodes": [
+        {
+          "name": "desktop-control-plane",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        },
+        {
+          "name": "desktop-worker",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        },
+        {
+          "name": "desktop-worker2",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        }
+      ]
+    },
+    "config_hash": "aae2cf7cc31bdbbf",
+    "libraries": {
+      "python": "3.14.0",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.4.6",
+      "sklearn": "1.8.0",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9"
+    },
+    "harness_version": "1.0.0"
+  }
+}

@@ -1,0 +1,93 @@
+/* ============================================================================
+   Design tokens — Fluent 2 / Dynamics 365 light theme.
+
+   The previous console was a dark "tactical telemetry" theme: near-black substrate,
+   hairline dividers, 12px monospace everywhere. It photographed well and read badly.
+   This replaces it with the palette and density Dynamics 365 actually uses — a light
+   neutral canvas, white surfaces, one brand blue, and colour reserved for status.
+
+   TYPEFACE. Dynamics 365 is set in Segoe UI, which is licensed to Windows and cannot
+   be redistributed with an application. Nothing here ships a font file. The stack
+   below asks the operating system for its own UI face — Segoe UI Variable on Windows,
+   San Francisco on macOS, the system default elsewhere — all of which are already
+   licensed to whoever is running the browser. The metrics are close enough that the
+   layout does not move between platforms.
+   ========================================================================= */
+
+:root {
+  /* -- type ---------------------------------------------------------------- */
+  --font-sans:
+    'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue',
+    'Liberation Sans', Arial, sans-serif;
+  --font-mono:
+    'Cascadia Mono', Consolas, ui-monospace, 'SF Mono', 'Liberation Mono', monospace;
+
+  /* Fluent type ramp. Body is 14px: the old console's 12px was a readability floor. */
+  --fs-caption: 12px;
+  --fs-body: 14px;
+  --fs-body-lg: 16px;
+  --fs-subtitle: 20px;
+  --fs-title: 28px;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* -- neutrals ------------------------------------------------------------ */
+  --bg-canvas: #f5f5f5;      /* the page behind the cards */
+  --bg-surface: #ffffff;     /* cards, grids, the command bar */
+  --bg-subtle: #fafafa;      /* nav rail, grid header */
+  --bg-hover: #f0f0f0;
+  --bg-pressed: #e6e6e6;
+  --bg-selected: #ebf3fc;    /* brand tint */
+  --bg-disabled: #f0f0f0;
+
+  --fg: #242424;             /* primary text — 13.6:1 on white */
+  --fg-secondary: #424242;   /* 9.7:1 */
+  --fg-tertiary: #616161;    /* 6.2:1 — the lightest text used, still AA at 14px */
+  --fg-disabled: #a6a6a6;
+  --fg-on-brand: #ffffff;
+
+  --stroke: #e0e0e0;         /* card and grid rules */
+  --stroke-strong: #d1d1d1;  /* input borders */
+  --stroke-accessible: #616161;
+
+  /* -- brand --------------------------------------------------------------- */
+  --brand: #0f6cbd;
+  --brand-hover: #115ea3;
+  --brand-pressed: #0c3b5e;
+  --brand-tint: #ebf3fc;
+  --brand-border: #b4d6fa;
+
+  /* -- status -------------------------------------------------------------- */
+  --success: #0e700e;
+  --success-bg: #f1faf1;
+  --success-border: #9fd89f;
+
+  --warning: #bc4b09;
+  --warning-bg: #fff9f5;
+  --warning-border: #fdcfb4;
+
+  --danger: #b10e1c;
+  --danger-bg: #fdf3f4;
+  --danger-border: #f1bbbf;
+
+  --info: #0f6cbd;
+  --info-bg: #ebf3fc;
+  --info-border: #b4d6fa;
+
+  /* -- geometry ------------------------------------------------------------ */
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-lg: 6px;
+
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  --shadow-4: 0 2px 4px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+  --shadow-8: 0 4px 8px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+
+  --header-h: 48px;
+  --nav-w: 240px;
+  --nav-w-collapsed: 48px;
+
+  --focus-ring: 2px solid #242424;
+}

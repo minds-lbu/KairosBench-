@@ -1,0 +1,82 @@
+{
+  "app": "erp-ai-hybrid",
+  "recorded": "2026-08-13T09:08:07+00:00",
+  "requests_per_class": 40,
+  "warmup_per_class": 3,
+  "classes": [
+    {
+      "class": "A3-nl-lookup",
+      "ai_class": "A3",
+      "url": "http://localhost:8080/api/orders/nl-lookup",
+      "method": "POST",
+      "warmup": 3,
+      "requested": 40,
+      "failures": 0,
+      "started": 1786612095.1338356,
+      "ended": 1786612190.1343179,
+      "client_latency_ms": {
+        "n": 40,
+        "p50": 2245.0,
+        "p95": 3321.5,
+        "p99": 3979.4,
+        "iqr": 309.0,
+        "min": 1809.4,
+        "max": 4384.4,
+        "mean": 2374.9
+      },
+      "traces": {
+        "traces": 25,
+        "query": "{name=\"POST orders\"}",
+        "searched": 43,
+        "in_window": 39,
+        "service_hops": 6,
+        "trace_depth": 11,
+        "client_spans": 7,
+        "span_count": 27,
+        "critical_path_ms": 2214.086,
+        "network_ms": 12.353,
+        "network_fraction": 0.005,
+        "unmatched_client_fraction": 0.286,
+        "bytes_per_request": 39207,
+        "spans_per_request": 27
+      }
+    },
+    {
+      "class": "A2-assist",
+      "ai_class": "A2",
+      "url": "http://localhost:8080/api/v1/assist",
+      "method": "POST",
+      "warmup": 3,
+      "requested": 40,
+      "failures": 0,
+      "started": 1786612220.4020376,
+      "ended": 1786612280.352871,
+      "client_latency_ms": {
+        "n": 40,
+        "p50": 1375.1,
+        "p95": 2326.3,
+        "p99": 2472.9,
+        "iqr": 191.5,
+        "min": 1181.7,
+        "max": 2545.7,
+        "mean": 1498.7
+      },
+      "traces": {
+        "traces": 25,
+        "query": "{name=\"POST assist\"}",
+        "searched": 43,
+        "in_window": 39,
+        "service_hops": 5,
+        "trace_depth": 9,
+        "client_spans": 5,
+        "span_count": 21,
+        "critical_path_ms": 1341.56,
+        "network_ms": 9.712,
+        "network_fraction": 0.007,
+        "unmatched_client_fraction": 0.2,
+        "bytes_per_request": 24762,
+        "spans_per_request": 21
+      }
+    }
+  ]
+}

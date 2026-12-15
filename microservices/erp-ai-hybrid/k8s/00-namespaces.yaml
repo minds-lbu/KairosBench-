@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+  labels:
+    name: observability
+    # The measurement instrument, never a feature of the system under study.
+    role: instrument
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: microservice
+  labels:
+    name: microservice
+    role: erp
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai-services
+  labels:
+    name: ai-services
+    role: ai

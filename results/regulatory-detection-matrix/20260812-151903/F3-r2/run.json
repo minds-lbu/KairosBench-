@@ -1,0 +1,42 @@
+{
+  "campaign": "regulatory-detection-matrix",
+  "app": "aml-platform",
+  "regime": "regulatory",
+  "fault_id": "F3-resource-exhaustion",
+  "variant": "",
+  "target": "transaction-monitoring",
+  "repetition": 2,
+  "started": "2026-08-12T15:25:04+00:00",
+  "injection": {
+    "fault_id": "F3-resource-exhaustion",
+    "mechanism": "cpu-burn",
+    "target": "transaction-monitoring",
+    "params": {
+      "workers": 2
+    },
+    "path": "request",
+    "taxonomy_params": {
+      "resource": "cpu",
+      "load_pct": 95
+    },
+    "injection_start_t": 91.2,
+    "injection_end_t": 271.2,
+    "verified": true,
+    "evidence": {
+      "workers_running": 2,
+      "cpu_percent_under_fault": 99.41
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.0,
+    "gauges": {
+      "aml_obligations_outstanding": 0.0,
+      "aml_obligations_overdue": 0.0
+    }
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F3-r2",
+  "samples": 78
+}

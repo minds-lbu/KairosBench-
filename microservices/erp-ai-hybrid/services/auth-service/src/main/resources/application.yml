@@ -1,0 +1,18 @@
+server.port: 8081
+spring:
+  application.name: auth-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/erp}
+    username: ${DB_USER:erp}
+    password: ${DB_PASS:erp}
+  jpa:
+    hibernate.ddl-auto: update
+    open-in-view: false
+auth:
+  # HS256 signing secret — MUST match api-gateway's. Keep >= 32 bytes.
+  jwt-secret: ${JWT_SECRET:erp-ai-hybrid-dev-secret-change-me-please-0123456789}
+  jwt-ttl-seconds: ${JWT_TTL_SECONDS:3600}
+  # seed a default operator account on startup for the seed script / benchmarks
+  seed-user: ${AUTH_SEED_USER:erp-admin}
+  seed-password: ${AUTH_SEED_PASSWORD:erp-admin-pw}
+management.endpoints.web.exposure.include: health,prometheus

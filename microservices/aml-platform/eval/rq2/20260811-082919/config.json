@@ -1,0 +1,10 @@
+{
+  "baseline_s": 90.0,
+  "fault_s": 180.0,
+  "recovery_s": 120.0,
+  "tick_s": 5.0,
+  "tx_per_tick": 2,
+  "obligation_window_s": 30,
+  "sweep_interval_ms": 5000,
+  "note": "window and sweep values come from docker-compose.rq2.yml and must be reported with any result derived from this run"
+}

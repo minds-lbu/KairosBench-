@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_NlLookup"
+                  targetNamespace="http://erp-ai-hybrid/bpmn/ai">
+  <!--
+    Class A' — AI-replacement order lookup (same information goal as
+    GET /orders/{id}, reached through the AI path).
+    POST /api/orders/nl-lookup -> llm-gateway /v1/assist {mode:extract} ->
+    extract orderId from the QUERY -> order-service DB lookup, else degrade to a
+    hint. Mirrors OrderController.nlLookup().
+  -->
+  <bpmn:process id="Proc_NlLookup" name="Class A' — NL order lookup" isExecutable="false">
+    <bpmn:startEvent id="P_Start" name="POST /api/orders/nl-lookup&#10;(Class A')">
+      <bpmn:outgoing>p1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:task id="P_Assist" name="llm-gateway → /v1/assist&#10;{query, mode:extract}&#10;(single AI choke point)">
+      <bpmn:incoming>p1</bpmn:incoming>
+      <bpmn:outgoing>p2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="P_GWExtracted" name="orderId extracted?">
+      <bpmn:incoming>p2</bpmn:incoming>
+      <bpmn:outgoing>p3</bpmn:outgoing>
+      <bpmn:outgoing>p4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="P_Lookup" name="order-service DB&#10;findWithLinesById(orderId)">
+      <bpmn:incoming>p3</bpmn:incoming>
+      <bpmn:outgoing>p5</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="P_EndOrder" name="200 — order + answer&#10;(degraded:false)">
+      <bpmn:incoming>p5</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:endEvent id="P_EndDegraded" name="200 — degraded:true&#10;hint: GET /orders/{id}">
+      <bpmn:incoming>p4</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:textAnnotation id="P_Note">
+      <bpmn:text>Extraction runs on the user QUERY (not RAG context): mock-llm = first integer in the query; local-llm prompts the model to extract the order id, with a query-scoped regex fallback. A' has the same information goal as GET /orders/{id}.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="P_Assoc" sourceRef="P_Assist" targetRef="P_Note" />
+
+    <bpmn:sequenceFlow id="p1" sourceRef="P_Start" targetRef="P_Assist" />
+    <bpmn:sequenceFlow id="p2" sourceRef="P_Assist" targetRef="P_GWExtracted" />
+    <bpmn:sequenceFlow id="p3" name="yes" sourceRef="P_GWExtracted" targetRef="P_Lookup" />
+    <bpmn:sequenceFlow id="p4" name="no" sourceRef="P_GWExtracted" targetRef="P_EndDegraded" />
+    <bpmn:sequenceFlow id="p5" sourceRef="P_Lookup" targetRef="P_EndOrder" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diag_NlLookup">
+    <bpmndi:BPMNPlane id="Plane_NlLookup" bpmnElement="Proc_NlLookup">
+      <bpmndi:BPMNShape id="PS_Start" bpmnElement="P_Start">
+        <dc:Bounds x="160" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="138" y="182" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PS_Assist" bpmnElement="P_Assist">
+        <dc:Bounds x="260" y="120" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PS_GWExtracted" bpmnElement="P_GWExtracted" isMarkerVisible="true">
+        <dc:Bounds x="460" y="135" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="446" y="95" width="78" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PS_Lookup" bpmnElement="P_Lookup">
+        <dc:Bounds x="570" y="120" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PS_EndOrder" bpmnElement="P_EndOrder">
+        <dc:Bounds x="780" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="758" y="182" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PS_EndDegraded" bpmnElement="P_EndDegraded">
+        <dc:Bounds x="467" y="282" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="445" y="322" width="90" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="PS_Note" bpmnElement="P_Note">
+        <dc:Bounds x="150" y="250" width="260" height="120" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="PE_p1" bpmnElement="p1">
+        <di:waypoint x="196" y="160" /><di:waypoint x="260" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PE_p2" bpmnElement="p2">
+        <di:waypoint x="410" y="160" /><di:waypoint x="460" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PE_p3" bpmnElement="p3">
+        <di:waypoint x="510" y="160" /><di:waypoint x="570" y="160" />
+        <bpmndi:BPMNLabel><dc:Bounds x="530" y="142" width="20" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PE_p4" bpmnElement="p4">
+        <di:waypoint x="485" y="185" /><di:waypoint x="485" y="282" />
+        <bpmndi:BPMNLabel><dc:Bounds x="493" y="225" width="20" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PE_p5" bpmnElement="p5">
+        <di:waypoint x="720" y="160" /><di:waypoint x="780" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="PE_assoc" bpmnElement="P_Assoc">
+        <di:waypoint x="320" y="200" /><di:waypoint x="300" y="250" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

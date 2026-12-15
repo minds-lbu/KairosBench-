@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "erp-devicesim": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["-m", "servers.devicesim_server"],
+      "env": { "PYTHONPATH": "research" }
+    },
+    "erp-experiments": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["-m", "servers.experiments_server"],
+      "env": { "PYTHONPATH": "research" }
+    },
+    "erp-models": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["-m", "servers.models_server"],
+      "env": { "PYTHONPATH": "research" }
+    },
+    "erp-bench": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["-m", "servers.bench_server"],
+      "env": { "PYTHONPATH": "research" }
+    },
+    "erp-stats": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["-m", "servers.stats_server"],
+      "env": { "PYTHONPATH": "research" }
+    },
+    "erp-observability": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["-m", "servers.observability_server"],
+      "env": { "PYTHONPATH": "research", "PROMETHEUS_URL": "http://localhost:9090", "TEMPO_URL": "http://localhost:3200" }
+    }
+  }
+}

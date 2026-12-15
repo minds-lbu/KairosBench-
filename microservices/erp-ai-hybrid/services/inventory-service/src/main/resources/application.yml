@@ -1,0 +1,37 @@
+server.port: 8084
+spring:
+  application.name: inventory-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/erp}
+    username: ${DB_USER:erp}
+    password: ${DB_PASS:erp}
+  jpa:
+    hibernate.ddl-auto: update
+    open-in-view: false
+inventory:
+  # Stock reservations expire and are auto-released after this window
+  # (the ERP policy documented in data/knowledge/inventory-handbook.md: 15 min).
+  reservation-ttl-seconds: ${RESERVATION_TTL_SECONDS:900}
+  sweeper-interval-ms: ${RESERVATION_SWEEPER_MS:15000}
+  # thin = one stock row per sku (every pre-Phase-5 baseline stays comparable)
+  # full = plant/sloc/bin/batch resolution, every change posted as a material document.
+  # An EXPERIMENTAL FACTOR, not a migration flag — re-baseline B1/B2/B4 before flipping
+  # the default. See docs/design/README.md §5.
+  erp-depth: ${ERP_DEPTH:thin}
+  # Where a bare sku resolves to when the caller gives no topology.
+  # default-bin must match the device/shelf id the IoT tier reports for.
+  default-plant: ${ERP_PLANT:1000}
+  default-storage-location: ${ERP_STORAGE_LOCATION:0001}
+  default-bin: ${ERP_DEFAULT_BIN:A-01}
+  default-uom: ${ERP_BASE_UOM:EA}
+  cold-chain:
+    # Cumulative exposure above the limit, integrated over a rolling window — the second
+    # decision shape (docs/iot/hardware.md §1). A door opening spends budget; a failed
+    # compressor exhausts it.
+    upper-limit-celsius: ${COLD_CHAIN_LIMIT_C:8}
+    budget-degree-minutes: ${COLD_CHAIN_BUDGET_DEGREE_MIN:60}
+    window-minutes: ${COLD_CHAIN_WINDOW_MIN:60}
+    history-size: ${COLD_CHAIN_HISTORY:512}
+    # C0 = deterministic budget rule | C1 = RAG decision. The paired comparison.
+    request-class: ${COLD_CHAIN_REQUEST_CLASS:C0}
+management.endpoints.web.exposure.include: health,prometheus

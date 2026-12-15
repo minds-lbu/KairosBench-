@@ -1,0 +1,172 @@
+{
+  "measured": {
+    "R0": {
+      "n_normal": 3684,
+      "shift": 1.0,
+      "fields": {}
+    },
+    "R1": {
+      "n_normal": 2440,
+      "shift": 3.0345738147046863,
+      "shift_signed": 0.8425266754664529,
+      "shift_moved": 0.8197993667596892,
+      "n_moved": 10,
+      "n_fields": 12,
+      "max_field": [
+        "metrics.p50_latency",
+        8.621048557734781
+      ],
+      "fields": {
+        "metrics.p50_latency": 8.621,
+        "logs.log_volume": 0.219,
+        "metrics.req_rate": 0.249,
+        "traces.mean_span_ms": 3.993,
+        "logs.request_logs": 0.26,
+        "traces.trace_count": 0.28,
+        "traces.p99_span_ms": 3.47,
+        "metrics.gc_pause": 0.29,
+        "metrics.p99_latency": 2.338,
+        "metrics.cpu": 0.428,
+        "metrics.mem": 0.942,
+        "metrics.threads": 0.991
+      }
+    },
+    "R2": {
+      "n_normal": 1472,
+      "shift": 2.099068794758768,
+      "shift_signed": 1.7608657581967067,
+      "shift_moved": 1.8513723163409483,
+      "n_moved": 11,
+      "n_fields": 12,
+      "max_field": [
+        "metrics.gc_pause",
+        5.546335444054573
+      ],
+      "fields": {
+        "metrics.gc_pause": 5.546,
+        "logs.log_volume": 2.954,
+        "logs.request_logs": 2.887,
+        "metrics.req_rate": 2.879,
+        "traces.trace_count": 2.827,
+        "traces.mean_span_ms": 0.438,
+        "metrics.p50_latency": 1.852,
+        "metrics.mem": 1.801,
+        "metrics.cpu": 1.624,
+        "traces.p99_span_ms": 0.796,
+        "metrics.p99_latency": 1.206,
+        "metrics.threads": 1.015
+      }
+    },
+    "R3": {
+      "n_normal": 1530,
+      "shift": 1.9849435179776813,
+      "shift_signed": 1.3685039579723755,
+      "shift_moved": 1.473320104403968,
+      "n_moved": 10,
+      "n_fields": 12,
+      "max_field": [
+        "metrics.p50_latency",
+        9.968318924203054
+      ],
+      "fields": {
+        "metrics.p50_latency": 9.968,
+        "traces.mean_span_ms": 3.145,
+        "traces.p99_span_ms": 2.874,
+        "metrics.p99_latency": 2.37,
+        "metrics.cpu": 0.443,
+        "metrics.mem": 1.882,
+        "metrics.gc_pause": 0.62,
+        "logs.log_volume": 0.687,
+        "metrics.req_rate": 0.791,
+        "logs.request_logs": 0.804,
+        "traces.trace_count": 0.898,
+        "metrics.threads": 0.996
+      }
+    }
+  },
+  "generated": {
+    "R0": {
+      "n_normal": 2028,
+      "shift": 1.0,
+      "fields": {}
+    },
+    "R1": {
+      "n_normal": 2040,
+      "shift": 1.3376816732932086,
+      "shift_signed": 1.3339843073627577,
+      "shift_moved": 1.6358084249393945,
+      "n_moved": 7,
+      "n_fields": 12,
+      "max_field": [
+        "metrics.p99_latency",
+        1.916331149081926
+      ],
+      "fields": {
+        "metrics.p99_latency": 1.916,
+        "traces.p99_span_ms": 1.907,
+        "traces.mean_span_ms": 1.781,
+        "metrics.p50_latency": 1.769,
+        "metrics.cpu": 1.501,
+        "metrics.gc_pause": 1.401,
+        "metrics.threads": 1.294,
+        "logs.request_logs": 1.017,
+        "traces.trace_count": 1.011,
+        "metrics.req_rate": 0.991,
+        "metrics.mem": 0.993,
+        "logs.log_volume": 1.002
+      }
+    },
+    "R2": {
+      "n_normal": 2124,
+      "shift": 1.4514186018330908,
+      "shift_signed": 1.4478886138238856,
+      "shift_moved": 1.6406598810523012,
+      "n_moved": 9,
+      "n_fields": 12,
+      "max_field": [
+        "traces.trace_count",
+        2.0547200002732517
+      ],
+      "fields": {
+        "traces.trace_count": 2.055,
+        "logs.request_logs": 2.02,
+        "logs.log_volume": 2.014,
+        "metrics.req_rate": 1.996,
+        "metrics.mem": 1.612,
+        "metrics.p99_latency": 1.409,
+        "traces.p99_span_ms": 1.392,
+        "metrics.p50_latency": 1.28,
+        "traces.mean_span_ms": 1.276,
+        "metrics.threads": 0.992,
+        "metrics.cpu": 0.996,
+        "metrics.gc_pause": 0.997
+      }
+    },
+    "R3": {
+      "n_normal": 1932,
+      "shift": 1.9932215126565578,
+      "shift_signed": 1.9932215126565578,
+      "shift_moved": 1.9932215126565578,
+      "n_moved": 12,
+      "n_fields": 12,
+      "max_field": [
+        "metrics.p99_latency",
+        2.2183837893887564
+      ],
+      "fields": {
+        "metrics.p99_latency": 2.218,
+        "logs.log_volume": 2.217,
+        "traces.trace_count": 2.212,
+        "logs.request_logs": 2.201,
+        "traces.p99_span_ms": 2.196,
+        "metrics.req_rate": 2.161,
+        "traces.mean_span_ms": 1.974,
+        "metrics.p50_latency": 1.967,
+        "metrics.mem": 1.906,
+        "metrics.cpu": 1.817,
+        "metrics.gc_pause": 1.711,
+        "metrics.threads": 1.503
+      }
+    }
+  }
+}

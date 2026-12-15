@@ -1,0 +1,32 @@
+[
+  {
+    "run_id": "F2-total-r2",
+    "dir": "F2-total-r2",
+    "fault": "F2-error-injection",
+    "variant": "total",
+    "target": "postgres-monitoring",
+    "repetition": 2,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F2-total-r3",
+    "dir": "F2-total-r3",
+    "fault": "F2-error-injection",
+    "variant": "total",
+    "target": "postgres-monitoring",
+    "repetition": 3,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F2-total-r1",
+    "dir": "F2-total-r1",
+    "fault": "F2-error-injection",
+    "variant": "total",
+    "target": "postgres-monitoring",
+    "repetition": 1,
+    "valid": true,
+    "invalid_reason": ""
+  }
+]

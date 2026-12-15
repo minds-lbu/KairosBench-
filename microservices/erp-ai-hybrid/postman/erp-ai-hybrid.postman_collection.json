@@ -1,0 +1,1365 @@
+{
+  "info": {
+    "name": "ERP AI-Hybrid Testbed",
+    "description": "API tests for the erp-ai-hybrid testbed.\n\nORGANISED BY REQUEST CLASS, not by service. The A / A' / B / C0 / C1 split in docs/metrics.md is the methodology spine of the study, so the collection is arranged to mirror it — it doubles as executable documentation of the taxonomy, and a folder that will not run is a class that is broken.\n\nSTATE. The collection creates its own customer and its own SKU-T01, rather than reusing the seeded SKU-100/200/300. Class-A benchmark baselines are measured against seeded stock, and Class C owns the SKU-9xx partition; a test run that consumed either would quietly contaminate a measurement. It still mutates the database, so do not run it against a stack mid-benchmark.\n\nRUN HEADLESS:\n  newman run postman/erp-ai-hybrid.postman_collection.json -e postman/local.postman_environment.json\n\nORDER MATTERS. Requests chain through variables (token, customerId, orderId, docNumber). Run the whole collection, or a folder from the top.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "gw",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "inventory",
+      "value": "http://localhost:8084"
+    },
+    {
+      "key": "iot",
+      "value": "http://localhost:8087"
+    },
+    {
+      "key": "username",
+      "value": "erp-admin"
+    },
+    {
+      "key": "password",
+      "value": "erp-admin-pw"
+    },
+    {
+      "key": "erp_depth",
+      "value": "thin"
+    },
+    {
+      "key": "test_sku",
+      "value": "SKU-T01"
+    },
+    {
+      "key": "test_batch",
+      "value": "B-T01"
+    }
+  ],
+  "item": [
+    {
+      "name": "00 · Health",
+      "item": [
+        {
+          "name": "gateway is up",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/actuator/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "inventory-service is up",
+          "request": {
+            "method": "GET",
+            "url": "{{inventory}}/actuator/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "iot-ingest is up",
+          "request": {
+            "method": "GET",
+            "url": "{{iot}}/actuator/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 · Auth",
+      "item": [
+        {
+          "name": "login (captures token)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{username}}\",\"password\":\"{{password}}\"}"
+            },
+            "url": "{{gw}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('issues a bearer token', () => {",
+                  "  pm.expect(b.token, 'token').to.be.a('string').and.not.empty;",
+                  "  pm.expect(b.tokenType).to.eql('Bearer');",
+                  "});",
+                  "pm.collectionVariables.set('token', b.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "validate token",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/auth/validate"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "pm.test('token is valid', () => pm.expect(b.valid).to.be.true);",
+                  "pm.test('carries the subject', () => pm.expect(b.subject).to.eql(pm.collectionVariables.get('username')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "wrong password is rejected",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"username\":\"{{username}}\",\"password\":\"definitely-not-it\"}"
+            },
+            "url": "{{gw}}/api/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "protected route without a token is refused",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": "{{gw}}/api/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The gateway is the JWT boundary. If this ever returns 200, either the gate is",
+                  "// off (GATEWAY_AUTH_ENABLED=false) or a route is bypassing the filter — and the",
+                  "// auth cost baked into every measured request would no longer be what it seems.",
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 · Class A — baseline ERP (no AI)",
+      "description": "The absolute baseline: a real multi-hop saga (customer → product → inventory → credit) with compensation. No AI anywhere on this path — that is what makes it comparable to A'.",
+      "item": [
+        {
+          "name": "create test customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Test\",\"email\":\"postman@example.com\",\"tier\":\"GOLD\",\"creditLimit\":1000000}"
+            },
+            "url": "{{gw}}/api/customers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "pm.test('created with an id', () => pm.expect(b.id).to.be.a('number'));",
+                  "pm.test('GOLD tier gives a 10% discount rate', () => pm.expect(Number(b.discountRate)).to.eql(0.10));",
+                  "pm.collectionVariables.set('customerId', b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "create test product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sku\":\"{{test_sku}}\",\"name\":\"Postman Widget\",\"description\":\"collection fixture\",\"price\":10.00,\"taxRate\":0.10,\"category\":\"test\"}"
+            },
+            "url": "{{gw}}/api/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "set stock to 100",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sku\":\"{{test_sku}}\",\"quantity\":100,\"warehouse\":\"MAIN\",\"reorderThreshold\":5}"
+            },
+            "url": "{{gw}}/api/stock"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "pm.test('on-hand is 100', () => pm.expect(b.quantity).to.eql(100));",
+                  "pm.test('available = on-hand - reserved', () => pm.expect(b.available).to.eql(b.quantity - b.reserved));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "place order (the saga)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customerId\":{{customerId}},\"sku\":\"{{test_sku}}\",\"quantity\":2}"
+            },
+            "url": "{{gw}}/api/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('2xx', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const b = pm.response.json();",
+                  "pm.test('confirmed', () => pm.expect(b.status).to.eql('CONFIRMED'));",
+                  "pm.test('one priced line', () => pm.expect(b.lines).to.have.lengthOf(1));",
+                  "pm.test('total = subtotal - discount + tax + shipping', () => {",
+                  "  const expected = Number(b.subtotal) - Number(b.discount) + Number(b.tax) + Number(b.shipping);",
+                  "  pm.expect(Number(b.total)).to.be.closeTo(expected, 0.01);",
+                  "});",
+                  "pm.collectionVariables.set('orderId', b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "stock is now held, not consumed",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/stock/{{test_sku}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "// A hold reduces availability without moving on-hand. Confusing the two is how",
+                  "// a system oversells: available must fall, quantity must not.",
+                  "pm.test('reserved 2', () => pm.expect(b.reserved).to.eql(2));",
+                  "pm.test('on-hand untouched', () => pm.expect(b.quantity).to.eql(100));",
+                  "pm.test('available 98', () => pm.expect(b.available).to.eql(98));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "advance → PICKING",
+          "request": {
+            "method": "POST",
+            "url": "{{gw}}/api/orders/{{orderId}}/advance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PICKING', () => pm.expect(pm.response.json().status).to.eql('PICKING'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "advance → PACKED",
+          "request": {
+            "method": "POST",
+            "url": "{{gw}}/api/orders/{{orderId}}/advance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PACKED', () => pm.expect(pm.response.json().status).to.eql('PACKED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "advance → SHIPPED (commits the hold)",
+          "request": {
+            "method": "POST",
+            "url": "{{gw}}/api/orders/{{orderId}}/advance"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('SHIPPED', () => pm.expect(pm.response.json().status).to.eql('SHIPPED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "shipping moved on-hand, not just the hold",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/stock/{{test_sku}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "pm.test('on-hand 98', () => pm.expect(b.quantity).to.eql(98));",
+                  "pm.test('hold released', () => pm.expect(b.reserved).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "oversell is refused (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quantity\":999999,\"orderId\":\"postman-oversell\"}"
+            },
+            "url": "{{gw}}/api/stock/{{test_sku}}/reserve"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The no-oversell invariant, enforced under a pessimistic row lock.",
+                  "pm.test('409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "place a second order (to cancel)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customerId\":{{customerId}},\"sku\":\"{{test_sku}}\",\"quantity\":3}"
+            },
+            "url": "{{gw}}/api/orders"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('orderId2', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancel compensates the hold and the credit",
+          "request": {
+            "method": "POST",
+            "url": "{{gw}}/api/orders/{{orderId2}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "cancellation released the stock",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/stock/{{test_sku}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "pm.test('nothing left reserved', () => pm.expect(b.reserved).to.eql(0));",
+                  "pm.test('on-hand still 98 — a cancel must not consume stock', () => pm.expect(b.quantity).to.eql(98));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 · Class A′ — AI replacement",
+      "description": "Same information goal as GET /orders/{id}, reached through the AI path. Measures the architectural tax of substituting AI for a plain read.",
+      "item": [
+        {
+          "name": "natural-language order lookup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\":\"What is the status of order {{orderId}}?\"}"
+            },
+            "url": "{{gw}}/api/orders/nl-lookup"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "if (b.degraded) {",
+                  "  // fail_open: the AI layer is down and the caller is told so, rather than lied to.",
+                  "  pm.test('degraded answers say so and offer the non-AI route', () => pm.expect(b.hint).to.be.a('string'));",
+                  "} else {",
+                  "  // METHODOLOGY INVARIANT: extraction reads the first integer in the *query*, not",
+                  "  // the retrieved context. If this returns a different order, Class A' is silently",
+                  "  // answering about the wrong entity and every A-vs-A' comparison is meaningless.",
+                  "  pm.test('resolves the order named in the question', () =>",
+                  "    pm.expect(String(b.order.id)).to.eql(String(pm.collectionVariables.get('orderId'))));",
+                  "  pm.test('carries an answer', () => pm.expect(b.answer).to.be.a('string'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 · Class B — AI augmentation",
+      "description": "Net-new capability with no non-AI equivalent. Reported as marginal cost, never compared against Class A.",
+      "item": [
+        {
+          "name": "knowledge Q&A (sync)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\":\"What is the return policy for opened electronics?\"}"
+            },
+            "url": "{{gw}}/api/v1/assist"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 503 is a legitimate outcome under AI_FAILURE_MODE=fail_closed with the AI layer",
+                  "// down — that contrast is the RQ4 finding, so it is not a test failure.",
+                  "pm.test('200 or a declared 503', () => pm.expect(pm.response.code).to.be.oneOf([200, 503]));",
+                  "const b = pm.response.json();",
+                  "pm.test('reports whether it was degraded', () => pm.expect(b).to.have.property('degraded'));",
+                  "if (pm.response.code === 200 && !b.degraded) {",
+                  "  pm.test('answer present', () => pm.expect(b.answer).to.be.a('string').and.not.empty);",
+                  "  pm.test('retrieval is cited', () => pm.expect(b.sources).to.be.an('array'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 · Architecture B — event-driven assist",
+      "description": "Benchmark 6: the same RAG pipeline reached through Kafka instead of a synchronous call. Only the communication pattern differs.",
+      "item": [
+        {
+          "name": "submit (async)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"query\":\"How long do stock reservations last?\"}"
+            },
+            "url": "{{gw}}/api/v1/assist/async"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "pm.test('accepted with a request id', () => pm.expect(b.requestId).to.be.a('string').and.not.empty);",
+                  "pm.test('starts PENDING', () => pm.expect(b.status).to.eql('PENDING'));",
+                  "pm.collectionVariables.set('requestId', b.requestId);",
+                  "pm.collectionVariables.set('pollAttempt', 0);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "poll until complete",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/v1/assist/async/{{requestId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "const attempt = Number(pm.collectionVariables.get('pollAttempt')) + 1;",
+                  "pm.collectionVariables.set('pollAttempt', attempt);",
+                  "// Completion is the ABSENCE of a PENDING status, not a status transition: the",
+                  "// finished body is the assist result itself and carries no status field at all.",
+                  "// Requiring a truthy status here made the loop unable to ever terminate.",
+                  "const done = b.status !== 'PENDING';",
+                  "if (!done && attempt < 40) {",
+                  "  // No sleep is possible in the sandbox — setTimeout does not block a test script.",
+                  "  // The pacing comes from newman --delay-request (see the api-test make target);",
+                  "  // without it this spins through every attempt in milliseconds and always fails.",
+                  "  postman.setNextRequest('poll until complete');   // Runner/Newman only",
+                  "} else {",
+                  "  pm.test('completed within 40 polls', () => pm.expect(done, 'still PENDING after ' + attempt + ' polls').to.be.true);",
+                  "  pm.test('async result matches the sync contract', () => pm.expect(b).to.have.property('answer'));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 · Class C — IoT actuation",
+      "description": "Machine-initiated and writes ERP state. Posted to iot-ingest directly: the edge is the protocol boundary, so this path deliberately does NOT go through the user-facing gateway.",
+      "item": [
+        {
+          "name": "ingest a protocol-v1 envelope",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sentAt', new Date().toISOString());",
+                  "// seq must be monotonic per device or the edge/ingest dedupe treats a re-run as a",
+                  "// duplicate and silently drops it.",
+                  "pm.collectionVariables.set('seq', Date.now() % 2000000000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"schema_version\": 1,\n  \"device_id\": \"shelf-a1\",\n  \"fw_version\": \"0.3.1\",\n  \"site\": \"hq\",\n  \"zone\": \"wh1\",\n  \"seq\": {{seq}},\n  \"sent_at\": \"{{sentAt}}\",\n  \"readings\": [\n    { \"stream\": \"weight\", \"value\": 812.4, \"unit\": \"g\", \"quality\": \"ok\", \"samples\": 9 }\n  ]\n}"
+            },
+            "url": "{{iot}}/telemetry"
+          }
+        },
+        {
+          "name": "telemetry stats",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": "{{iot}}/telemetry/stats"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 · Phase 5 — material ledger",
+      "description": "The posted-document model: stock is never mutated, it is moved by a coded, reversible document. Routed through the gateway at /api/stock/**.",
+      "item": [
+        {
+          "name": "stock position (ERP_DEPTH-dependent)",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/stock/{{test_sku}}/position"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const depth = pm.variables.get('erp_depth');",
+                  "if (depth === 'full') {",
+                  "  pm.test('200', () => pm.response.to.have.status(200));",
+                  "  const b = pm.response.json();",
+                  "  pm.test('on-hand and available are separate numbers', () => {",
+                  "    pm.expect(b).to.have.property('onHand');",
+                  "    pm.expect(b).to.have.property('available');",
+                  "    pm.expect(b).to.have.property('unavailable');",
+                  "  });",
+                  "} else {",
+                  "  // Under ERP_DEPTH=thin there is no segment model to aggregate. 501 is the honest",
+                  "  // answer; a 200 with zeroes would look like 'no stock' instead of 'not enabled'.",
+                  "  pm.test('501 under thin depth', () => pm.response.to.have.status(501));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "post an initial stock entry (561)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movementType\": 561,\n  \"sourceClass\": \"MANUAL\",\n  \"createdBy\": \"postman\",\n  \"lines\": [\n    { \"sku\": \"{{test_sku}}\", \"quantity\": 50, \"uom\": \"EA\", \"indicator\": \"DEBIT\" }\n  ]\n}"
+            },
+            "url": "{{gw}}/api/stock/movements"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('gets a document number', () => pm.expect(b.number).to.be.a('string').and.not.empty);",
+                  "pm.test('records who caused it', () => pm.expect(b.sourceClass).to.eql('MANUAL'));",
+                  "pm.test('one debit line', () => {",
+                  "  pm.expect(b.lines).to.have.lengthOf(1);",
+                  "  pm.expect(b.lines[0].indicator).to.eql('DEBIT');",
+                  "});",
+                  "pm.collectionVariables.set('docNumber', b.number);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "segments show where the stock landed",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/stock/{{test_sku}}/segments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('at least one segment', () => pm.expect(b).to.be.an('array').with.length.above(0));",
+                  "pm.test('resolved to a bin', () => pm.expect(b[0].bin).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "an unbalanced transfer is refused (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movementType\": 309,\n  \"sourceClass\": \"MANUAL\",\n  \"createdBy\": \"postman\",\n  \"lines\": [\n    { \"sku\": \"{{test_sku}}\", \"quantity\": 4, \"uom\": \"EA\", \"indicator\": \"CREDIT\" },\n    { \"sku\": \"{{test_sku}}\", \"bin\": \"B-02\", \"quantity\": 3, \"uom\": \"EA\", \"indicator\": \"DEBIT\" }\n  ]\n}"
+            },
+            "url": "{{gw}}/api/stock/movements"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A transfer that does not balance would create or destroy stock silently.",
+                  "pm.test('422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "an unknown movement type is refused (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movementType\": 999,\n  \"sourceClass\": \"MANUAL\",\n  \"createdBy\": \"postman\",\n  \"lines\": [ { \"sku\": \"{{test_sku}}\", \"quantity\": 1, \"uom\": \"EA\", \"indicator\": \"DEBIT\" } ]\n}"
+            },
+            "url": "{{gw}}/api/stock/movements"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('4xx', () => pm.expect(pm.response.code).to.be.within(400, 499));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "reverse the initial entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"by\":\"postman\"}"
+            },
+            "url": "{{gw}}/api/stock/movements/{{docNumber}}/reverse"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "// Nothing is edited or deleted: the original stays and the reversal points at it.",
+                  "pm.test('points back at the original', () => pm.expect(b.reversalOf).to.eql(pm.collectionVariables.get('docNumber')));",
+                  "pm.test('every line is mirrored', () => pm.expect(b.lines[0].indicator).to.eql('CREDIT'));",
+                  "pm.collectionVariables.set('reversalNumber', b.number);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "a reversal cannot itself be reversed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"by\":\"postman\"}"
+            },
+            "url": "{{gw}}/api/stock/movements/{{reversalNumber}}/reverse"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('refused', () => pm.expect(pm.response.code).to.be.within(400, 499));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "count the shelf and post the difference",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{test_sku}}\",\n  \"reason\": \"POSTMAN-CHECK\",\n  \"sourceClass\": \"MANUAL\",\n  \"by\": \"postman\",\n  \"uom\": \"EA\",\n  \"counted\": 48\n}"
+            },
+            "url": "{{gw}}/api/stock/counts"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('closed by a posted difference', () => pm.expect(b.status).to.eql('POSTED'));",
+                  "pm.test('variance is counted minus the FROZEN book figure', () => {",
+                  "  pm.expect(Number(b.variance)).to.eql(Number(b.countedQuantity) - Number(b.bookQuantity));",
+                  "});",
+                  "pm.test('a shortfall produced a difference document', () => {",
+                  "  if (Number(b.variance) !== 0) pm.expect(b.differenceDocument).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 · Cold chain",
+      "description": "Cumulative temperature exposure over a rolling window — the second decision shape in the study, distinct from the instantaneous shelf-divergence threshold. Routed through the gateway at /api/batches/**, so a UI behind the gateway can reach it.",
+      "item": [
+        {
+          "name": "gateway routes /api/batches",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/batches?sku={{test_sku}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Was asserting 404: the gateway had no route for /batches, so the cold-chain",
+                  "// endpoints existed but no UI behind the gateway could reach them. The route now",
+                  "// exists, and this test is what stops it being dropped again.",
+                  "pm.test('routed, not 404', () => pm.response.to.have.status(200));",
+                  "pm.test('returns a batch list', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "create a batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"sku\":\"{{test_sku}}\",\"batch\":\"{{batchId}}\",\"manufacturedOn\":\"2026-07-01\",\"expiresOn\":\"2026-12-31\"}"
+            },
+            "url": "{{gw}}/api/batches"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cold-chain exposure is CUMULATIVE by design, so this folder must own a batch nobody has warmed up.",
+                  "// Reusing one id made the second run start already over budget.",
+                  "pm.collectionVariables.set('batchId', 'B-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.test('starts unrestricted', () => pm.expect(pm.response.json().status).to.eql('UNRESTRICTED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "record a cold reading",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tsNow', new Date().toISOString());",
+                  "pm.collectionVariables.set('ts40', new Date(Date.now() - 40 * 60 * 1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"at\":\"{{ts40}}\",\"celsius\":4}"
+            },
+            "url": "{{gw}}/api/batches/{{batchId}}/readings"
+          }
+        },
+        {
+          "name": "assess — within budget, nothing happens",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"by\":\"postman\"}"
+            },
+            "url": "{{gw}}/api/batches/{{batchId}}/assess"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "pm.test('no action', () => pm.expect(b.action).to.eql('NONE'));",
+                  "pm.test('no document posted', () => pm.expect(b.document == null).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "record an excursion (12 °C sustained)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tsNow', new Date().toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"at\":\"{{tsNow}}\",\"celsius\":12}"
+            },
+            "url": "{{gw}}/api/batches/{{batchId}}/readings"
+          }
+        },
+        {
+          "name": "assess — budget breached, batch quarantined",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"by\":\"postman\"}"
+            },
+            "url": "{{gw}}/api/batches/{{batchId}}/assess"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const b = pm.response.json();",
+                  "// 4 °C over the limit for 40 minutes is 160 degree-minutes against a 60 budget.",
+                  "// Cumulative exposure, not an instantaneous threshold — the second decision shape.",
+                  "pm.test('quarantined', () => pm.expect(b.action).to.eql('QUARANTINED'));",
+                  "pm.test('exposure exceeded the budget', () =>",
+                  "  pm.expect(Number(b.accumulatedDegreeMinutes)).to.be.above(Number(b.budgetDegreeMinutes)));",
+                  "pm.test('headroom exhausted', () => pm.expect(Number(b.headroomDegreeMinutes)).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "release after inspection",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"by\":\"postman\"}"
+            },
+            "url": "{{gw}}/api/batches/{{batchId}}/release"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('released', () => pm.expect(pm.response.json().action).to.eql('RELEASED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "releasing twice is refused",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"by\":\"postman\"}"
+            },
+            "url": "{{gw}}/api/batches/{{batchId}}/release"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 · Not-found and shape checks",
+      "item": [
+        {
+          "name": "unknown sku is 404",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/stock/SKU-DOES-NOT-EXIST"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "unknown order is 404",
+          "request": {
+            "method": "GET",
+            "url": "{{gw}}/api/orders/99999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "product quote prices a line",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"quantity\":10}"
+            },
+            "url": "{{gw}}/api/products/{{test_sku}}/quote"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "// 10 units crosses the 5% volume-discount threshold documented in the RAG corpus,",
+                  "// so the answer the AI gives about pricing stays truthful about the system.",
+                  "pm.test('returns a priced quote', () => pm.expect(pm.response.json()).to.be.an('object'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

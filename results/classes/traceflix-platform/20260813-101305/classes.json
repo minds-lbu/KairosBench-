@@ -1,0 +1,45 @@
+{
+  "app": "traceflix-platform",
+  "recorded": "2026-08-13T09:13:05+00:00",
+  "requests_per_class": 100,
+  "warmup_per_class": 10,
+  "classes": [
+    {
+      "class": "A1-browse",
+      "ai_class": "A1",
+      "url": "http://localhost:8080/api/browse?userId=1",
+      "method": "GET",
+      "warmup": 10,
+      "requested": 100,
+      "failures": 0,
+      "started": 1786612386.4703333,
+      "ended": 1786612389.884386,
+      "client_latency_ms": {
+        "n": 100,
+        "p50": 31.1,
+        "p95": 54.6,
+        "p99": 64.0,
+        "iqr": 16.6,
+        "min": 21.2,
+        "max": 70.1,
+        "mean": 34.1
+      },
+      "traces": {
+        "traces": 30,
+        "query": "{name=\"GET /api/browse\"}",
+        "searched": 120,
+        "in_window": 76,
+        "service_hops": 9.0,
+        "trace_depth": 10.0,
+        "client_spans": 18.0,
+        "span_count": 51.0,
+        "critical_path_ms": 20.098,
+        "network_ms": 7.853,
+        "network_fraction": 0.385,
+        "unmatched_client_fraction": 0.444,
+        "bytes_per_request": 118480.0,
+        "spans_per_request": 51.0
+      }
+    }
+  ]
+}

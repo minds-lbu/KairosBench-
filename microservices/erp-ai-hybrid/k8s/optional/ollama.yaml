@@ -1,0 +1,107 @@
+# OPT-IN — not applied by scripts/k8s-deploy.sh. This is the real-LLM appendix
+# path; the default deployment uses mock-llm (the controlled baseline).
+#
+# Only apply this if Docker has >= 16 GiB. The whole Docker VM is currently
+# 7.75 GiB, ~1 GiB of which the kind cluster consumes; the rest of the testbed
+# idles at ~4 GiB, and a resident llama3.2:1b adds ~1.5-2 GiB. That leaves no
+# headroom for Java heap growth under load, and an OOM-kill mid-run yields numbers
+# that measure host contention rather than the architecture.
+#
+# To enable:
+#   kubectl apply -f k8s/optional/ollama.yaml
+#   kubectl -n ai-services set env deploy/rag-service LLM_URL=http://local-llm:8004
+#
+# Models persist in the PVC, so the pull Job is a no-op on subsequent deploys.
+# Memory limit is 4Gi (compose said 8Gi, which exceeds this entire VM). Keep the
+# model small. For GPU, add an nvidia.com/gpu resource and the NVIDIA device plugin.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-models
+  namespace: ai-services
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: ai-services
+  labels: { app: ollama, tier: ai }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: ollama }
+  template:
+    metadata:
+      labels: { app: ollama, tier: ai }
+    spec:
+      containers:
+        - name: ollama
+          image: ollama/ollama:latest
+          ports: [{ name: http, containerPort: 11434 }]
+          volumeMounts:
+            - { name: models, mountPath: /root/.ollama }
+          readinessProbe:
+            exec: { command: ["ollama", "list"] }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 30
+          resources:
+            requests: { cpu: "250m", memory: "512Mi" }
+            limits: { cpu: "4", memory: "4Gi" }
+      volumes:
+        - name: models
+          persistentVolumeClaim: { claimName: ollama-models }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama
+  namespace: ai-services
+  labels: { app: ollama }
+spec:
+  selector: { app: ollama }
+  ports: [{ name: http, port: 11434, targetPort: 11434 }]
+---
+# One-shot model pull into the PVC — the k8s equivalent of the `ollama-pull`
+# compose service. Idempotent: a no-op once the model is present.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ollama-pull
+  namespace: ai-services
+spec:
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels: { app: ollama-pull, tier: ai }
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: ollama-pull
+          image: ollama/ollama:latest
+          env:
+            - { name: OLLAMA_HOST, value: "http://ollama:11434" }
+            - name: LOCAL_LLM_MODEL
+              valueFrom:
+                configMapKeyRef: { name: ai-config, key: LOCAL_LLM_MODEL }
+          command: ["/bin/sh", "-c"]
+          # Wait for the server to answer before pulling; the Job may start before
+          # the Ollama pod is Ready, and `ollama pull` fails fast if it cannot connect.
+          args:
+            - |
+              until ollama list >/dev/null 2>&1; do
+                echo "waiting for ollama at $OLLAMA_HOST ..."
+                sleep 3
+              done
+              echo "pulling $LOCAL_LLM_MODEL"
+              ollama pull "$LOCAL_LLM_MODEL"
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "1", memory: "512Mi" }

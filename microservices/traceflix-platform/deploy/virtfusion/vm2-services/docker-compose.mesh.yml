@@ -1,0 +1,124 @@
+# VM2 — mesh expansion overlay (ADDITIVE on top of docker-compose.yml).
+#
+# Adds the six generic OTel-instrumented services that wrap the unchanged
+# movie/actor/review subtree into a deeper 9-service graph, and a load-generator
+# that enters at the gateway so traffic flows through the whole mesh:
+#
+#   gateway -> movie (-> actor, review), user, search
+#   user    -> recommendation, auth
+#   search  -> catalog ; recommendation -> catalog   (catalog = shared fan-in)
+#
+# Each node is its own Spring Boot module under services/ (sharing services/mesh-core
+# for the fan-out logic); its downstream edges are baked into the image's
+# application.properties (overridable with DOWNSTREAM_URLS). Run merged with the base:
+#   docker compose -f docker-compose.yml -f docker-compose.mesh.yml --env-file ../.env up -d
+#
+# The OTel collector + Prometheus need NO change: metrics arrive via OTLP and are
+# tagged by service_name, so the new services show up in PromQL automatically.
+name: traceflix-services
+
+# common bits for every generic node (the OTel java-agent is shared from the base
+# file's otel-agent-init + otel-agent volume).
+x-mesh: &mesh
+  restart: unless-stopped
+  depends_on: [otel-agent-init, otel-collector]
+  volumes:
+    - otel-agent:/otel:ro
+  entrypoint: ["java"]
+
+services:
+  gateway-service:
+    <<: *mesh
+    image: ${GATEWAY_IMAGE}
+    command:
+      - "-javaagent:/otel/opentelemetry-javaagent.jar"
+      - "-Dotel.service.name=gateway-service"
+      - "-Dotel.exporter.otlp.endpoint=http://otel-collector:4317"
+      - "-Dotel.exporter.otlp.protocol=grpc"
+      - "-Dotel.metrics.exporter=otlp"
+      - "-Dotel.logs.exporter=otlp"
+      - "-jar"
+      - "/app/app.jar"
+    ports: ["${VM2_SVC_IP}:8090:8080"]   # mesh entrypoint (WG-only)
+
+  user-service:
+    <<: *mesh
+    image: ${USER_IMAGE}
+    command:
+      - "-javaagent:/otel/opentelemetry-javaagent.jar"
+      - "-Dotel.service.name=user-service"
+      - "-Dotel.exporter.otlp.endpoint=http://otel-collector:4317"
+      - "-Dotel.exporter.otlp.protocol=grpc"
+      - "-Dotel.metrics.exporter=otlp"
+      - "-Dotel.logs.exporter=otlp"
+      - "-jar"
+      - "/app/app.jar"
+
+  search-service:
+    <<: *mesh
+    image: ${SEARCH_IMAGE}
+    command:
+      - "-javaagent:/otel/opentelemetry-javaagent.jar"
+      - "-Dotel.service.name=search-service"
+      - "-Dotel.exporter.otlp.endpoint=http://otel-collector:4317"
+      - "-Dotel.exporter.otlp.protocol=grpc"
+      - "-Dotel.metrics.exporter=otlp"
+      - "-Dotel.logs.exporter=otlp"
+      - "-jar"
+      - "/app/app.jar"
+
+  recommendation-service:
+    <<: *mesh
+    image: ${RECOMMENDATION_IMAGE}
+    command:
+      - "-javaagent:/otel/opentelemetry-javaagent.jar"
+      - "-Dotel.service.name=recommendation-service"
+      - "-Dotel.exporter.otlp.endpoint=http://otel-collector:4317"
+      - "-Dotel.exporter.otlp.protocol=grpc"
+      - "-Dotel.metrics.exporter=otlp"
+      - "-Dotel.logs.exporter=otlp"
+      - "-jar"
+      - "/app/app.jar"
+
+  auth-service:        # leaf
+    <<: *mesh
+    image: ${AUTH_IMAGE}
+    command:
+      - "-javaagent:/otel/opentelemetry-javaagent.jar"
+      - "-Dotel.service.name=auth-service"
+      - "-Dotel.exporter.otlp.endpoint=http://otel-collector:4317"
+      - "-Dotel.exporter.otlp.protocol=grpc"
+      - "-Dotel.metrics.exporter=otlp"
+      - "-Dotel.logs.exporter=otlp"
+      - "-jar"
+      - "/app/app.jar"
+
+  catalog-service:     # leaf (shared fan-in)
+    <<: *mesh
+    image: ${CATALOG_IMAGE}
+    command:
+      - "-javaagent:/otel/opentelemetry-javaagent.jar"
+      - "-Dotel.service.name=catalog-service"
+      - "-Dotel.exporter.otlp.endpoint=http://otel-collector:4317"
+      - "-Dotel.exporter.otlp.protocol=grpc"
+      - "-Dotel.metrics.exporter=otlp"
+      - "-Dotel.logs.exporter=otlp"
+      - "-jar"
+      - "/app/app.jar"
+
+  # Traffic enters at the gateway so episodes exercise the whole call graph:
+  # gateway -> user (-> auth, recommendation -> catalog), search -> catalog,
+  # movie -> actor, review. Cycles userId 1..5 over the seeded profiles.
+  mesh-load-generator:
+    image: curlimages/curl:8.7.1
+    restart: unless-stopped
+    depends_on: [gateway-service]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          for u in 1 2 3 4 5; do
+            curl -s "http://gateway-service:8080/api/browse?userId=$$u" >/dev/null
+          done
+          sleep 1
+        done

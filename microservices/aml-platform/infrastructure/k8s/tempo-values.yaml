@@ -1,0 +1,54 @@
+# Tempo values for the evaluation campaign.
+#
+# Two things the default install does not give us:
+#
+# 1. `serviceMonitor.enabled` -- without it Prometheus never scrapes Tempo's own
+#    metrics, and `tempoSpanRate` (the paper's trace ingestion rate) has no
+#    source.
+#
+# 2. The metrics generator's `service_graphs` processor -- this is what produces
+#    `traces_service_graph_request_total{client,server}`, the caller/callee edges
+#    the reachability restriction needs. Without it the causal-cascade question
+#    in RQ2 cannot be answered at all: correlation alone cannot separate an
+#    origin from the services downstream of it, and call direction is the only
+#    thing that can.
+#
+# The generator pushes its series by remote write rather than exposing them for
+# scraping, so kube-prometheus-stack must accept remote write -- see
+# monitoring-values.yaml.
+
+tempo:
+  # Configuring the generator is not enough to run it. Tempo also requires the
+  # processors to be switched on per tenant, and with `overrides.defaults: {}`
+  # the generator sits there fully configured and produces nothing -- no error,
+  # no warning, just an absent metric. This is the step that actually turns it on.
+  #
+  # Mind the spelling: the processor is `service_graphs` (underscores) in the
+  # processor config below, and `service-graphs` (hyphens) here. Tempo accepts
+  # both spellings in their respective places and silently ignores the wrong one.
+  overrides:
+    defaults:
+      metrics_generator:
+        processors:
+          - service-graphs
+          - span-metrics
+  metricsGenerator:
+    enabled: true
+    # kube-prometheus-stack names the service after the release. This must match
+    # `kubectl get svc -n monitoring` or the generator writes into the void and
+    # fails quietly.
+    remoteWriteUrl: "http://kube-prom-stack-kube-prome-prometheus.monitoring:9090/api/v1/write"
+    processor:
+      service_graphs:
+        # Edges are only recorded for spans that complete within this window.
+        # The injected latency fault adds 500 ms, so a short window would drop
+        # exactly the edges the cascade analysis is looking for.
+        wait: 30s
+        max_items: 10000
+      span_metrics: {}
+  # Retain long enough for a trial's collection window plus slack.
+  retention: 48h
+
+serviceMonitor:
+  enabled: true
+  interval: 30s

@@ -1,0 +1,74 @@
+# Campaign: the AI-fault rows of the detection matrix.
+#
+# F6 and F7 are the two faults no existing microservice benchmark suite can
+# apply, because no existing suite has a model tier to apply them to. They are
+# what the AI workload axis exists for.
+#
+# THE CIRCUIT BREAKER IS A FACTOR, NOT A FAULT
+# --------------------------------------------
+# F7 makes the model endpoint unavailable. What that produces at the API
+# boundary depends on the breaker in front of it: under `fail_open` the caller
+# proceeds without the model and the request succeeds with a degraded answer,
+# under `fail_closed` it fails and availability indicators record it. The same
+# fault, opposite signals, decided by a configuration choice.
+#
+# The setting is therefore fixed for a whole campaign and never changed inside
+# one. Run this campaign twice:
+#
+#   python scripts/kb_campaign.py --campaign ai-fault-matrix --failure-mode fail_open
+#   python scripts/kb_campaign.py --campaign ai-fault-matrix --failure-mode fail_closed
+#
+# and report F7 from both. F6 does not interact with the breaker and is
+# reported from the fail_open campaign; run it with `--only F6` once.
+
+id: ai-fault-matrix
+app: erp-ai-hybrid
+context: transactional          # the row group is "AI faults", not a context
+fills:
+  - "tab:matrix (AI fault rows: F6, F7 under each breaker setting)"
+  - "section 6.3 fail_open vs fail_closed"
+does_not_fill:
+  - "the context-specific column: `ai-path-fallback-rate` is not instrumented"
+
+faults:
+  - F6-llm-degradation
+  - F7-llm-unavailable
+
+# The load is the A3 class, not the A0 saga: a fault in the model tier is only
+# observable on a request that reaches it. This differs from the other
+# campaigns, where every fault lay on the order path, and it is the reason this
+# is a separate campaign rather than three more rows in that one.
+# A model call takes seconds, not milliseconds, so the offered rate is one
+# request per tick with a long client timeout. The tick stretches to whatever a
+# request costs, which is recorded per sample rather than assumed.
+load_override:
+  request_class: A3-nl-lookup
+  url: http://localhost:8080/api/orders/nl-lookup
+  method: POST
+  transactions_per_tick: 1
+  client_timeout_s: 90
+
+schedule:
+  # Settle on the error family only. A healthy A3 request takes seconds, so the
+  # 500 ms latency objective this profile inherits from the interactive one is
+  # in breach at baseline with no fault present. Waiting for it to clear would
+  # block every run forever. The latency cells for these rows are therefore
+  # reported as baseline-contaminated -- which is the finding: an objective
+  # carried unchanged across contexts can be unattainable for a request class
+  # in its healthy state, and an indicator that is always breaching detects
+  # nothing.
+  settle_families: [error]
+  baseline_s: 90
+  injection_s: 180
+  recovery_s: 120
+  tick_s: 5
+  repetitions: 3
+  settle_timeout_s: 300
+
+seed: 20260813
+
+deviations:
+  - "3 repetitions rather than 10"
+  - "phases 90/180/120 s, as in the other campaigns"
+  - "the model is a self-hosted local LLM, not a commercial endpoint"
+  - "the context-specific (quality) family is not instrumented and is skipped"

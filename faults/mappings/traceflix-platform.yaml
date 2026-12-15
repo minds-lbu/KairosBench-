@@ -1,0 +1,191 @@
+# Fault mapping: traceflix-platform
+#
+# `faults/taxonomy.yaml` says WHAT each fault is. This file says how that fault
+# is produced against this deployment, and nothing else. No application source
+# is read, imported or modified.
+#
+# This is the mapping the paper's method describes without qualification: the
+# application runs on Kubernetes, Chaos Mesh is installed, and every fault below
+# is the taxonomy's own mechanism rather than an equivalent. Where a result from
+# this application is compared with one from `aml-platform`, that difference in
+# mechanism has to be carried with it -- see that mapping's header.
+
+app: traceflix-platform
+version: 1
+mechanism_family: chaos-mesh
+
+# -- the deployment ---------------------------------------------------------
+# The harness does not create this one. It is applied to the local cluster by
+# the application's own `run.ps1`, so there are no compose files to merge and
+# no configuration digest to take; provenance is the image ID of every workload
+# measured, captured per run.
+kubernetes:
+  namespace: on-demand-observability
+  note: >
+    Deployed from traceflix/*:1.0.0 images built at an unrecorded commit. The
+    image IDs pin the bits; nothing pins them to a source revision until the
+    repository is tagged and the images rebuilt from the tag.
+
+# The two load generators deployed alongside the application are left running.
+# They offer a constant few requests per second to the same entry point in
+# every phase of every run, which is what makes a p99 over a one-minute window
+# a percentile rather than the maximum of a handful of samples. They are part
+# of the measured baseline, identically before, during and after injection.
+background_load:
+  - deployment: mesh-load-generator
+    target: GET gateway-service:8080/api/browse?userId=1..5, ~5 req/s
+  - deployment: load-generator
+    target: movie-service, actor-service and review-service directly, ~1 req/s
+
+# -- where the indicators are read ------------------------------------------
+# This application is instrumented by the OpenTelemetry Java agent and exports
+# through a collector, so it publishes the semantic conventions under their own
+# names and the queries in slis/interactive.yaml run unmodified. Nothing is
+# translated here, which is the case the profiles were written for.
+entry:
+  source: prometheus
+  service: gateway-service
+  entry_service: gateway-service        # substituted into $entry_service
+  profile: interactive                  # slis/interactive.yaml, used as written
+  prometheus: http://localhost:9090     # port-forwarded, see the app's script
+  health_url: http://localhost:8080/api/browse?userId=1
+  note: >
+    The profile's queries carry `rate(...[1m])`. No indicator here can respond
+    to a fault faster than that window allows, whatever the sampling interval,
+    so every time-to-detect from this application is bounded below by it. That
+    is a property of the declared indicator and is reported with the result.
+
+# -- the load ---------------------------------------------------------------
+# `/api/browse` is the only route the gateway exposes as deployed; the three
+# request classes in the descriptor were not routable and have been corrected
+# there. The class traverses nine services including the recommendation tier,
+# so it cannot be labelled A0: as deployed, this application offers no entry
+# point that avoids its ML path.
+load:
+  request_class: A1-browse
+  method: GET
+  url: http://localhost:8080/api/browse?userId={rotate}
+  rotate: [1, 2, 3, 4, 5]
+  transactions_per_tick: 2
+  client_timeout_s: 5
+
+# -- faults -----------------------------------------------------------------
+# Every fault is applied to ONE target, `movie-service`, except F4, which is a
+# fault of a pair by definition. This application has the topology the taxonomy
+# assumes -- nine services with real fan-out and no shared datastore on the
+# path -- so unlike the regulatory mapping, nothing forces a different target
+# per fault. A difference between rows here is attributable to the fault alone.
+#
+# movie-service is chosen because it sits one hop below the entry point and
+# itself calls actor-service and review-service, so a fault there is neither at
+# the edge nor at a leaf.
+faults:
+
+  - id: F1-latency-injection
+    target: movie-service
+    path: request
+    mechanism: chaos-mesh
+    params:
+      kind: NetworkChaos
+      name: kb-f1-latency
+      spec:
+        action: delay
+        mode: all
+        selector: {labelSelectors: {app: movie-service}}
+        delay: {latency: 100ms, jitter: 50ms, correlation: "0"}
+    taxonomy_params: {delay_ms: 100, jitter_ms: 50}
+    note: >
+      netem on the target's own interface, so the delay is applied to its
+      traffic in both directions rather than only to its responses. At one
+      request per hop the difference is one added delay either way.
+
+  - id: F2-error-injection
+    target: movie-service
+    path: request
+    mechanism: chaos-mesh
+    params:
+      kind: HTTPChaos
+      name: kb-f2-error
+      spec:
+        mode: all
+        selector: {labelSelectors: {app: movie-service}}
+        target: Request
+        port: 8080
+        abort: true
+    taxonomy_params: {error_rate: 1.0, status_code: 500}
+    note: >
+      Chaos Mesh applies an HTTPChaos to every matching request rather than to
+      a fraction of them, so this is the taxonomy's 1.0 level. The regulatory
+      campaign reports F2 at the same level, which is what makes the two rows
+      comparable; it also found that the 0.25 level was absorbed entirely
+      before it reached an indicator.
+
+  - id: F3-resource-exhaustion
+    target: movie-service
+    path: request
+    mechanism: chaos-mesh
+    params:
+      kind: StressChaos
+      name: kb-f3-cpu
+      spec:
+        mode: all
+        selector: {labelSelectors: {app: movie-service}}
+        stressors:
+          cpu: {workers: 2, load: 95}
+    taxonomy_params: {resource: cpu, load_pct: 95}
+
+  - id: F4-network-partition
+    target: gateway-service <-> movie-service
+    path: request
+    mechanism: chaos-mesh
+    params:
+      kind: NetworkChaos
+      name: kb-f4-partition
+      spec:
+        action: partition
+        mode: all
+        direction: both
+        selector: {labelSelectors: {app: gateway-service}}
+        target:
+          mode: all
+          selector:
+            namespaces: [on-demand-observability]
+            labelSelectors: {app: movie-service}
+    taxonomy_params: {direction: both-ways}
+
+  - id: F5-dependency-stall
+    target: movie-service
+    path: request
+    mechanism: chaos-mesh
+    params:
+      kind: NetworkChaos
+      name: kb-f5-stall
+      spec:
+        action: loss
+        mode: all
+        selector: {labelSelectors: {app: movie-service}}
+        loss: {loss: "100", correlation: "0"}
+    taxonomy_params: {dependency: downstream-service, duration_s: 180}
+    note: >
+      Total loss on the target's egress. Requests still arrive and are still
+      processed; every reply is dropped. Nothing is refused and no connection
+      is closed, which is what distinguishes F5 from F4 -- the caller waits on
+      a dependency that is working and silent, rather than on one it cannot
+      reach. The dependency is a downstream service because this application
+      has no external datastore on the measured path.
+
+      An earlier form of this fault used `direction: from` with the caller as
+      the target and was verified as injected by Chaos Mesh while having no
+      observable effect on any request. It is recorded here because "the
+      mechanism reports success" and "the fault reached the system" are
+      different claims, and only the second one licenses reading a cell.
+
+# -- mechanisms -------------------------------------------------------------
+mechanisms:
+  chaos-mesh:
+    namespace: on-demand-observability
+    # Injection is verified from the resource's own status: every selected
+    # container must report `Injected` AND the selector must have matched
+    # something. `AllInjected` alone is true of an experiment that selected no
+    # pods at all.
+    verify: containerRecords[].phase == Injected and conditions.AllInjected

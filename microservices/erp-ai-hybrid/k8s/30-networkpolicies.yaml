@@ -1,0 +1,74 @@
+# NetworkPolicy — invariant #2 ("single AI choke point") promoted from a coding
+# convention to a property the platform enforces.
+#
+# The rule: ai-services accepts traffic from the ERP namespace ONLY from pods
+# labelled ai-egress=true, which is llm-gateway and nothing else. If someone later
+# wires order-service straight to rag-service, the call is dropped by the CNI
+# rather than quietly succeeding and corrupting the hop-count/latency results that
+# Benchmarks 1-2 report.
+#
+# NOTE: this requires a CNI that enforces NetworkPolicy (Calico, Cilium, ...).
+# kind's default CNI (kindnet) does NOT — these objects will be accepted by the
+# API server and silently ignored. They are still worth applying: they document
+# and enforce intent on any real cluster. To actually enforce here, install Calico.
+# Nothing else in the deployment depends on them.
+---
+# Baseline: deny all ingress into ai-services, then re-allow the permitted edges.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ai-services-default-deny-ingress
+  namespace: ai-services
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+# The ONE permitted ERP -> AI edge: llm-gateway -> rag-service:8002.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-llm-gateway-to-rag
+  namespace: ai-services
+spec:
+  podSelector:
+    matchLabels: { app: rag-service }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { name: microservice }
+          podSelector:
+            matchLabels: { ai-egress: "true" }
+      ports:
+        - { protocol: TCP, port: 8002 }
+---
+# Inside the AI layer, the pipeline may talk to itself: rag-service and rag-worker
+# reach knowledge/mock-llm/local-llm/ollama, and rag-worker reaches rag-service.
+# (rag-worker is inside the AI layer, so it is the documented exception to "no
+# service may call rag-service directly".)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-intra-ai
+  namespace: ai-services
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}
+---
+# Prometheus/collector scraping and OTLP export must never be blocked — the
+# instrument has to see everything.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-observability-ingress
+  namespace: ai-services
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { name: observability }

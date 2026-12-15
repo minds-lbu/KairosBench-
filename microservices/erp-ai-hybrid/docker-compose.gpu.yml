@@ -1,0 +1,19 @@
+# GPU override for the `ollama` service — kept separate so the default stack
+# stays CPU-portable (a hard GPU reservation makes `up` fail on hosts without a
+# GPU). Requires an NVIDIA GPU + the nvidia container runtime
+# (nvidia-container-toolkit). Use with either:
+#
+#   make up-gpu
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+#
+# Ollama auto-detects the GPU once the device is reserved and offloads as many
+# model layers as fit in VRAM (falls back to CPU for the remainder).
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

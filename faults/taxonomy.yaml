@@ -1,0 +1,142 @@
+# KairosBench — the common fault taxonomy
+#
+# ONE taxonomy, applied IDENTICALLY to every application in the suite.
+#
+# This is what makes RQ2 answerable. If each app were faulted differently, any
+# difference in detection would be attributable to the fault rather than to the
+# time-sensitivity regime, and the comparison would be worthless.
+#
+# The unit of comparison in KairosBench is  (regime x fault x SLI)  — never
+# app-vs-app throughput. See docs/design-space.md.
+
+version: 1
+
+# Injection mechanisms available per application. The harness picks the
+# app-native mechanism where one exists (more faithful, keeps us out of the
+# loop on the control app) and falls back to the generic one otherwise.
+mechanisms:
+  aml-platform:       chaos-mesh
+  traceflix-platform: chaos-mesh
+  erp-ai-hybrid:      chaos-mesh          # plus native circuit-breaker factors
+  otel-demo:          flagd               # native feature-flag faults
+
+faults:
+
+  - id: F1-latency-injection
+    class: performance
+    description: >
+      Add a fixed latency to all responses from one target service.
+    parameters:
+      delay_ms: [100, 500, 2000]
+      jitter_ms: 50
+    targets: any-single-service
+    # What SHOULD become visible, per regime. RQ2 tests whether it actually does.
+    expected_visibility:
+      interactive:    latency          # immediate p99 violation
+      transactional:  latency          # saga slows; may still complete correctly
+      regulatory:     none-or-deadline # latency-invisible until a deadline is missed
+      streaming:      staleness        # freshness degrades before latency alarms
+
+  - id: F2-error-injection
+    class: availability
+    description: >
+      Return 5xx from a fraction of requests to one target service.
+    parameters:
+      error_rate: [0.05, 0.25, 1.0]
+      status_code: 500
+    targets: any-single-service
+    expected_visibility:
+      interactive:    error-rate
+      transactional:  compensation     # saga rolls back — a CORRECTNESS event, not a latency one
+      regulatory:     deadline
+      streaming:      staleness
+
+  - id: F3-resource-exhaustion
+    class: saturation
+    description: >
+      CPU or memory pressure on the node hosting one service.
+    parameters:
+      resource: [cpu, memory]
+      load_pct: [80, 95]
+    targets: any-single-service
+    expected_visibility:
+      interactive:    latency
+      transactional:  latency
+      regulatory:     deadline
+      streaming:      staleness
+
+  - id: F4-network-partition
+    class: connectivity
+    description: >
+      Sever connectivity between two services, or between a service and its
+      backing store / broker.
+    parameters:
+      direction: [one-way, both-ways]
+      duration_s: [30, 120]
+    targets: service-pair
+    expected_visibility:
+      interactive:    error-rate
+      transactional:  compensation
+      regulatory:     deadline
+      streaming:      staleness
+
+  - id: F5-dependency-stall
+    class: performance
+    description: >
+      A backing dependency (database, broker, vector store, LLM endpoint)
+      stops responding without closing the connection. Distinguished from F1
+      because it produces no error and no timely error signal — the classic
+      case where a latency SLI on the FRONT of the system sees nothing while
+      work silently stops behind it.
+    parameters:
+      dependency: [postgres, kafka, tempo, vector-store, llm]
+      duration_s: [60, 300]
+    targets: any-dependency
+    expected_visibility:
+      interactive:    latency
+      transactional:  compensation
+      regulatory:     deadline          # ← the RQ2 headline case
+      streaming:      staleness
+
+  # ── AI-specific faults. No prior suite has these, because no prior suite has
+  #    an LLM tier. Applicable only to apps with ai_class ∈ {A1..A4}.
+  - id: F6-llm-degradation
+    class: ai
+    description: >
+      The model endpoint degrades without failing: slower token generation,
+      truncated output, or a fallback to a smaller model.
+    parameters:
+      mode: [slow-tokens, truncated-output, model-downgrade]
+      severity: [mild, severe]
+    applies_to_ai_class: [A1, A2, A3, A4]
+    expected_visibility:
+      interactive:    latency
+      transactional:  latency
+      regulatory:     quality           # output degrades; NO conventional SLI sees this
+      streaming:      quality
+
+  - id: F7-llm-unavailable
+    class: ai
+    description: >
+      The model endpoint is entirely unavailable. Interacts with the circuit
+      breaker: under fail_open the caller proceeds without AI (silent quality
+      loss), under fail_closed the caller errors (visible availability loss).
+      The SAME fault therefore produces opposite signals depending on an
+      architectural choice — which is itself an RQ3 result.
+    parameters:
+      circuit_breaker: [fail_open, fail_closed]
+    applies_to_ai_class: [A1, A2, A3, A4]
+    expected_visibility:
+      fail_open:   quality              # invisible to latency AND error-rate SLIs
+      fail_closed: error-rate
+
+# ── Injection schedule ──────────────────────────────────────────────────────
+# Identical across every app so that a reversal between cells is attributable
+# to the manipulated factor and nothing else.
+schedule:
+  warmup_s: 60          # discarded
+  steady_s: 300         # pre-fault baseline
+  fault_s: 300          # injection window
+  recovery_s: 300       # post-fault, measures time-to-recover
+  repetitions: 10       # >= 10 per configuration
+  order: randomised     # spreads thermal / background drift across configurations

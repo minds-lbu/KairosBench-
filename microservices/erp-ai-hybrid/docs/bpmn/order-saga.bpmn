@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_OrderSaga"
+                  targetNamespace="http://erp-ai-hybrid/bpmn/order">
+  <!--
+    Class A — Place Order saga (order-service composite flow).
+    Orchestration across customer / product / inventory services with
+    compensation on failure. Mirrors OrderController.create().
+  -->
+  <bpmn:process id="Proc_PlaceOrder" name="Place Order (Class A saga)" isExecutable="false">
+    <bpmn:startEvent id="Start_OrderPlaced" name="Order placed&#10;(POST /api/orders)">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:task id="T_ValidateCustomer" name="Validate customer ACTIVE&#10;+ capture tier discount&#10;(customer-service)">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="GW_Active" name="customer ACTIVE?">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="T_PriceLines" name="Price each line: unit price,&#10;volume + tier discount, tax&#10;(product-service quote)">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics />
+    </bpmn:task>
+
+    <bpmn:task id="T_PersistCreated" name="Persist order as CREATED&#10;(obtain id for reservations)">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="T_HoldStock" name="HOLD stock per line&#10;(inventory-service reserve,&#10;15-min TTL)">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics />
+    </bpmn:task>
+
+    <bpmn:task id="T_ChargeCredit" name="Charge credit line for total&#10;(customer-service)">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="GW_AllOk" name="holds + charge&#10;succeeded?">
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="T_Confirm" name="Mark order CONFIRMED">
+      <bpmn:incoming>f9</bpmn:incoming>
+      <bpmn:outgoing>f11</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="End_Confirmed" name="Order CONFIRMED">
+      <bpmn:incoming>f11</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <!-- rejection: customer not ACTIVE -->
+    <bpmn:endEvent id="End_Rejected" name="409 — customer&#10;not active">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:errorEventDefinition id="Err_NotActive" />
+    </bpmn:endEvent>
+
+    <!-- compensation: release any holds, delete order -->
+    <bpmn:task id="T_Compensate" name="Compensate: release holds&#10;+ delete order&#10;(credit auto-declined 402/409)">
+      <bpmn:incoming>f10</bpmn:incoming>
+      <bpmn:outgoing>f12</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="End_Failed" name="Order failed">
+      <bpmn:incoming>f12</bpmn:incoming>
+      <bpmn:errorEventDefinition id="Err_Failed" />
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="f1" sourceRef="Start_OrderPlaced" targetRef="T_ValidateCustomer" />
+    <bpmn:sequenceFlow id="f2" sourceRef="T_ValidateCustomer" targetRef="GW_Active" />
+    <bpmn:sequenceFlow id="f3" name="yes" sourceRef="GW_Active" targetRef="T_PriceLines" />
+    <bpmn:sequenceFlow id="f4" name="no" sourceRef="GW_Active" targetRef="End_Rejected" />
+    <bpmn:sequenceFlow id="f5" sourceRef="T_PriceLines" targetRef="T_PersistCreated" />
+    <bpmn:sequenceFlow id="f6" sourceRef="T_PersistCreated" targetRef="T_HoldStock" />
+    <bpmn:sequenceFlow id="f7" sourceRef="T_HoldStock" targetRef="T_ChargeCredit" />
+    <bpmn:sequenceFlow id="f8" sourceRef="T_ChargeCredit" targetRef="GW_AllOk" />
+    <bpmn:sequenceFlow id="f9" name="yes" sourceRef="GW_AllOk" targetRef="T_Confirm" />
+    <bpmn:sequenceFlow id="f10" name="no" sourceRef="GW_AllOk" targetRef="T_Compensate" />
+    <bpmn:sequenceFlow id="f11" sourceRef="T_Confirm" targetRef="End_Confirmed" />
+    <bpmn:sequenceFlow id="f12" sourceRef="T_Compensate" targetRef="End_Failed" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diag_OrderSaga">
+    <bpmndi:BPMNPlane id="Plane_OrderSaga" bpmnElement="Proc_PlaceOrder">
+      <bpmndi:BPMNShape id="S_Start" bpmnElement="Start_OrderPlaced">
+        <dc:Bounds x="160" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="140" y="262" width="80" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_ValidateCustomer" bpmnElement="T_ValidateCustomer">
+        <dc:Bounds x="250" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GWActive" bpmnElement="GW_Active" isMarkerVisible="true">
+        <dc:Bounds x="410" y="215" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="398" y="185" width="74" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_PriceLines" bpmnElement="T_PriceLines">
+        <dc:Bounds x="520" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_PersistCreated" bpmnElement="T_PersistCreated">
+        <dc:Bounds x="680" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_HoldStock" bpmnElement="T_HoldStock">
+        <dc:Bounds x="840" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_ChargeCredit" bpmnElement="T_ChargeCredit">
+        <dc:Bounds x="1000" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_GWAllOk" bpmnElement="GW_AllOk" isMarkerVisible="true">
+        <dc:Bounds x="1160" y="215" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1148" y="185" width="74" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Confirm" bpmnElement="T_Confirm">
+        <dc:Bounds x="1270" y="200" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_EndConfirmed" bpmnElement="End_Confirmed">
+        <dc:Bounds x="1430" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1410" y="262" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_EndRejected" bpmnElement="End_Rejected">
+        <dc:Bounds x="417" y="360" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="397" y="400" width="80" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Compensate" bpmnElement="T_Compensate">
+        <dc:Bounds x="1135" y="360" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_EndFailed" bpmnElement="End_Failed">
+        <dc:Bounds x="985" y="382" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="965" y="422" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="E_f1" bpmnElement="f1">
+        <di:waypoint x="196" y="240" /><di:waypoint x="250" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f2" bpmnElement="f2">
+        <di:waypoint x="350" y="240" /><di:waypoint x="410" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f3" bpmnElement="f3">
+        <di:waypoint x="460" y="240" /><di:waypoint x="520" y="240" />
+        <bpmndi:BPMNLabel><dc:Bounds x="480" y="222" width="20" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f4" bpmnElement="f4">
+        <di:waypoint x="435" y="265" /><di:waypoint x="435" y="360" />
+        <bpmndi:BPMNLabel><dc:Bounds x="443" y="300" width="20" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f5" bpmnElement="f5">
+        <di:waypoint x="620" y="240" /><di:waypoint x="680" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f6" bpmnElement="f6">
+        <di:waypoint x="780" y="240" /><di:waypoint x="840" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f7" bpmnElement="f7">
+        <di:waypoint x="940" y="240" /><di:waypoint x="1000" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f8" bpmnElement="f8">
+        <di:waypoint x="1100" y="240" /><di:waypoint x="1160" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f9" bpmnElement="f9">
+        <di:waypoint x="1210" y="240" /><di:waypoint x="1270" y="240" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1230" y="222" width="20" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f10" bpmnElement="f10">
+        <di:waypoint x="1185" y="265" /><di:waypoint x="1185" y="360" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1193" y="300" width="20" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f11" bpmnElement="f11">
+        <di:waypoint x="1370" y="240" /><di:waypoint x="1430" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="E_f12" bpmnElement="f12">
+        <di:waypoint x="1135" y="400" /><di:waypoint x="1021" y="400" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

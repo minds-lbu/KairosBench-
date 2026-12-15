@@ -1,0 +1,59 @@
+# KairosBench fault-injection overlay for aml-platform.
+#
+# Composed on top of the application's own files:
+#
+#   docker compose -f <app>/infrastructure/docker-compose.yml \
+#                  -f <app>/infrastructure/docker-compose.rq2.yml \
+#                  -f <kairosbench>/faults/docker/aml-platform.override.yml up -d
+#
+# It lives in the harness, not in the application, because it is measurement
+# equipment: no application file is modified, and nothing here is present in a
+# normal deployment. `${KB_FAULT_DIR}` is set by `kb run` to this directory, so
+# the bind mounts resolve regardless of which compose file is first on the
+# command line.
+#
+# EVERY change below is in force for EVERY phase of EVERY run, baseline
+# included. That is the point: the interposed proxy and the CPU limits are part
+# of the system being measured, identically before, during and after injection,
+# so they cancel in the within-run comparison. A fault is a change of proxy
+# state or of container state at a known instant, never a change of this file.
+
+services:
+
+  # Toxiproxy carries the transaction-monitoring -> Postgres connection, which
+  # is the application's only synchronous dependency on the ingestion path:
+  # `evaluate` is one database transaction (transaction row, history query,
+  # alert, outbox row, obligation row) and the Kafka hop is behind that outbox.
+  # F1 and F2 are injected here because this is where a fault on the request
+  # path can be applied at all.
+  #
+  # An off-the-shelf fault injector is used rather than a bespoke one so that
+  # the mechanism is somebody else's tested code and can be cited.
+  kb-toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.12.0
+    command: ["-host=0.0.0.0", "-config=/config/toxiproxy.json"]
+    volumes:
+      - ${KB_FAULT_DIR:-.}/toxiproxy.json:/config/toxiproxy.json:ro
+    ports:
+      - "8474:8474"          # control API, reachable from the harness
+    depends_on: [postgres-monitoring]
+
+  transaction-monitoring:
+    environment:
+      # The database is reached through the proxy for the whole campaign.
+      DB_HOST: kb-toxiproxy
+    depends_on: [kb-toxiproxy]
+    # F3 needs a bounded CPU allocation, or a burner competes with the JVM for
+    # twelve host cores and produces no measurable pressure. One CPU is ample
+    # for the offered load (0.4 transactions/s) and is applied throughout, so
+    # baseline and injection are limited identically.
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+
+  case-management:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"

@@ -1,0 +1,195 @@
+{
+  "run_id": "20260825T144524Z-61ef4f",
+  "config": {
+    "cluster": {
+      "context": "docker-desktop"
+    },
+    "namespaces": {
+      "aml": "aml",
+      "aiops": "aiops",
+      "monitoring": "monitoring",
+      "chaos": "chaos-mesh"
+    },
+    "services": [
+      "customer-kyc",
+      "transaction-monitoring",
+      "case-management"
+    ],
+    "endpoints": {
+      "prometheus": "http://localhost:9090",
+      "loki": "http://localhost:3100",
+      "tempo": "http://localhost:3200",
+      "alerting": "http://localhost:8085"
+    },
+    "experiment": {
+      "trials_per_fault": 2,
+      "baseline_seconds": 300,
+      "fault_seconds": 420,
+      "recovery_seconds": 180,
+      "settle_seconds": 60,
+      "cycle_seconds": 60
+    },
+    "modalities": {
+      "metrics_only": {
+        "families": [
+          "metric"
+        ]
+      },
+      "metrics_logs": {
+        "families": [
+          "metric",
+          "log"
+        ]
+      },
+      "all_three": {
+        "families": [
+          "metric",
+          "log",
+          "trace"
+        ]
+      }
+    },
+    "faults": {
+      "latency-anomaly": {
+        "target": "transaction-monitoring",
+        "mechanism": "chaos-mesh/NetworkChaos",
+        "template": "latency-anomaly.yaml",
+        "params": {
+          "latency": "500ms",
+          "jitter": "50ms"
+        },
+        "expected_signal": "Trace span inflation and metric rate drop"
+      },
+      "resource-anomaly": {
+        "target": "case-management",
+        "mechanism": "chaos-mesh/StressChaos",
+        "template": "resource-anomaly.yaml",
+        "params": {
+          "workers": 2,
+          "load": 90
+        },
+        "expected_signal": "Metric CPU spike and log errors"
+      },
+      "functional-anomaly": {
+        "target": "transaction-monitoring",
+        "mechanism": "k8s-api/configmap-corruption",
+        "configmap": "aml-rules-config",
+        "key": "rules.json",
+        "expected_signal": "Log errors and metric misclassification"
+      },
+      "causal-cascade": {
+        "target": "customer-kyc",
+        "mechanism": "k8s-api/scale-to-zero",
+        "expected_signal": "Multi-service trace and metric propagation"
+      }
+    },
+    "rq3": {
+      "sampling_rates": [
+        0.0,
+        0.1,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "k6_script": "k6/rq3-overhead.js",
+      "repeats_per_rate": 5,
+      "slo_ms": 500,
+      "deployment_env_var": "TRACE_SAMPLE_RATE"
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "confidence_level": 0.95,
+      "random_seed": 20260805
+    }
+  },
+  "fault_classes": [
+    "latency-anomaly"
+  ],
+  "trials_per_fault": 2,
+  "started_at": "2026-08-25T14:45:24.799421+00:00",
+  "trials": [
+    {
+      "fault_class": "latency-anomaly",
+      "trial": 1,
+      "verified": true,
+      "file": "trials/latency-anomaly-t001.json"
+    },
+    {
+      "fault_class": "latency-anomaly",
+      "trial": 2,
+      "verified": true,
+      "file": "trials/latency-anomaly-t002.json"
+    }
+  ],
+  "finished_at": "2026-08-25T15:19:32.699067+00:00",
+  "_provenance": {
+    "generated_at": "2026-08-25T14:45:20.879479+00:00",
+    "git": {
+      "commit": "6c792edd8e0b5b5cfd55d1a00cc65974582ab883",
+      "dirty": true,
+      "dirty_files": [
+        "M .gitignore",
+        " M KAIROSBENCH.md",
+        " M Makefile",
+        " M eval/README.md",
+        " M eval/chaos/templates/latency-anomaly.yaml",
+        " M eval/chaos/templates/resource-anomaly.yaml",
+        " M eval/config.yaml",
+        " M eval/runner/__pycache__/collect.cpython-314.pyc",
+        " M eval/runner/__pycache__/plot_fig5.cpython-314.pyc",
+        " M eval/runner/__pycache__/run_rq3.cpython-314.pyc",
+        " M eval/runner/__pycache__/score.cpython-314.pyc",
+        " M eval/runner/collect.py",
+        " M eval/runner/plot_fig5.py",
+        " M eval/runner/run_rq3.py",
+        " M eval/runner/score.py",
+        " M eval/scripts/port-forward.ps1",
+        " M eval/tests/__pycache__/test_scoring.cpython-314.pyc",
+        " M eval/tests/test_scoring.py",
+        " M fullDemo.md",
+        " M infrastructure/k8s/aml-platform.yml"
+      ],
+      "branch": "feat/obligation-ledger"
+    },
+    "cluster": {
+      "available": true,
+      "node_count": 3,
+      "nodes": [
+        {
+          "name": "desktop-control-plane",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        },
+        {
+          "name": "desktop-worker",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        },
+        {
+          "name": "desktop-worker2",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        }
+      ]
+    },
+    "config_hash": "8ff4b92cffd5007e",
+    "libraries": {
+      "python": "3.14.0",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.4.6",
+      "sklearn": "1.8.0",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9"
+    },
+    "harness_version": "1.0.0"
+  }
+}

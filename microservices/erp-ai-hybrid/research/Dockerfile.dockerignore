@@ -1,0 +1,8 @@
+*
+!ai/device-sim/simulator.py
+!ai/device-sim/oracle.py
+!ai/device-sim/modalities.py
+!ai/device-sim/scenarios.py
+!ai/perception-service/perception
+!research/ml
+**/__pycache__

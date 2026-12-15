@@ -1,0 +1,63 @@
+# Campaign: the regulatory row group of the detection matrix.
+#
+# Applies the common fault taxonomy to the regulatory application and records,
+# per fault, which indicator family breached its objective and how long it took.
+# Fills the Regulatory rows of tab:matrix and the non-detection effect sizes in
+# section 6.2 of the paper.
+#
+# It does not fill the other three row groups. Interactive needs the TraceFlix
+# live path validated, and Transactional and Streaming need the ERP profiles
+# instrumented -- neither is a matter of running this campaign for longer.
+
+id: regulatory-detection-matrix
+app: aml-platform
+context: regulatory
+fills:
+  - "tab:matrix (Regulatory row group)"
+  - "section 6.2 effect sizes for non-detecting cells"
+
+# Which faults from faults/taxonomy.yaml. The mapping supplies the mechanism
+# and the target. Two of them are declared there twice and both variants run:
+# F2 at two of the taxonomy's three error rates, and F3 at one target on the
+# synchronous request path and one on the asynchronous discharge path. Without
+# that second pair a difference between rows could be attributed to the target
+# rather than to the fault.
+faults:
+  - F1-latency-injection
+  - F2-error-injection
+  - F3-resource-exhaustion
+  - F4-network-partition
+  - F5-dependency-stall
+
+# -- schedule --------------------------------------------------------------
+# The paper's protocol (section 5) is 60/300/300/300 s at 10 repetitions. This
+# campaign compresses the phases and runs 3 repetitions, for two reasons:
+#
+#   * the obligation window is compressed to 30 s by the application's own rq2
+#     overlay, so a 180 s injection window is six deadline periods -- the same
+#     ratio the full protocol gives at a 300 s window;
+#   * the full matrix at 10 repetitions is 80-107 h of continuous machine time
+#     on one host, which is a scheduling decision and not a measurement one.
+#
+# Three repetitions support a median time-to-detect and a statement about
+# whether a detection is consistent. They do not support a distributional
+# claim, and none is made from them.
+schedule:
+  baseline_s: 90
+  injection_s: 180
+  recovery_s: 120
+  tick_s: 5
+  repetitions: 3
+  settle_timeout_s: 300      # per run, before the baseline starts
+
+# Randomised execution order, as the taxonomy requires, so that thermal drift
+# and background load are spread across configurations rather than aligned
+# with one. Recorded so the order itself is reproducible.
+seed: 20260812
+
+deviations:
+  - "phases compressed from 300/300/300 s to 90/180/120 s"
+  - "3 repetitions rather than 10"
+  - "obligation window compressed to 30 s by the application's rq2 overlay"
+  - "docker-compose mechanisms rather than Chaos Mesh (see the fault mapping)"
+  - "one application, so the cross-context comparison in H1 is not made here"

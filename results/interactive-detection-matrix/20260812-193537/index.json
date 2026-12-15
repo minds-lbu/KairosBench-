@@ -1,0 +1,152 @@
+[
+  {
+    "run_id": "F4-r3",
+    "dir": "F4-r3",
+    "fault": "F4-network-partition",
+    "variant": "",
+    "target": "gateway-service <-> movie-service",
+    "repetition": 3,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F3-r3",
+    "dir": "F3-r3",
+    "fault": "F3-resource-exhaustion",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 3,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F1-r3",
+    "dir": "F1-r3",
+    "fault": "F1-latency-injection",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 3,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F2-r3",
+    "dir": "F2-r3",
+    "fault": "F2-error-injection",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 3,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F5-r2",
+    "dir": "F5-r2",
+    "fault": "F5-dependency-stall",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 2,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F3-r2",
+    "dir": "F3-r2",
+    "fault": "F3-resource-exhaustion",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 2,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F5-r3",
+    "dir": "F5-r3",
+    "fault": "F5-dependency-stall",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 3,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F2-r1",
+    "dir": "F2-r1",
+    "fault": "F2-error-injection",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 1,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F5-r1",
+    "dir": "F5-r1",
+    "fault": "F5-dependency-stall",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 1,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F3-r1",
+    "dir": "F3-r1",
+    "fault": "F3-resource-exhaustion",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 1,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F4-r1",
+    "dir": "F4-r1",
+    "fault": "F4-network-partition",
+    "variant": "",
+    "target": "gateway-service <-> movie-service",
+    "repetition": 1,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F4-r2",
+    "dir": "F4-r2",
+    "fault": "F4-network-partition",
+    "variant": "",
+    "target": "gateway-service <-> movie-service",
+    "repetition": 2,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F2-r2",
+    "dir": "F2-r2",
+    "fault": "F2-error-injection",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 2,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F1-r2",
+    "dir": "F1-r2",
+    "fault": "F1-latency-injection",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 2,
+    "valid": true,
+    "invalid_reason": ""
+  },
+  {
+    "run_id": "F1-r1",
+    "dir": "F1-r1",
+    "fault": "F1-latency-injection",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 1,
+    "valid": true,
+    "invalid_reason": ""
+  }
+]

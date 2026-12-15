@@ -1,0 +1,377 @@
+# The six ERP services. None of these may call the AI layer: api-gateway and
+# order-service reach AI only by way of llm-gateway (invariant #2), and the
+# Class A path (POST /api/orders) carries no AI call at all (invariant #1).
+#
+# Every pod carries prometheus.io/{scrape,port} annotations — the `services-actuator`
+# job in Prometheus discovers them by pod, so scaling a service to N replicas
+# yields N distinct scrape targets rather than a round-robined ClusterIP.
+#
+# Images are the ones `docker compose build` already produced; the deploy script
+# side-loads them into every node's containerd, hence imagePullPolicy: IfNotPresent
+# (there is no registry in this setup).
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: microservice
+  labels: { app: api-gateway, tier: erp }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: api-gateway }
+  template:
+    metadata:
+      labels: { app: api-gateway, tier: erp }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: api-gateway
+          image: erp-ai-hybrid-api-gateway:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: erp-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: api-gateway }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: JWT_SECRET } }
+          ports: [{ name: http, containerPort: 8080 }]
+          startupProbe:
+            httpGet: { path: /actuator/health, port: 8080 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8080 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "320Mi" }
+            limits: { cpu: "1", memory: "768Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway
+  namespace: microservice
+  labels: { app: api-gateway }
+spec:
+  selector: { app: api-gateway }
+  ports: [{ name: http, port: 8080, targetPort: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: microservice
+  labels: { app: auth-service, tier: erp }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: auth-service }
+  template:
+    metadata:
+      labels: { app: auth-service, tier: erp }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+    spec:
+      initContainers:
+        # Kubernetes has no `depends_on: {condition: service_healthy}`. Without this
+        # gate the JPA services race Postgres, die on Hibernate's first connect, and
+        # get restarted — a crash+restart inside a run's warm-up window is exactly
+        # the kind of noise the measurement protocol cannot tolerate.
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until pg_isready -h postgres -U erp; do echo 'waiting for postgres'; sleep 2; done"]
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits: { cpu: "200m", memory: "64Mi" }
+      containers:
+        - name: auth-service
+          image: erp-ai-hybrid-auth-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: erp-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: auth-service }
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: JWT_SECRET } }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_USER } }
+            - name: DB_PASS
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_PASS } }
+          ports: [{ name: http, containerPort: 8081 }]
+          startupProbe:
+            httpGet: { path: /actuator/health, port: 8081 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8081 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "320Mi" }
+            limits: { cpu: "1", memory: "768Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: microservice
+  labels: { app: auth-service }
+spec:
+  selector: { app: auth-service }
+  ports: [{ name: http, port: 8081, targetPort: 8081 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer-service
+  namespace: microservice
+  labels: { app: customer-service, tier: erp }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: customer-service }
+  template:
+    metadata:
+      labels: { app: customer-service, tier: erp }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8082"
+    spec:
+      initContainers:
+        # Kubernetes has no `depends_on: {condition: service_healthy}`. Without this
+        # gate the JPA services race Postgres, die on Hibernate's first connect, and
+        # get restarted — a crash+restart inside a run's warm-up window is exactly
+        # the kind of noise the measurement protocol cannot tolerate.
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until pg_isready -h postgres -U erp; do echo 'waiting for postgres'; sleep 2; done"]
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits: { cpu: "200m", memory: "64Mi" }
+      containers:
+        - name: customer-service
+          image: erp-ai-hybrid-customer-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: erp-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: customer-service }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_USER } }
+            - name: DB_PASS
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_PASS } }
+          ports: [{ name: http, containerPort: 8082 }]
+          startupProbe:
+            httpGet: { path: /actuator/health, port: 8082 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8082 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "320Mi" }
+            limits: { cpu: "1", memory: "768Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: customer-service
+  namespace: microservice
+  labels: { app: customer-service }
+spec:
+  selector: { app: customer-service }
+  ports: [{ name: http, port: 8082, targetPort: 8082 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-service
+  namespace: microservice
+  labels: { app: product-service, tier: erp }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: product-service }
+  template:
+    metadata:
+      labels: { app: product-service, tier: erp }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8083"
+    spec:
+      initContainers:
+        # Kubernetes has no `depends_on: {condition: service_healthy}`. Without this
+        # gate the JPA services race Postgres, die on Hibernate's first connect, and
+        # get restarted — a crash+restart inside a run's warm-up window is exactly
+        # the kind of noise the measurement protocol cannot tolerate.
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until pg_isready -h postgres -U erp; do echo 'waiting for postgres'; sleep 2; done"]
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits: { cpu: "200m", memory: "64Mi" }
+      containers:
+        - name: product-service
+          image: erp-ai-hybrid-product-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: erp-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: product-service }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_USER } }
+            - name: DB_PASS
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_PASS } }
+          ports: [{ name: http, containerPort: 8083 }]
+          startupProbe:
+            httpGet: { path: /actuator/health, port: 8083 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8083 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "320Mi" }
+            limits: { cpu: "1", memory: "768Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: product-service
+  namespace: microservice
+  labels: { app: product-service }
+spec:
+  selector: { app: product-service }
+  ports: [{ name: http, port: 8083, targetPort: 8083 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-service
+  namespace: microservice
+  labels: { app: inventory-service, tier: erp }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: inventory-service }
+  template:
+    metadata:
+      labels: { app: inventory-service, tier: erp }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8084"
+    spec:
+      initContainers:
+        # Kubernetes has no `depends_on: {condition: service_healthy}`. Without this
+        # gate the JPA services race Postgres, die on Hibernate's first connect, and
+        # get restarted — a crash+restart inside a run's warm-up window is exactly
+        # the kind of noise the measurement protocol cannot tolerate.
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until pg_isready -h postgres -U erp; do echo 'waiting for postgres'; sleep 2; done"]
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits: { cpu: "200m", memory: "64Mi" }
+      containers:
+        - name: inventory-service
+          image: erp-ai-hybrid-inventory-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: erp-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: inventory-service }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_USER } }
+            - name: DB_PASS
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_PASS } }
+          ports: [{ name: http, containerPort: 8084 }]
+          startupProbe:
+            httpGet: { path: /actuator/health, port: 8084 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8084 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "320Mi" }
+            limits: { cpu: "1", memory: "768Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-service
+  namespace: microservice
+  labels: { app: inventory-service }
+spec:
+  selector: { app: inventory-service }
+  ports: [{ name: http, port: 8084, targetPort: 8084 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+  namespace: microservice
+  labels: { app: order-service, tier: erp }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: order-service }
+  template:
+    metadata:
+      labels: { app: order-service, tier: erp }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8085"
+    spec:
+      initContainers:
+        # Kubernetes has no `depends_on: {condition: service_healthy}`. Without this
+        # gate the JPA services race Postgres, die on Hibernate's first connect, and
+        # get restarted — a crash+restart inside a run's warm-up window is exactly
+        # the kind of noise the measurement protocol cannot tolerate.
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "until pg_isready -h postgres -U erp; do echo 'waiting for postgres'; sleep 2; done"]
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits: { cpu: "200m", memory: "64Mi" }
+      containers:
+        - name: order-service
+          image: erp-ai-hybrid-order-service:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: erp-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: order-service }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_USER } }
+            - name: DB_PASS
+              valueFrom: { secretKeyRef: { name: erp-secrets, key: DB_PASS } }
+          ports: [{ name: http, containerPort: 8085 }]
+          startupProbe:
+            httpGet: { path: /actuator/health, port: 8085 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8085 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "320Mi" }
+            limits: { cpu: "1", memory: "768Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-service
+  namespace: microservice
+  labels: { app: order-service }
+spec:
+  selector: { app: order-service }
+  ports: [{ name: http, port: 8085, targetPort: 8085 }]

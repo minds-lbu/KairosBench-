@@ -1,0 +1,82 @@
+# Build output
+target/
+build/
+out/
+*.jar
+*.war
+*.class
+
+# IDE
+.idea/
+*.iml
+*.iws
+.vscode/
+.project
+.classpath
+.settings/
+.factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
+.mvn/wrapper/maven-wrapper.properties
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Docker
+.docker/
+
+# Pitest reports
+**/pit-reports/
+
+# Test reports
+**/surefire-reports/
+**/failsafe-reports/
+
+# Local k8s state
+kubeconfig
+
+.claude/
+node_modules/
+
+# Paper (LaTeX draft — tracked separately)
+paper/
+paper_DISC/
+paper_journal/
+paper_remediation/
+paper_ICPE/
+
+# Manuscript worklists. These are about writing and rewriting the paper rather
+# than about running the platform, so they travel with the drafts, not the code.
+# The operational docs stay tracked: eval/RUNBOOK.md (cold machine to running
+# campaign), eval/README.md (what the harness is), eval/results/README.md.
+eval/FILL_TBD.md
+eval/MEASUREMENT_MAP.md
+KAIROSBENCH.md
+docs/research-design.md
+# k6 and campaign runtime logs. eval/results/k6-sustained.err reached 13 GB of
+# repeated "Request Failed ... EOF" warnings on 2026-08-25 and was staged whole
+# by a `git add -A` on 2026-09-09. The scored results are the evidence; these
+# are the console noise beside them.
+eval/results/k6-sustained.err
+eval/results/k6-sustained.log
+eval/results/logs/
+eval/results/build-logs/
+
+# Byte-code caches. Tracked ones kept dirtying the tree and stamping runs
+# as unreproducible.
+__pycache__/
+*.pyc

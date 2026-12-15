@@ -1,0 +1,82 @@
+{
+  "app": "erp-ai-hybrid",
+  "recorded": "2026-08-13T09:07:08+00:00",
+  "requests_per_class": 100,
+  "warmup_per_class": 10,
+  "classes": [
+    {
+      "class": "A0-order",
+      "ai_class": "A0",
+      "url": "http://localhost:8080/api/orders",
+      "method": "POST",
+      "warmup": 10,
+      "requested": 100,
+      "failures": 0,
+      "started": 1786612028.9526985,
+      "ended": 1786612034.6226645,
+      "client_latency_ms": {
+        "n": 100,
+        "p50": 50.1,
+        "p95": 84.6,
+        "p99": 206.2,
+        "iqr": 15.9,
+        "min": 34.8,
+        "max": 263.5,
+        "mean": 56.6
+      },
+      "traces": {
+        "traces": 30,
+        "query": "{name=\"POST orders\"}",
+        "searched": 110,
+        "in_window": 100,
+        "service_hops": 5.0,
+        "trace_depth": 8.0,
+        "client_spans": 22.0,
+        "span_count": 69.0,
+        "critical_path_ms": 35.786,
+        "network_ms": 5.422,
+        "network_fraction": 0.147,
+        "unmatched_client_fraction": 0.773,
+        "bytes_per_request": 89377.0,
+        "spans_per_request": 69.0
+      }
+    },
+    {
+      "class": "A0-order-get",
+      "ai_class": "A0",
+      "url": "http://localhost:8080/api/orders/1",
+      "method": "GET",
+      "warmup": 10,
+      "requested": 100,
+      "failures": 0,
+      "started": 1786612055.9505105,
+      "ended": 1786612057.489111,
+      "client_latency_ms": {
+        "n": 100,
+        "p50": 11.4,
+        "p95": 29.5,
+        "p99": 33.3,
+        "iqr": 10.5,
+        "min": 8.0,
+        "max": 49.6,
+        "mean": 15.3
+      },
+      "traces": {
+        "traces": 30,
+        "query": "{name=\"GET orders\"}",
+        "searched": 110,
+        "in_window": 100,
+        "service_hops": 2.0,
+        "trace_depth": 6.0,
+        "client_spans": 2.0,
+        "span_count": 7.0,
+        "critical_path_ms": 5.897,
+        "network_ms": 1.159,
+        "network_fraction": 0.202,
+        "unmatched_client_fraction": 0.5,
+        "bytes_per_request": 17598.0,
+        "spans_per_request": 7.0
+      }
+    }
+  ]
+}

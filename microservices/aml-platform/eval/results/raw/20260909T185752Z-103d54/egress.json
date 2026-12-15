@@ -1,0 +1,80 @@
+{
+  "started_at": "2026-09-09T21:25:35.740311+00:00",
+  "ended_at": "2026-09-09T21:37:35.740708+00:00",
+  "window_seconds": 720.000397,
+  "samples_taken": 12,
+  "samples_failed": 0,
+  "sample_interval_s": 60.0,
+  "flows_inspected": 5827,
+  "cluster_ranges": {
+    "pod_cidrs": [
+      "10.244.0.0/24",
+      "10.244.1.0/24",
+      "10.244.2.0/24"
+    ],
+    "node_ips": [
+      "172.18.0.6",
+      "172.18.0.5",
+      "172.18.0.4"
+    ],
+    "service_cidr": "10.96.0.0/16",
+    "service_cidr_source": "inferred as a /16 around the kubernetes ClusterIP; not read from the apiserver flags"
+  },
+  "external_destinations": {
+    "34.120.177.193:443": 4
+  },
+  "method": "connection-tracking table read from a host-network pod every 60\\,s, destinations classified against the cluster's own pod, service and node ranges",
+  "window_human": "12 minutes",
+  "_provenance": {
+    "generated_at": "2026-09-09T21:37:35.740909+00:00",
+    "git": {
+      "commit": "c19b17745fa4031929a5927a124b539af93dcd0e",
+      "dirty": true,
+      "dirty_files": [
+        "?? eval/results/raw/20260909T185752Z-103d54/",
+        "?? eval/results/scored/20260909T185752Z-103d54.json"
+      ],
+      "branch": "feat/obligation-ledger"
+    },
+    "cluster": {
+      "available": true,
+      "node_count": 3,
+      "nodes": [
+        {
+          "name": "desktop-control-plane",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "20481224Ki"
+        },
+        {
+          "name": "desktop-worker",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "20481224Ki"
+        },
+        {
+          "name": "desktop-worker2",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "20481224Ki"
+        }
+      ]
+    },
+    "config_hash": "aae2cf7cc31bdbbf",
+    "libraries": {
+      "python": "3.14.0",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.4.6",
+      "sklearn": "1.8.0",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9"
+    },
+    "harness_version": "1.0.0"
+  }
+}

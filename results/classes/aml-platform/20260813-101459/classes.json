@@ -1,0 +1,46 @@
+{
+  "app": "aml-platform",
+  "recorded": "2026-08-13T09:14:59+00:00",
+  "requests_per_class": 100,
+  "warmup_per_class": 10,
+  "classes": [
+    {
+      "class": "A0-evaluate",
+      "ai_class": "A0",
+      "url": "http://localhost:8081/api/v1/transactions/evaluate",
+      "method": "POST",
+      "warmup": 10,
+      "requested": 100,
+      "failures": 0,
+      "started": 1786612502.5320017,
+      "ended": 1786612511.2696478,
+      "client_latency_ms": {
+        "n": 100,
+        "p50": 65.9,
+        "p95": 195.4,
+        "p99": 285.3,
+        "iqr": 69.9,
+        "min": 32.3,
+        "max": 303.3,
+        "mean": 87.3
+      },
+      "traces": {
+        "traces": 30,
+        "query": "{name=\"http post /api/v1/transactions/evaluate\"}",
+        "searched": 110,
+        "in_window": 100,
+        "service_hops": 1.0,
+        "trace_depth": 2.0,
+        "client_spans": 0.0,
+        "span_count": 2.0,
+        "critical_path_ms": 33.741,
+        "network_ms": null,
+        "network_fraction": null,
+        "network_identifiable": false,
+        "unmatched_client_fraction": null,
+        "bytes_per_request": 2377.0,
+        "spans_per_request": 2.0
+      }
+    }
+  ]
+}

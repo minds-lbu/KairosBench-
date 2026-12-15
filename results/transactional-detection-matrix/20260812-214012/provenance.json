@@ -1,0 +1,101 @@
+{
+  "recorded": "2026-08-12T20:40:12+00:00",
+  "app": "erp-ai-hybrid",
+  "app_path": "D:\\ResearchWithDrSatish\\erp-ai-hybrid",
+  "app_commit": "4f1c2a6132e8d4dbcaa7f3e5613b913100095718",
+  "app_branch": "main",
+  "app_describe": "4f1c2a6",
+  "app_modified_tracked_files": [
+    "M Makefile",
+    " M services/inventory-service/src/main/java/com/erp/inventory/domain/port/Reservations.java",
+    " M services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/ReservationsAdapter.java",
+    " M services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/SpringDataRepos.java",
+    " M services/inventory-service/src/test/java/com/erp/inventory/application/InventoryServiceTest.java",
+    " M services/llm-gateway/src/main/java/com/erp/llmgateway/infrastructure/rag/RagCircuitBreakerAdapter.java",
+    " M services/order-service/src/main/java/com/erp/order/application/OrderApplicationService.java",
+    " M services/order-service/src/main/java/com/erp/order/infrastructure/config/OrderConfig.java"
+  ],
+  "app_modified_service_code": [
+    " M services/inventory-service/src/main/java/com/erp/inventory/domain/port/Reservations.java",
+    " M services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/ReservationsAdapter.java",
+    " M services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/SpringDataRepos.java",
+    " M services/inventory-service/src/test/java/com/erp/inventory/application/InventoryServiceTest.java",
+    " M services/llm-gateway/src/main/java/com/erp/llmgateway/infrastructure/rag/RagCircuitBreakerAdapter.java",
+    " M services/order-service/src/main/java/com/erp/order/application/OrderApplicationService.java",
+    " M services/order-service/src/main/java/com/erp/order/infrastructure/config/OrderConfig.java"
+  ],
+  "docker": "29.0.1",
+  "compose_files": [
+    "D:/ResearchWithDrSatish/erp-ai-hybrid/docker-compose.yml",
+    "D:/ResearchWithDrSatish/kairosbench/faults/docker/erp-ai-hybrid.override.yml"
+  ],
+  "compose_config_digest": "df474036aa646e78",
+  "compose_declares": {
+    "gateway_auth_enabled": false,
+    "otel_metric_export_interval_ms": 5000,
+    "per_container_limits": "the application pins its own (1 CPU / 768M per Java service)"
+  },
+  "mechanism_family": "docker-compose",
+  "deployment": {
+    "kind": "compose"
+  },
+  "schedule": {
+    "baseline_s": 90,
+    "injection_s": 180,
+    "recovery_s": 120,
+    "tick_s": 5,
+    "repetitions": 3,
+    "settle_timeout_s": 300
+  },
+  "seed": 20260812,
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.0",
+    "cpu_count": 12
+  },
+  "repetitions": 3,
+  "indicators_not_instrumented": [
+    "compensation-rate",
+    "saga-completion-rate",
+    "reservation-leak",
+    "ai-path-fallback-rate"
+  ],
+  "indicators_evaluated": [
+    "tail-latency",
+    "error-rate",
+    "throughput"
+  ],
+  "live_mode_asserted": false,
+  "order": [
+    "F4-network-partition#3",
+    "F3-resource-exhaustion#3",
+    "F1-latency-injection#3",
+    "F2-error-injection#3",
+    "F5-dependency-stall#2",
+    "F3-resource-exhaustion#2",
+    "F5-dependency-stall#3",
+    "F2-error-injection#1",
+    "F5-dependency-stall#1",
+    "F3-resource-exhaustion#1",
+    "F4-network-partition#1",
+    "F4-network-partition#2",
+    "F2-error-injection#2",
+    "F1-latency-injection#2",
+    "F1-latency-injection#1"
+  ],
+  "dirty_tree": {
+    "reason": "in-progress saga and circuit-breaker instrumentation; images rebuilt from this tree so what runs matches it",
+    "diff_file": "working-tree.diff",
+    "diff_sha256": "bf940ae138bcc869fbc17a4626c1f806882d6d49322c76a23f1797bd18c06e53",
+    "files": [
+      " M services/inventory-service/src/main/java/com/erp/inventory/domain/port/Reservations.java",
+      " M services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/ReservationsAdapter.java",
+      " M services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/SpringDataRepos.java",
+      " M services/inventory-service/src/test/java/com/erp/inventory/application/InventoryServiceTest.java",
+      " M services/llm-gateway/src/main/java/com/erp/llmgateway/infrastructure/rag/RagCircuitBreakerAdapter.java",
+      " M services/order-service/src/main/java/com/erp/order/application/OrderApplicationService.java",
+      " M services/order-service/src/main/java/com/erp/order/infrastructure/config/OrderConfig.java"
+    ],
+    "warning": "the declared commit does not describe what ran; apply this diff to it to reproduce"
+  }
+}

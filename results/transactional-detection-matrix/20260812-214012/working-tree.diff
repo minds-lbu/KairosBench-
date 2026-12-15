@@ -1,0 +1,256 @@
+diff --git a/Makefile b/Makefile
+index 089fdc8..3326162 100644
+--- a/Makefile
++++ b/Makefile
+@@ -10,6 +10,25 @@ UNITS ?= 1
+ MVN ?= mvn
+ PY ?= python3
+ 
++# ---------------- Shell ----------------
++# Every recipe below is POSIX sh. GNU Make on Windows only uses a POSIX shell if it finds
++# one; otherwise it falls back to cmd.exe and the first `|| { ...; }` dies with
++# "'{' is not recognized as an internal or external command". Git for Windows ships a
++# POSIX sh, so point SHELL at it and put its coreutils (mkdir, curl, rm) on PATH.
++# The 8.3 short path avoids the space in "Program Files", which make cannot quote here.
++ifeq ($(OS),Windows_NT)
++  GIT_SH := $(firstword $(wildcard C:/PROGRA~1/Git/usr/bin/sh.exe \
++                                   C:/PROGRA~2/Git/usr/bin/sh.exe \
++                                   $(subst \,/,$(LOCALAPPDATA))/Programs/Git/usr/bin/sh.exe))
++  ifeq ($(GIT_SH),)
++    $(warning No POSIX sh found. Install Git for Windows, or run these targets from Git Bash.)
++  else
++    SHELL := $(GIT_SH)
++    .SHELLFLAGS := -c
++    export PATH := $(dir $(GIT_SH));$(PATH)
++  endif
++endif
++
+ .PHONY: build compile compile-java compile-python compile-ui \
+         test test-java test-python test-it \
+         up up-gpu down down-volumes seed logs \
+diff --git a/services/inventory-service/src/main/java/com/erp/inventory/domain/port/Reservations.java b/services/inventory-service/src/main/java/com/erp/inventory/domain/port/Reservations.java
+index b7bc492..f5511da 100644
+--- a/services/inventory-service/src/main/java/com/erp/inventory/domain/port/Reservations.java
++++ b/services/inventory-service/src/main/java/com/erp/inventory/domain/port/Reservations.java
+@@ -1,6 +1,7 @@
+ package com.erp.inventory.domain.port;
+ 
+ import com.erp.inventory.domain.model.Reservation;
++import com.erp.inventory.domain.model.ReservationStatus;
+ 
+ import java.time.Instant;
+ import java.util.List;
+@@ -12,4 +13,12 @@ public interface Reservations {
+     Optional<Reservation> findById(long id);
+     /** HELD reservations whose TTL elapsed before {@code cutoff} (sweeper input). */
+     List<Reservation> findHeldExpiredBefore(Instant cutoff);
++
++    /**
++     * Total units currently in the given reservation state. Backs the
++     * {@code erp_inventory_*_units} gauges of the transactional profile, whose
++     * point is that stranded stock is invisible to every request-scoped
++     * indicator.
++     */
++    long unitsInStatus(ReservationStatus status);
+ }
+diff --git a/services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/ReservationsAdapter.java b/services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/ReservationsAdapter.java
+index d37c4f2..c74d541 100644
+--- a/services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/ReservationsAdapter.java
++++ b/services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/ReservationsAdapter.java
+@@ -38,6 +38,10 @@ public class ReservationsAdapter implements Reservations {
+                 .stream().map(this::toDomain).toList();
+     }
+ 
++    @Override public long unitsInStatus(ReservationStatus status) {
++        return repo.sumQuantityByStatus(status);
++    }
++
+     private Reservation toDomain(JpaReservation e) {
+         return Reservation.rehydrate(e.id, new Sku(e.sku), e.quantity, e.orderId, e.status, e.createdAt, e.expiresAt);
+     }
+diff --git a/services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/SpringDataRepos.java b/services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/SpringDataRepos.java
+index b0e466f..cae876c 100644
+--- a/services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/SpringDataRepos.java
++++ b/services/inventory-service/src/main/java/com/erp/inventory/infrastructure/persistence/SpringDataRepos.java
+@@ -23,6 +23,10 @@ interface StockJpaRepo extends JpaRepository<JpaStockItem, Long> {
+ 
+ interface ReservationJpaRepo extends JpaRepository<JpaReservation, Long> {
+     List<JpaReservation> findByStatusAndExpiresAtBefore(ReservationStatus status, Instant cutoff);
++
++    /** Units currently sitting in one reservation state. Backs the leak gauges. */
++    @Query("select coalesce(sum(r.quantity), 0) from JpaReservation r where r.status = :status")
++    long sumQuantityByStatus(@Param("status") ReservationStatus status);
+ }
+ 
+ interface MovementJpaRepo extends JpaRepository<JpaStockMovement, Long> {
+diff --git a/services/inventory-service/src/test/java/com/erp/inventory/application/InventoryServiceTest.java b/services/inventory-service/src/test/java/com/erp/inventory/application/InventoryServiceTest.java
+index 613903c..7a36a47 100644
+--- a/services/inventory-service/src/test/java/com/erp/inventory/application/InventoryServiceTest.java
++++ b/services/inventory-service/src/test/java/com/erp/inventory/application/InventoryServiceTest.java
+@@ -116,6 +116,10 @@ class InventoryServiceTest {
+         public List<Reservation> findHeldExpiredBefore(Instant cutoff) {
+             return byId.values().stream().filter(r -> r.isExpiredAt(cutoff)).toList();
+         }
++        public long unitsInStatus(ReservationStatus status) {
++            return byId.values().stream().filter(r -> r.status() == status)
++                    .mapToLong(Reservation::quantity).sum();
++        }
+     }
+ 
+     static class FakeMovements implements Movements {
+diff --git a/services/llm-gateway/src/main/java/com/erp/llmgateway/infrastructure/rag/RagCircuitBreakerAdapter.java b/services/llm-gateway/src/main/java/com/erp/llmgateway/infrastructure/rag/RagCircuitBreakerAdapter.java
+index b7c966d..32b4a88 100644
+--- a/services/llm-gateway/src/main/java/com/erp/llmgateway/infrastructure/rag/RagCircuitBreakerAdapter.java
++++ b/services/llm-gateway/src/main/java/com/erp/llmgateway/infrastructure/rag/RagCircuitBreakerAdapter.java
+@@ -4,6 +4,8 @@ import com.erp.llmgateway.domain.model.AssistRequest;
+ import com.erp.llmgateway.domain.model.AssistResult;
+ import com.erp.llmgateway.domain.port.RagPort;
+ import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
++import io.micrometer.core.instrument.Counter;
++import io.micrometer.core.instrument.MeterRegistry;
+ import org.springframework.stereotype.Component;
+ import org.springframework.web.client.RestClient;
+ 
+@@ -14,23 +16,42 @@ import java.util.Map;
+  * guarded by the Resilience4j "rag" circuit breaker. On an open breaker or a RAG
+  * error the fallback returns a degraded result â€” the port never throws, so the
+  * failure-mode policy (not an exception) decides what the caller sees.
++ *
++ * <p>Both outcomes are counted, because that policy decides which indicator
++ * family can see an otherwise identical fault. Under {@code fail_open} the
++ * request succeeds without the model: latency improves, the error rate stays
++ * flat, and only {@code erp_llm_gateway_fallback_total} records that the answer
++ * was degraded. The {@code ai-path-fallback-rate} indicator is the ratio of the
++ * two counters, and it is the reason F7 is in the fault taxonomy.
+  */
+ @Component
+ public class RagCircuitBreakerAdapter implements RagPort {
+ 
+     private final RestClient rag;
++    private final Counter requests;
++    private final Counter fallbacks;
+ 
+-    public RagCircuitBreakerAdapter(RestClient ragClient) { this.rag = ragClient; }
++    public RagCircuitBreakerAdapter(RestClient ragClient, MeterRegistry registry) {
++        this.rag = ragClient;
++        this.requests = Counter.builder("erp_llm_gateway_requests")
++                .description("Requests entering the AI path through the gateway.")
++                .register(registry);
++        this.fallbacks = Counter.builder("erp_llm_gateway_fallback")
++                .description("AI-path requests served without the model because the breaker opened.")
++                .register(registry);
++    }
+ 
+     @Override
+     @CircuitBreaker(name = "rag", fallbackMethod = "fallback")
+     public AssistResult query(AssistRequest request) {
++        requests.increment();
+         Map<?, ?> resp = rag.post().uri("/query").body(request.payload()).retrieve().body(Map.class);
+         return AssistResult.fromRag(resp == null ? Map.of("degraded", true) : resp);
+     }
+ 
+     @SuppressWarnings("unused")
+     private AssistResult fallback(AssistRequest request, Throwable t) {
++        fallbacks.increment();
+         return AssistResult.degraded(t.getClass().getSimpleName());
+     }
+ }
+diff --git a/services/order-service/src/main/java/com/erp/order/application/OrderApplicationService.java b/services/order-service/src/main/java/com/erp/order/application/OrderApplicationService.java
+index 140cd70..701b321 100644
+--- a/services/order-service/src/main/java/com/erp/order/application/OrderApplicationService.java
++++ b/services/order-service/src/main/java/com/erp/order/application/OrderApplicationService.java
+@@ -22,16 +22,26 @@ public class OrderApplicationService {
+     private final StockPort stock;
+     private final OrderInfoExtractionPort extraction;
+     private final ShippingPolicy shippingPolicy;
++    private final SagaMetrics metrics;
+ 
++    /** Wiring without metrics; the saga counters become no-ops. Used by the unit tests. */
+     public OrderApplicationService(OrderRepository orders, CustomerPort customers,
+                                    ProductCatalogPort catalog, StockPort stock,
+                                    OrderInfoExtractionPort extraction, ShippingPolicy shippingPolicy) {
++        this(orders, customers, catalog, stock, extraction, shippingPolicy, SagaMetrics.NONE);
++    }
++
++    public OrderApplicationService(OrderRepository orders, CustomerPort customers,
++                                   ProductCatalogPort catalog, StockPort stock,
++                                   OrderInfoExtractionPort extraction, ShippingPolicy shippingPolicy,
++                                   SagaMetrics metrics) {
+         this.orders = orders;
+         this.customers = customers;
+         this.catalog = catalog;
+         this.stock = stock;
+         this.extraction = extraction;
+         this.shippingPolicy = shippingPolicy;
++        this.metrics = metrics;
+     }
+ 
+     public record LineCommand(String sku, int quantity) {}
+@@ -39,6 +49,7 @@ public class OrderApplicationService {
+ 
+     /** Class A â€” place-order saga: validate â†’ price â†’ persist â†’ hold â†’ charge â†’ confirm. */
+     public Order place(PlaceOrderCommand cmd) {
++        metrics.started();
+         CustomerId customerId = new CustomerId(cmd.customerId());
+ 
+         // 1. customer must be ACTIVE; capture the tier discount
+@@ -54,21 +65,26 @@ public class OrderApplicationService {
+         order = orders.save(order);
+ 
+         // 4. hold stock per line, then charge credit â€” compensate on any failure
++        SagaMetrics.Step step = SagaMetrics.Step.RESERVE_STOCK;
+         try {
+             for (LineCommand l : cmd.lines()) {
+                 long reservationId = stock.reserve(l.sku(), l.quantity(), order.id());
+                 order.assignReservation(l.sku(), reservationId);
+             }
++            step = SagaMetrics.Step.CHARGE_CREDIT;
+             customers.chargeCredit(customerId, order.total());
+         } catch (RuntimeException e) {
+             compensate(order);
+             orders.delete(order);
++            metrics.compensated(step);
+             throw e;
+         }
+ 
+         // 5. confirm
+         order.confirm();
+-        return orders.save(order);
++        Order confirmed = orders.save(order);
++        metrics.committed();
++        return confirmed;
+     }
+ 
+     /** Advance the fulfilment pipeline; SHIPPED commits the reservations. */
+diff --git a/services/order-service/src/main/java/com/erp/order/infrastructure/config/OrderConfig.java b/services/order-service/src/main/java/com/erp/order/infrastructure/config/OrderConfig.java
+index 4df1410..3bc920a 100644
+--- a/services/order-service/src/main/java/com/erp/order/infrastructure/config/OrderConfig.java
++++ b/services/order-service/src/main/java/com/erp/order/infrastructure/config/OrderConfig.java
+@@ -5,6 +5,8 @@ import com.erp.order.domain.model.Money;
+ import com.erp.order.domain.model.ShippingPolicy;
+ import com.erp.order.domain.port.*;
+ import com.erp.order.infrastructure.client.*;
++import com.erp.order.infrastructure.metrics.MicrometerSagaMetrics;
++import io.micrometer.core.instrument.MeterRegistry;
+ import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
+@@ -41,9 +43,15 @@ public class OrderConfig {
+         return new ShippingPolicy(new Money(threshold), new Money(fee));
+     }
+ 
++    @Bean SagaMetrics sagaMetrics(MeterRegistry registry) {
++        return new MicrometerSagaMetrics(registry);
++    }
++
+     @Bean OrderApplicationService orderApplicationService(
+             OrderRepository orders, CustomerPort customers, ProductCatalogPort catalog,
+-            StockPort stock, OrderInfoExtractionPort extraction, ShippingPolicy shippingPolicy) {
+-        return new OrderApplicationService(orders, customers, catalog, stock, extraction, shippingPolicy);
++            StockPort stock, OrderInfoExtractionPort extraction, ShippingPolicy shippingPolicy,
++            SagaMetrics sagaMetrics) {
++        return new OrderApplicationService(orders, customers, catalog, stock, extraction,
++                                           shippingPolicy, sagaMetrics);
+     }
+ }
+warning: in the working copy of 'Makefile', LF will be replaced by CRLF the next time Git touches it

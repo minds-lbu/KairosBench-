@@ -1,0 +1,42 @@
+server.port: 8086
+spring:
+  application.name: llm-gateway
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: llm-gateway
+      # earliest, not latest: the gateway subscribes to assist.responses before rag-worker's
+      # first publish creates it, and under latest the group joins after offset 0 - the
+      # first async result is dropped and its caller polls PENDING forever. Applies only
+      # while the group has no committed offset (i.e. on a fresh broker).
+      auto-offset-reset: earliest
+
+ai:
+  rag-url: ${RAG_URL:http://localhost:8002}
+  # Classes C2 (small multimodal model) and C3 (its first stage). Routed by request_class.
+  perception-url: ${PERCEPTION_URL:http://localhost:8009}
+  # fail_open  -> return HTTP 200 with degraded=true when the AI layer is down (graceful degradation)
+  # fail_closed -> propagate HTTP 503 (AI failure cascades to the caller)
+  failure-mode: ${AI_FAILURE_MODE:fail_open}
+  request-timeout-ms: ${AI_TIMEOUT_MS:10000}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      rag:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 5
+        register-health-indicator: true
+      # Separate breaker, identical settings: the two tiers fail independently.
+      perception:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 5
+        register-health-indicator: true
+
+management.endpoints.web.exposure.include: health,prometheus,circuitbreakers

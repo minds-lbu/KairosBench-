@@ -1,0 +1,10 @@
+fastapi==0.115.*
+# >= 0.31.1: required by the MCP SDK.
+uvicorn==0.32.*
+httpx==0.27.*
+mcp>=2.3,<3
+# opentelemetry-api >= 1.28 is required by the MCP SDK; new service, no baseline moves.
+opentelemetry-distro==0.49b0
+opentelemetry-exporter-otlp==1.28.0
+opentelemetry-instrumentation-fastapi==0.49b0
+opentelemetry-instrumentation-httpx==0.49b0

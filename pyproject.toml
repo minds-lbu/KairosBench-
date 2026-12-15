@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kairosbench"
+version = "0.1.0.dev0"
+description = "An OpenTelemetry-native microservice benchmark suite spanning time-sensitivity regimes and AI workload classes"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Ngoc Duc Anh Nguyen" }]
+keywords = ["microservices", "benchmark", "opentelemetry", "observability", "aiops"]
+
+# Intentionally minimal. The harness talks HTTP to Tempo, Prometheus and Loki
+# and parses YAML -- that is the whole job. Every dependency added here is a
+# dependency the suite's own independence statistic has to account for.
+dependencies = [
+    "requests>=2.31",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+analysis = ["pandas>=2.0", "matplotlib>=3.8", "scipy>=1.11"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+kb = "kairosbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 90
+target-version = "py311"

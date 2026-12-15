@@ -1,0 +1,99 @@
+{
+  "started_at": "2026-08-25T20:24:11.056694+00:00",
+  "ended_at": "2026-08-25T20:36:11.056895+00:00",
+  "window_seconds": 720.000201,
+  "samples_taken": 8,
+  "samples_failed": 0,
+  "sample_interval_s": 90.0,
+  "flows_inspected": 6378,
+  "cluster_ranges": {
+    "pod_cidrs": [
+      "10.244.0.0/24",
+      "10.244.1.0/24",
+      "10.244.2.0/24"
+    ],
+    "node_ips": [
+      "172.18.0.5",
+      "172.18.0.6",
+      "172.18.0.4"
+    ],
+    "service_cidr": "10.96.0.0/16",
+    "service_cidr_source": "inferred as a /16 around the kubernetes ClusterIP; not read from the apiserver flags"
+  },
+  "external_destinations": {
+    "172.18.0.3:1273": 65,
+    "192.168.65.254:53": 26
+  },
+  "method": "connection-tracking table read from a host-network pod every 90\\,s, destinations classified against the cluster's own pod, service and node ranges",
+  "window_human": "12 minutes",
+  "_provenance": {
+    "generated_at": "2026-08-25T20:36:11.062106+00:00",
+    "git": {
+      "commit": "6c792edd8e0b5b5cfd55d1a00cc65974582ab883",
+      "dirty": true,
+      "dirty_files": [
+        "M .gitignore",
+        " M KAIROSBENCH.md",
+        " M Makefile",
+        " M eval/README.md",
+        " M eval/chaos/templates/latency-anomaly.yaml",
+        " M eval/chaos/templates/resource-anomaly.yaml",
+        " M eval/config.yaml",
+        " M eval/runner/__pycache__/collect.cpython-314.pyc",
+        " M eval/runner/__pycache__/plot_fig5.cpython-314.pyc",
+        " M eval/runner/__pycache__/run_experiment.cpython-314.pyc",
+        " M eval/runner/__pycache__/run_rq3.cpython-314.pyc",
+        " M eval/runner/__pycache__/score.cpython-314.pyc",
+        " M eval/runner/collect.py",
+        " M eval/runner/plot_fig5.py",
+        " M eval/runner/run_experiment.py",
+        " M eval/runner/run_rq3.py",
+        " M eval/runner/score.py",
+        " M eval/scripts/port-forward.ps1",
+        " M eval/tests/__pycache__/test_scoring.cpython-314.pyc",
+        " M eval/tests/test_scoring.py"
+      ],
+      "branch": "feat/obligation-ledger"
+    },
+    "cluster": {
+      "available": true,
+      "node_count": 3,
+      "nodes": [
+        {
+          "name": "desktop-control-plane",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        },
+        {
+          "name": "desktop-worker",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        },
+        {
+          "name": "desktop-worker2",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        }
+      ]
+    },
+    "config_hash": "b0485ff4e87e9fe6",
+    "libraries": {
+      "python": "3.14.0",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.4.6",
+      "sklearn": "1.8.0",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9"
+    },
+    "harness_version": "1.0.0"
+  }
+}

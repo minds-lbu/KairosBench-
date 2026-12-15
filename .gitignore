@@ -1,0 +1,33 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Run outputs are committed deliberately (they are the evidence), but raw
+# intermediates and large exports are not.
+results/**/raw/
+results/**/*.tmp
+*.log
+
+# LaTeX build artefacts. main.pdf is committed deliberately -- it is the
+# reviewable output and the repo has no CI that can build it.
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.run.xml
+paper/*.synctex.gz
+paper/
+
+# The papers and third-party PDFs live beside the harness but are not part of it.
+/Alex_Cloud_Native_AI_Hybrid_Workload/
+/Cloud_Native_AI_Hybrid_Workloads/
+/*.pdf

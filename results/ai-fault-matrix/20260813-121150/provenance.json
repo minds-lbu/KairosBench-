@@ -1,0 +1,72 @@
+{
+  "recorded": "2026-08-13T11:11:50+00:00",
+  "app": "erp-ai-hybrid",
+  "app_path": "D:\\ResearchWithDrSatish\\erp-ai-hybrid",
+  "app_commit": "a201570e704e73ff164be2c80bcabc7e08e0ebe8",
+  "app_branch": "main",
+  "app_describe": "a201570",
+  "app_modified_tracked_files": [
+    "M scripts/kb_campaign.py"
+  ],
+  "app_modified_service_code": [],
+  "docker": "29.0.1",
+  "compose_files": [
+    "D:/ResearchWithDrSatish/erp-ai-hybrid/docker-compose.yml",
+    "D:/ResearchWithDrSatish/kairosbench/faults/docker/erp-ai-hybrid.override.yml"
+  ],
+  "compose_config_digest": "cb8b7d74701bb697",
+  "compose_declares": {
+    "gateway_auth_enabled": false,
+    "otel_metric_export_interval_ms": 5000,
+    "per_container_limits": "the application pins its own (1 CPU / 768M per Java service)"
+  },
+  "mechanism_family": "docker-compose",
+  "deployment": {
+    "kind": "compose"
+  },
+  "schedule": {
+    "settle_families": [
+      "error"
+    ],
+    "baseline_s": 90,
+    "injection_s": 180,
+    "recovery_s": 120,
+    "tick_s": 5,
+    "repetitions": 3,
+    "settle_timeout_s": 300
+  },
+  "seed": 20260813,
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.0",
+    "cpu_count": 12
+  },
+  "repetitions": 3,
+  "indicators_not_instrumented": [
+    "compensation-rate",
+    "saga-completion-rate",
+    "reservation-leak",
+    "ai-path-fallback-rate"
+  ],
+  "indicators_evaluated": [
+    "tail-latency",
+    "error-rate",
+    "throughput"
+  ],
+  "load": {
+    "request_class": "A3-nl-lookup",
+    "method": "POST",
+    "url": "http://localhost:8080/api/orders/nl-lookup",
+    "transactions_per_tick": 1,
+    "client_timeout_s": 90
+  },
+  "live_mode_asserted": false,
+  "order": [
+    "F7-llm-unavailable#3",
+    "F7-llm-unavailable#2",
+    "F6-llm-degradation#1",
+    "F7-llm-unavailable#1",
+    "F6-llm-degradation#3",
+    "F6-llm-degradation#2"
+  ]
+}

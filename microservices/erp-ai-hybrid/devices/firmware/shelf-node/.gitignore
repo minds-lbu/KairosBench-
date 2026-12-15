@@ -1,0 +1,4 @@
+.pio/
+.vscode/
+# Per-node WiFi and broker credentials. config.h carries defaults only.
+src/secrets.h

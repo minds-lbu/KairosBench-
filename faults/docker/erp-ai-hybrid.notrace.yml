@@ -1,0 +1,53 @@
+# Telemetry-off overlay for erp-ai-hybrid.
+#
+# The third column of the paper's telemetry table asks what full-fidelity
+# OpenTelemetry costs. That is a difference, so it needs a second measurement
+# of the same classes on the same deployment with the SDK disabled:
+#
+#   docker compose -f docker-compose.yml \
+#                  -f <kb>/faults/docker/erp-ai-hybrid.override.yml \
+#                  -f <kb>/faults/docker/erp-ai-hybrid.notrace.yml up -d
+#
+# Then `kb classes` again, and compare median client latency. Everything else
+# -- the proxy hop, the CPU limits, the disabled JWT gate, the offered load --
+# is identical, because the fault overlay is still composed underneath this
+# one. The only difference is whether the agent is exporting.
+#
+# `OTEL_SDK_DISABLED` turns off traces, metrics and logs together, so the
+# figure this produces is the cost of the whole instrumentation rather than of
+# the tracing exporter alone. That is the quantity the table is about.
+
+services:
+  api-gateway:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  auth-service:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  customer-service:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  product-service:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  inventory-service:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  order-service:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  llm-gateway:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  rag-service:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  knowledge-service:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  local-llm:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  iot-ingest:
+    environment:
+      OTEL_SDK_DISABLED: "true"

@@ -1,0 +1,2751 @@
+{
+  "campaign": "interactive-detection-matrix",
+  "app": "traceflix-platform",
+  "context": "interactive",
+  "results_dir": "D:\\ResearchWithDrSatish\\kairosbench\\results\\interactive-detection-matrix\\20260812-193537",
+  "runs": [
+    {
+      "run_id": "F1-r1",
+      "fault": "F1-latency-injection",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 1,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 15.1,
+          "baseline_breached": false,
+          "baseline_mean": 0.0475,
+          "baseline_sd": 0.0019,
+          "baseline_n": 18,
+          "injection_mean": 0.683,
+          "injection_sd": 0.1515,
+          "injection_n": 36,
+          "delta": 0.6355,
+          "delta_baseline_sd": 338.545,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 0.7364,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 36,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8091,
+          "baseline_sd": 0.0307,
+          "baseline_n": 18,
+          "injection_mean": 2.3768,
+          "injection_sd": 0.8533,
+          "injection_n": 36,
+          "delta": -2.4324,
+          "delta_baseline_sd": -79.213,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8988,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8091,
+          "p99_s": 0.0475
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 2.3768,
+          "p99_s": 0.683
+        }
+      }
+    },
+    {
+      "run_id": "F1-r2",
+      "fault": "F1-latency-injection",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 2,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 10.0,
+          "baseline_breached": false,
+          "baseline_mean": 0.046,
+          "baseline_sd": 0.0013,
+          "baseline_n": 18,
+          "injection_mean": 0.7019,
+          "injection_sd": 0.1191,
+          "injection_n": 36,
+          "delta": 0.6559,
+          "delta_baseline_sd": 498.739,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 0.7277,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 36,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.837,
+          "baseline_sd": 0.042,
+          "baseline_n": 18,
+          "injection_mean": 2.4118,
+          "injection_sd": 0.8823,
+          "injection_n": 36,
+          "delta": -2.4252,
+          "delta_baseline_sd": -57.714,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8776,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.837,
+          "p99_s": 0.046
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 2.4118,
+          "p99_s": 0.7019
+        }
+      }
+    },
+    {
+      "run_id": "F1-r3",
+      "fault": "F1-latency-injection",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 3,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 15.0,
+          "baseline_breached": false,
+          "baseline_mean": 0.0472,
+          "baseline_sd": 0.002,
+          "baseline_n": 18,
+          "injection_mean": 0.7168,
+          "injection_sd": 0.0746,
+          "injection_n": 36,
+          "delta": 0.6695,
+          "delta_baseline_sd": 340.654,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 0.8725,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": true,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": null,
+          "baseline_sd": null,
+          "baseline_n": 0,
+          "injection_mean": null,
+          "injection_sd": null,
+          "injection_n": 0,
+          "delta": null,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": null,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8434,
+          "baseline_sd": 0.0509,
+          "baseline_n": 18,
+          "injection_mean": 2.3717,
+          "injection_sd": 0.8205,
+          "injection_n": 36,
+          "delta": -2.4716,
+          "delta_baseline_sd": -48.514,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8994,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8434,
+          "p99_s": 0.0472
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 2.3717,
+          "p99_s": 0.7168
+        }
+      }
+    },
+    {
+      "run_id": "F2-r1",
+      "fault": "F2-error-injection",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 1,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0474,
+          "baseline_sd": 0.0013,
+          "baseline_n": 18,
+          "injection_mean": 0.0404,
+          "injection_sd": 0.0089,
+          "injection_n": 36,
+          "delta": -0.007,
+          "delta_baseline_sd": -5.261,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0494,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 15.1,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.8356,
+          "injection_sd": 0.3099,
+          "injection_n": 36,
+          "delta": 0.8356,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 1.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8539,
+          "baseline_sd": 0.0482,
+          "baseline_n": 18,
+          "injection_mean": 0.7887,
+          "injection_sd": 1.4874,
+          "injection_n": 36,
+          "delta": -4.0652,
+          "delta_baseline_sd": -84.326,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8983,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8539,
+          "p99_s": 0.0474
+        },
+        "injection": {
+          "client_failure_ratio": 0.9861,
+          "throughput_rps": 0.7887,
+          "p99_s": 0.0404
+        }
+      }
+    },
+    {
+      "run_id": "F2-r2",
+      "fault": "F2-error-injection",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 2,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0437,
+          "baseline_sd": 0.0026,
+          "baseline_n": 18,
+          "injection_mean": 0.0406,
+          "injection_sd": 0.008,
+          "injection_n": 36,
+          "delta": -0.0031,
+          "delta_baseline_sd": -1.174,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0475,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 10.1,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.8517,
+          "injection_sd": 0.2867,
+          "injection_n": 36,
+          "delta": 0.8517,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 1.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8449,
+          "baseline_sd": 0.0407,
+          "baseline_n": 18,
+          "injection_mean": 0.7164,
+          "injection_sd": 1.3839,
+          "injection_n": 36,
+          "delta": -4.1285,
+          "delta_baseline_sd": -101.41,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8776,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8449,
+          "p99_s": 0.0437
+        },
+        "injection": {
+          "client_failure_ratio": 0.9861,
+          "throughput_rps": 0.7164,
+          "p99_s": 0.0406
+        }
+      }
+    },
+    {
+      "run_id": "F2-r3",
+      "fault": "F2-error-injection",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 3,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.046,
+          "baseline_sd": 0.0004,
+          "baseline_n": 18,
+          "injection_mean": 0.0458,
+          "injection_sd": 0.0036,
+          "injection_n": 36,
+          "delta": -0.0002,
+          "delta_baseline_sd": -0.448,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0495,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 25.2,
+          "baseline_breached": false,
+          "baseline_mean": null,
+          "baseline_sd": null,
+          "baseline_n": 0,
+          "injection_mean": 0.9156,
+          "injection_sd": 0.1904,
+          "injection_n": 32,
+          "delta": null,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 1.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8256,
+          "baseline_sd": 0.0423,
+          "baseline_n": 18,
+          "injection_mean": 0.8409,
+          "injection_sd": 1.5401,
+          "injection_n": 36,
+          "delta": -3.9847,
+          "delta_baseline_sd": -94.305,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8994,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8256,
+          "p99_s": 0.046
+        },
+        "injection": {
+          "client_failure_ratio": 0.9861,
+          "throughput_rps": 0.8409,
+          "p99_s": 0.0458
+        }
+      }
+    },
+    {
+      "run_id": "F3-r1",
+      "fault": "F3-resource-exhaustion",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 1,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0472,
+          "baseline_sd": 0.0011,
+          "baseline_n": 18,
+          "injection_mean": 0.0479,
+          "injection_sd": 0.0013,
+          "injection_n": 36,
+          "delta": 0.0007,
+          "delta_baseline_sd": 0.597,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0478,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 36,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8261,
+          "baseline_sd": 0.0416,
+          "baseline_n": 18,
+          "injection_mean": 4.7938,
+          "injection_sd": 0.0396,
+          "injection_n": 36,
+          "delta": -0.0323,
+          "delta_baseline_sd": -0.775,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8991,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8261,
+          "p99_s": 0.0472
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.7938,
+          "p99_s": 0.0479
+        }
+      }
+    },
+    {
+      "run_id": "F3-r2",
+      "fault": "F3-resource-exhaustion",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 2,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0459,
+          "baseline_sd": 0.0011,
+          "baseline_n": 18,
+          "injection_mean": 0.0475,
+          "injection_sd": 0.0019,
+          "injection_n": 36,
+          "delta": 0.0016,
+          "delta_baseline_sd": 1.4,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0497,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 36,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.828,
+          "baseline_sd": 0.0307,
+          "baseline_n": 18,
+          "injection_mean": 4.7989,
+          "injection_sd": 0.031,
+          "injection_n": 36,
+          "delta": -0.0291,
+          "delta_baseline_sd": -0.947,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8988,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.828,
+          "p99_s": 0.0459
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.7989,
+          "p99_s": 0.0475
+        }
+      }
+    },
+    {
+      "run_id": "F3-r3",
+      "fault": "F3-resource-exhaustion",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 3,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0456,
+          "baseline_sd": 0.0011,
+          "baseline_n": 18,
+          "injection_mean": 0.0485,
+          "injection_sd": 0.0008,
+          "injection_n": 36,
+          "delta": 0.0029,
+          "delta_baseline_sd": 2.559,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0477,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": true,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": null,
+          "baseline_sd": null,
+          "baseline_n": 0,
+          "injection_mean": null,
+          "injection_sd": null,
+          "injection_n": 0,
+          "delta": null,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": null,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8466,
+          "baseline_sd": 0.039,
+          "baseline_n": 18,
+          "injection_mean": 4.7889,
+          "injection_sd": 0.0218,
+          "injection_n": 36,
+          "delta": -0.0577,
+          "delta_baseline_sd": -1.479,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8992,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8466,
+          "p99_s": 0.0456
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.7889,
+          "p99_s": 0.0485
+        }
+      }
+    },
+    {
+      "run_id": "F4-r1",
+      "fault": "F4-network-partition",
+      "variant": "",
+      "target": "gateway-service <-> movie-service",
+      "repetition": 1,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0461,
+          "baseline_sd": 0.0016,
+          "baseline_n": 18,
+          "injection_mean": 0.0438,
+          "injection_sd": 0.0093,
+          "injection_n": 6,
+          "delta": -0.0023,
+          "delta_baseline_sd": -1.401,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 10.0,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 6,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8341,
+          "baseline_sd": 0.059,
+          "baseline_n": 18,
+          "injection_mean": 0.7986,
+          "injection_sd": 1.5267,
+          "injection_n": 19,
+          "delta": -4.0355,
+          "delta_baseline_sd": -68.402,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.9777,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8341,
+          "p99_s": 0.0461
+        },
+        "injection": {
+          "client_failure_ratio": 0.9737,
+          "throughput_rps": 0.7986,
+          "p99_s": 0.0438
+        }
+      }
+    },
+    {
+      "run_id": "F4-r2",
+      "fault": "F4-network-partition",
+      "variant": "",
+      "target": "gateway-service <-> movie-service",
+      "repetition": 2,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0484,
+          "baseline_sd": 0.0012,
+          "baseline_n": 18,
+          "injection_mean": 0.0424,
+          "injection_sd": 0.0045,
+          "injection_n": 6,
+          "delta": -0.006,
+          "delta_baseline_sd": -5.194,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 10.0,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.0,
+          "injection_sd": 0.0,
+          "injection_n": 6,
+          "delta": 0.0,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 0.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.836,
+          "baseline_sd": 0.043,
+          "baseline_n": 18,
+          "injection_mean": 0.805,
+          "injection_sd": 1.5301,
+          "injection_n": 19,
+          "delta": -4.031,
+          "delta_baseline_sd": -93.729,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.9788,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.836,
+          "p99_s": 0.0484
+        },
+        "injection": {
+          "client_failure_ratio": 0.9737,
+          "throughput_rps": 0.805,
+          "p99_s": 0.0424
+        }
+      }
+    },
+    {
+      "run_id": "F4-r3",
+      "fault": "F4-network-partition",
+      "variant": "",
+      "target": "gateway-service <-> movie-service",
+      "repetition": 3,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 0.0486,
+          "baseline_sd": 0.0045,
+          "baseline_n": 18,
+          "injection_mean": 0.0458,
+          "injection_sd": 0.0026,
+          "injection_n": 5,
+          "delta": -0.0029,
+          "delta_baseline_sd": -0.639,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 10.0,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": true,
+          "no_objective": false,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": null,
+          "baseline_sd": null,
+          "baseline_n": 0,
+          "injection_mean": null,
+          "injection_sd": null,
+          "injection_n": 0,
+          "delta": null,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": null,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.7788,
+          "baseline_sd": 0.0661,
+          "baseline_n": 18,
+          "injection_mean": 0.6209,
+          "injection_sd": 1.2809,
+          "injection_n": 19,
+          "delta": -4.1579,
+          "delta_baseline_sd": -62.934,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 5.0194,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.7788,
+          "p99_s": 0.0486
+        },
+        "injection": {
+          "client_failure_ratio": 0.9737,
+          "throughput_rps": 0.6209,
+          "p99_s": 0.0458
+        }
+      }
+    },
+    {
+      "run_id": "F5-r1",
+      "fault": "F5-dependency-stall",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 1,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 67.0,
+          "baseline_breached": false,
+          "baseline_mean": 0.0476,
+          "baseline_sd": 0.0009,
+          "baseline_n": 18,
+          "injection_mean": 6.8573,
+          "injection_sd": 4.7526,
+          "injection_n": 19,
+          "delta": 6.8097,
+          "delta_baseline_sd": 7494.73,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 10.0,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 67.0,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.6842,
+          "injection_sd": 0.4776,
+          "injection_n": 19,
+          "delta": 0.6842,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 1.0,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8164,
+          "baseline_sd": 0.0192,
+          "baseline_n": 18,
+          "injection_mean": 0.8219,
+          "injection_sd": 1.5435,
+          "injection_n": 19,
+          "delta": -3.9946,
+          "delta_baseline_sd": -208.266,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8783,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8164,
+          "p99_s": 0.0476
+        },
+        "injection": {
+          "client_failure_ratio": 0.9737,
+          "throughput_rps": 0.8219,
+          "p99_s": 6.8573
+        }
+      }
+    },
+    {
+      "run_id": "F5-r2",
+      "fault": "F5-dependency-stall",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 2,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 66.3,
+          "baseline_breached": false,
+          "baseline_mean": 0.0482,
+          "baseline_sd": 0.001,
+          "baseline_n": 18,
+          "injection_mean": 6.4594,
+          "injection_sd": 4.561,
+          "injection_n": 19,
+          "delta": 6.4112,
+          "delta_baseline_sd": 6261.787,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 10.0,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 66.3,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.6842,
+          "injection_sd": 0.4776,
+          "injection_n": 19,
+          "delta": 0.6842,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 0.8462,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8323,
+          "baseline_sd": 0.0405,
+          "baseline_n": 18,
+          "injection_mean": 0.6935,
+          "injection_sd": 1.2953,
+          "injection_n": 19,
+          "delta": -4.1387,
+          "delta_baseline_sd": -102.278,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.8987,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8323,
+          "p99_s": 0.0482
+        },
+        "injection": {
+          "client_failure_ratio": 0.9737,
+          "throughput_rps": 0.6935,
+          "p99_s": 6.4594
+        }
+      }
+    },
+    {
+      "run_id": "F5-r3",
+      "fault": "F5-dependency-stall",
+      "variant": "",
+      "target": "movie-service",
+      "repetition": 3,
+      "valid": true,
+      "invalid_reason": "",
+      "injection_verified": true,
+      "families": {
+        "latency": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 77.5,
+          "baseline_breached": false,
+          "baseline_mean": 0.0461,
+          "baseline_sd": 0.0007,
+          "baseline_n": 18,
+          "injection_mean": 6.6797,
+          "injection_sd": 4.8317,
+          "injection_n": 18,
+          "delta": 6.6337,
+          "delta_baseline_sd": 9175.055,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 10.0,
+          "nonfinite_samples": 0
+        },
+        "error": {
+          "no_data": false,
+          "no_objective": false,
+          "breached": true,
+          "ttd_s": 77.5,
+          "baseline_breached": false,
+          "baseline_mean": 0.0,
+          "baseline_sd": 0.0,
+          "baseline_n": 18,
+          "injection_mean": 0.6667,
+          "injection_sd": 0.4851,
+          "injection_n": 18,
+          "delta": 0.6667,
+          "delta_baseline_sd": null,
+          "context_specific": false,
+          "recovery_breached": true,
+          "recovery_max": 0.8667,
+          "nonfinite_samples": 0
+        },
+        "saturation": {
+          "no_data": false,
+          "no_objective": true,
+          "breached": false,
+          "ttd_s": null,
+          "baseline_breached": false,
+          "baseline_mean": 4.8399,
+          "baseline_sd": 0.036,
+          "baseline_n": 18,
+          "injection_mean": 0.8367,
+          "injection_sd": 1.5623,
+          "injection_n": 19,
+          "delta": -4.0032,
+          "delta_baseline_sd": -111.254,
+          "context_specific": false,
+          "recovery_breached": false,
+          "recovery_max": 4.7994,
+          "nonfinite_samples": 0
+        }
+      },
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "throughput_rps": 4.8399,
+          "p99_s": 0.0461
+        },
+        "injection": {
+          "client_failure_ratio": 0.9737,
+          "throughput_rps": 0.8367,
+          "p99_s": 6.6797
+        }
+      }
+    }
+  ],
+  "cells": {
+    "F1-latency-injection": {
+      "fault": "F1-latency-injection",
+      "variant": "",
+      "target": "movie-service",
+      "runs": [
+        {
+          "run_id": "F1-r1",
+          "fault": "F1-latency-injection",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 1,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 15.1,
+              "baseline_breached": false,
+              "baseline_mean": 0.0475,
+              "baseline_sd": 0.0019,
+              "baseline_n": 18,
+              "injection_mean": 0.683,
+              "injection_sd": 0.1515,
+              "injection_n": 36,
+              "delta": 0.6355,
+              "delta_baseline_sd": 338.545,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 0.7364,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 36,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8091,
+              "baseline_sd": 0.0307,
+              "baseline_n": 18,
+              "injection_mean": 2.3768,
+              "injection_sd": 0.8533,
+              "injection_n": 36,
+              "delta": -2.4324,
+              "delta_baseline_sd": -79.213,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8988,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8091,
+              "p99_s": 0.0475
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 2.3768,
+              "p99_s": 0.683
+            }
+          }
+        },
+        {
+          "run_id": "F1-r2",
+          "fault": "F1-latency-injection",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 2,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 10.0,
+              "baseline_breached": false,
+              "baseline_mean": 0.046,
+              "baseline_sd": 0.0013,
+              "baseline_n": 18,
+              "injection_mean": 0.7019,
+              "injection_sd": 0.1191,
+              "injection_n": 36,
+              "delta": 0.6559,
+              "delta_baseline_sd": 498.739,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 0.7277,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 36,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.837,
+              "baseline_sd": 0.042,
+              "baseline_n": 18,
+              "injection_mean": 2.4118,
+              "injection_sd": 0.8823,
+              "injection_n": 36,
+              "delta": -2.4252,
+              "delta_baseline_sd": -57.714,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8776,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.837,
+              "p99_s": 0.046
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 2.4118,
+              "p99_s": 0.7019
+            }
+          }
+        },
+        {
+          "run_id": "F1-r3",
+          "fault": "F1-latency-injection",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 3,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 15.0,
+              "baseline_breached": false,
+              "baseline_mean": 0.0472,
+              "baseline_sd": 0.002,
+              "baseline_n": 18,
+              "injection_mean": 0.7168,
+              "injection_sd": 0.0746,
+              "injection_n": 36,
+              "delta": 0.6695,
+              "delta_baseline_sd": 340.654,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 0.8725,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": true,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": null,
+              "baseline_sd": null,
+              "baseline_n": 0,
+              "injection_mean": null,
+              "injection_sd": null,
+              "injection_n": 0,
+              "delta": null,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": null,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8434,
+              "baseline_sd": 0.0509,
+              "baseline_n": 18,
+              "injection_mean": 2.3717,
+              "injection_sd": 0.8205,
+              "injection_n": 36,
+              "delta": -2.4716,
+              "delta_baseline_sd": -48.514,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8994,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8434,
+              "p99_s": 0.0472
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 2.3717,
+              "p99_s": 0.7168
+            }
+          }
+        }
+      ],
+      "excluded": [],
+      "repetitions": 3,
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 0.0472,
+          "throughput_rps": 4.837
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 0.7019,
+          "throughput_rps": 2.3768
+        }
+      },
+      "families": {
+        "latency": {
+          "status": "detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 3,
+          "of": 3,
+          "ttd_median_s": 15.0,
+          "ttd_all_s": [
+            15.1,
+            10.0,
+            15.0
+          ],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": 340.654,
+          "baseline_mean_median": 0.0472,
+          "injection_mean_median": 0.7019
+        },
+        "error": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": null,
+          "baseline_mean_median": 0.0,
+          "injection_mean_median": 0.0
+        },
+        "saturation": {
+          "status": "no objective",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -57.714,
+          "baseline_mean_median": 4.837,
+          "injection_mean_median": 2.3768
+        }
+      }
+    },
+    "F2-error-injection": {
+      "fault": "F2-error-injection",
+      "variant": "",
+      "target": "movie-service",
+      "runs": [
+        {
+          "run_id": "F2-r1",
+          "fault": "F2-error-injection",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 1,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0474,
+              "baseline_sd": 0.0013,
+              "baseline_n": 18,
+              "injection_mean": 0.0404,
+              "injection_sd": 0.0089,
+              "injection_n": 36,
+              "delta": -0.007,
+              "delta_baseline_sd": -5.261,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0494,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 15.1,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.8356,
+              "injection_sd": 0.3099,
+              "injection_n": 36,
+              "delta": 0.8356,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 1.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8539,
+              "baseline_sd": 0.0482,
+              "baseline_n": 18,
+              "injection_mean": 0.7887,
+              "injection_sd": 1.4874,
+              "injection_n": 36,
+              "delta": -4.0652,
+              "delta_baseline_sd": -84.326,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8983,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8539,
+              "p99_s": 0.0474
+            },
+            "injection": {
+              "client_failure_ratio": 0.9861,
+              "throughput_rps": 0.7887,
+              "p99_s": 0.0404
+            }
+          }
+        },
+        {
+          "run_id": "F2-r2",
+          "fault": "F2-error-injection",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 2,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0437,
+              "baseline_sd": 0.0026,
+              "baseline_n": 18,
+              "injection_mean": 0.0406,
+              "injection_sd": 0.008,
+              "injection_n": 36,
+              "delta": -0.0031,
+              "delta_baseline_sd": -1.174,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0475,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 10.1,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.8517,
+              "injection_sd": 0.2867,
+              "injection_n": 36,
+              "delta": 0.8517,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 1.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8449,
+              "baseline_sd": 0.0407,
+              "baseline_n": 18,
+              "injection_mean": 0.7164,
+              "injection_sd": 1.3839,
+              "injection_n": 36,
+              "delta": -4.1285,
+              "delta_baseline_sd": -101.41,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8776,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8449,
+              "p99_s": 0.0437
+            },
+            "injection": {
+              "client_failure_ratio": 0.9861,
+              "throughput_rps": 0.7164,
+              "p99_s": 0.0406
+            }
+          }
+        },
+        {
+          "run_id": "F2-r3",
+          "fault": "F2-error-injection",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 3,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.046,
+              "baseline_sd": 0.0004,
+              "baseline_n": 18,
+              "injection_mean": 0.0458,
+              "injection_sd": 0.0036,
+              "injection_n": 36,
+              "delta": -0.0002,
+              "delta_baseline_sd": -0.448,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0495,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 25.2,
+              "baseline_breached": false,
+              "baseline_mean": null,
+              "baseline_sd": null,
+              "baseline_n": 0,
+              "injection_mean": 0.9156,
+              "injection_sd": 0.1904,
+              "injection_n": 32,
+              "delta": null,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 1.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8256,
+              "baseline_sd": 0.0423,
+              "baseline_n": 18,
+              "injection_mean": 0.8409,
+              "injection_sd": 1.5401,
+              "injection_n": 36,
+              "delta": -3.9847,
+              "delta_baseline_sd": -94.305,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8994,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8256,
+              "p99_s": 0.046
+            },
+            "injection": {
+              "client_failure_ratio": 0.9861,
+              "throughput_rps": 0.8409,
+              "p99_s": 0.0458
+            }
+          }
+        }
+      ],
+      "excluded": [],
+      "repetitions": 3,
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 0.046,
+          "throughput_rps": 4.8449
+        },
+        "injection": {
+          "client_failure_ratio": 0.9861,
+          "p99_s": 0.0406,
+          "throughput_rps": 0.7887
+        }
+      },
+      "families": {
+        "latency": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -1.174,
+          "baseline_mean_median": 0.046,
+          "injection_mean_median": 0.0406
+        },
+        "error": {
+          "status": "detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 3,
+          "of": 3,
+          "ttd_median_s": 15.1,
+          "ttd_all_s": [
+            15.1,
+            10.1,
+            25.2
+          ],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": null,
+          "baseline_mean_median": 0.0,
+          "injection_mean_median": 0.8517
+        },
+        "saturation": {
+          "status": "no objective",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -94.305,
+          "baseline_mean_median": 4.8449,
+          "injection_mean_median": 0.7887
+        }
+      }
+    },
+    "F3-resource-exhaustion": {
+      "fault": "F3-resource-exhaustion",
+      "variant": "",
+      "target": "movie-service",
+      "runs": [
+        {
+          "run_id": "F3-r1",
+          "fault": "F3-resource-exhaustion",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 1,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0472,
+              "baseline_sd": 0.0011,
+              "baseline_n": 18,
+              "injection_mean": 0.0479,
+              "injection_sd": 0.0013,
+              "injection_n": 36,
+              "delta": 0.0007,
+              "delta_baseline_sd": 0.597,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0478,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 36,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8261,
+              "baseline_sd": 0.0416,
+              "baseline_n": 18,
+              "injection_mean": 4.7938,
+              "injection_sd": 0.0396,
+              "injection_n": 36,
+              "delta": -0.0323,
+              "delta_baseline_sd": -0.775,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8991,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8261,
+              "p99_s": 0.0472
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.7938,
+              "p99_s": 0.0479
+            }
+          }
+        },
+        {
+          "run_id": "F3-r2",
+          "fault": "F3-resource-exhaustion",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 2,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0459,
+              "baseline_sd": 0.0011,
+              "baseline_n": 18,
+              "injection_mean": 0.0475,
+              "injection_sd": 0.0019,
+              "injection_n": 36,
+              "delta": 0.0016,
+              "delta_baseline_sd": 1.4,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0497,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 36,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.828,
+              "baseline_sd": 0.0307,
+              "baseline_n": 18,
+              "injection_mean": 4.7989,
+              "injection_sd": 0.031,
+              "injection_n": 36,
+              "delta": -0.0291,
+              "delta_baseline_sd": -0.947,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8988,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.828,
+              "p99_s": 0.0459
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.7989,
+              "p99_s": 0.0475
+            }
+          }
+        },
+        {
+          "run_id": "F3-r3",
+          "fault": "F3-resource-exhaustion",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 3,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0456,
+              "baseline_sd": 0.0011,
+              "baseline_n": 18,
+              "injection_mean": 0.0485,
+              "injection_sd": 0.0008,
+              "injection_n": 36,
+              "delta": 0.0029,
+              "delta_baseline_sd": 2.559,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0477,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": true,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": null,
+              "baseline_sd": null,
+              "baseline_n": 0,
+              "injection_mean": null,
+              "injection_sd": null,
+              "injection_n": 0,
+              "delta": null,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": null,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8466,
+              "baseline_sd": 0.039,
+              "baseline_n": 18,
+              "injection_mean": 4.7889,
+              "injection_sd": 0.0218,
+              "injection_n": 36,
+              "delta": -0.0577,
+              "delta_baseline_sd": -1.479,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8992,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8466,
+              "p99_s": 0.0456
+            },
+            "injection": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.7889,
+              "p99_s": 0.0485
+            }
+          }
+        }
+      ],
+      "excluded": [],
+      "repetitions": 3,
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 0.0459,
+          "throughput_rps": 4.828
+        },
+        "injection": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 0.0479,
+          "throughput_rps": 4.7938
+        }
+      },
+      "families": {
+        "latency": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": 1.4,
+          "baseline_mean_median": 0.0459,
+          "injection_mean_median": 0.0479
+        },
+        "error": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": null,
+          "baseline_mean_median": 0.0,
+          "injection_mean_median": 0.0
+        },
+        "saturation": {
+          "status": "no objective",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -0.947,
+          "baseline_mean_median": 4.828,
+          "injection_mean_median": 4.7938
+        }
+      }
+    },
+    "F4-network-partition": {
+      "fault": "F4-network-partition",
+      "variant": "",
+      "target": "gateway-service <-> movie-service",
+      "runs": [
+        {
+          "run_id": "F4-r1",
+          "fault": "F4-network-partition",
+          "variant": "",
+          "target": "gateway-service <-> movie-service",
+          "repetition": 1,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0461,
+              "baseline_sd": 0.0016,
+              "baseline_n": 18,
+              "injection_mean": 0.0438,
+              "injection_sd": 0.0093,
+              "injection_n": 6,
+              "delta": -0.0023,
+              "delta_baseline_sd": -1.401,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 10.0,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 6,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8341,
+              "baseline_sd": 0.059,
+              "baseline_n": 18,
+              "injection_mean": 0.7986,
+              "injection_sd": 1.5267,
+              "injection_n": 19,
+              "delta": -4.0355,
+              "delta_baseline_sd": -68.402,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.9777,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8341,
+              "p99_s": 0.0461
+            },
+            "injection": {
+              "client_failure_ratio": 0.9737,
+              "throughput_rps": 0.7986,
+              "p99_s": 0.0438
+            }
+          }
+        },
+        {
+          "run_id": "F4-r2",
+          "fault": "F4-network-partition",
+          "variant": "",
+          "target": "gateway-service <-> movie-service",
+          "repetition": 2,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0484,
+              "baseline_sd": 0.0012,
+              "baseline_n": 18,
+              "injection_mean": 0.0424,
+              "injection_sd": 0.0045,
+              "injection_n": 6,
+              "delta": -0.006,
+              "delta_baseline_sd": -5.194,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 10.0,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.0,
+              "injection_sd": 0.0,
+              "injection_n": 6,
+              "delta": 0.0,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 0.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.836,
+              "baseline_sd": 0.043,
+              "baseline_n": 18,
+              "injection_mean": 0.805,
+              "injection_sd": 1.5301,
+              "injection_n": 19,
+              "delta": -4.031,
+              "delta_baseline_sd": -93.729,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.9788,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.836,
+              "p99_s": 0.0484
+            },
+            "injection": {
+              "client_failure_ratio": 0.9737,
+              "throughput_rps": 0.805,
+              "p99_s": 0.0424
+            }
+          }
+        },
+        {
+          "run_id": "F4-r3",
+          "fault": "F4-network-partition",
+          "variant": "",
+          "target": "gateway-service <-> movie-service",
+          "repetition": 3,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 0.0486,
+              "baseline_sd": 0.0045,
+              "baseline_n": 18,
+              "injection_mean": 0.0458,
+              "injection_sd": 0.0026,
+              "injection_n": 5,
+              "delta": -0.0029,
+              "delta_baseline_sd": -0.639,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 10.0,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": true,
+              "no_objective": false,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": null,
+              "baseline_sd": null,
+              "baseline_n": 0,
+              "injection_mean": null,
+              "injection_sd": null,
+              "injection_n": 0,
+              "delta": null,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": null,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.7788,
+              "baseline_sd": 0.0661,
+              "baseline_n": 18,
+              "injection_mean": 0.6209,
+              "injection_sd": 1.2809,
+              "injection_n": 19,
+              "delta": -4.1579,
+              "delta_baseline_sd": -62.934,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 5.0194,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.7788,
+              "p99_s": 0.0486
+            },
+            "injection": {
+              "client_failure_ratio": 0.9737,
+              "throughput_rps": 0.6209,
+              "p99_s": 0.0458
+            }
+          }
+        }
+      ],
+      "excluded": [],
+      "repetitions": 3,
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 0.0484,
+          "throughput_rps": 4.8341
+        },
+        "injection": {
+          "client_failure_ratio": 0.9737,
+          "p99_s": 0.0438,
+          "throughput_rps": 0.7986
+        }
+      },
+      "families": {
+        "latency": {
+          "status": "not detected",
+          "breached_only_in_recovery": 3,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -1.401,
+          "baseline_mean_median": 0.0484,
+          "injection_mean_median": 0.0438
+        },
+        "error": {
+          "status": "not detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": null,
+          "baseline_mean_median": 0.0,
+          "injection_mean_median": 0.0
+        },
+        "saturation": {
+          "status": "no objective",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -68.402,
+          "baseline_mean_median": 4.8341,
+          "injection_mean_median": 0.7986
+        }
+      }
+    },
+    "F5-dependency-stall": {
+      "fault": "F5-dependency-stall",
+      "variant": "",
+      "target": "movie-service",
+      "runs": [
+        {
+          "run_id": "F5-r1",
+          "fault": "F5-dependency-stall",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 1,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 67.0,
+              "baseline_breached": false,
+              "baseline_mean": 0.0476,
+              "baseline_sd": 0.0009,
+              "baseline_n": 18,
+              "injection_mean": 6.8573,
+              "injection_sd": 4.7526,
+              "injection_n": 19,
+              "delta": 6.8097,
+              "delta_baseline_sd": 7494.73,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 10.0,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 67.0,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.6842,
+              "injection_sd": 0.4776,
+              "injection_n": 19,
+              "delta": 0.6842,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 1.0,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8164,
+              "baseline_sd": 0.0192,
+              "baseline_n": 18,
+              "injection_mean": 0.8219,
+              "injection_sd": 1.5435,
+              "injection_n": 19,
+              "delta": -3.9946,
+              "delta_baseline_sd": -208.266,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8783,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8164,
+              "p99_s": 0.0476
+            },
+            "injection": {
+              "client_failure_ratio": 0.9737,
+              "throughput_rps": 0.8219,
+              "p99_s": 6.8573
+            }
+          }
+        },
+        {
+          "run_id": "F5-r2",
+          "fault": "F5-dependency-stall",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 2,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 66.3,
+              "baseline_breached": false,
+              "baseline_mean": 0.0482,
+              "baseline_sd": 0.001,
+              "baseline_n": 18,
+              "injection_mean": 6.4594,
+              "injection_sd": 4.561,
+              "injection_n": 19,
+              "delta": 6.4112,
+              "delta_baseline_sd": 6261.787,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 10.0,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 66.3,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.6842,
+              "injection_sd": 0.4776,
+              "injection_n": 19,
+              "delta": 0.6842,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 0.8462,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8323,
+              "baseline_sd": 0.0405,
+              "baseline_n": 18,
+              "injection_mean": 0.6935,
+              "injection_sd": 1.2953,
+              "injection_n": 19,
+              "delta": -4.1387,
+              "delta_baseline_sd": -102.278,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.8987,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8323,
+              "p99_s": 0.0482
+            },
+            "injection": {
+              "client_failure_ratio": 0.9737,
+              "throughput_rps": 0.6935,
+              "p99_s": 6.4594
+            }
+          }
+        },
+        {
+          "run_id": "F5-r3",
+          "fault": "F5-dependency-stall",
+          "variant": "",
+          "target": "movie-service",
+          "repetition": 3,
+          "valid": true,
+          "invalid_reason": "",
+          "injection_verified": true,
+          "families": {
+            "latency": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 77.5,
+              "baseline_breached": false,
+              "baseline_mean": 0.0461,
+              "baseline_sd": 0.0007,
+              "baseline_n": 18,
+              "injection_mean": 6.6797,
+              "injection_sd": 4.8317,
+              "injection_n": 18,
+              "delta": 6.6337,
+              "delta_baseline_sd": 9175.055,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 10.0,
+              "nonfinite_samples": 0
+            },
+            "error": {
+              "no_data": false,
+              "no_objective": false,
+              "breached": true,
+              "ttd_s": 77.5,
+              "baseline_breached": false,
+              "baseline_mean": 0.0,
+              "baseline_sd": 0.0,
+              "baseline_n": 18,
+              "injection_mean": 0.6667,
+              "injection_sd": 0.4851,
+              "injection_n": 18,
+              "delta": 0.6667,
+              "delta_baseline_sd": null,
+              "context_specific": false,
+              "recovery_breached": true,
+              "recovery_max": 0.8667,
+              "nonfinite_samples": 0
+            },
+            "saturation": {
+              "no_data": false,
+              "no_objective": true,
+              "breached": false,
+              "ttd_s": null,
+              "baseline_breached": false,
+              "baseline_mean": 4.8399,
+              "baseline_sd": 0.036,
+              "baseline_n": 18,
+              "injection_mean": 0.8367,
+              "injection_sd": 1.5623,
+              "injection_n": 19,
+              "delta": -4.0032,
+              "delta_baseline_sd": -111.254,
+              "context_specific": false,
+              "recovery_breached": false,
+              "recovery_max": 4.7994,
+              "nonfinite_samples": 0
+            }
+          },
+          "diagnostics": {
+            "baseline": {
+              "client_failure_ratio": 0.0,
+              "throughput_rps": 4.8399,
+              "p99_s": 0.0461
+            },
+            "injection": {
+              "client_failure_ratio": 0.9737,
+              "throughput_rps": 0.8367,
+              "p99_s": 6.6797
+            }
+          }
+        }
+      ],
+      "excluded": [],
+      "repetitions": 3,
+      "diagnostics": {
+        "baseline": {
+          "client_failure_ratio": 0.0,
+          "p99_s": 0.0476,
+          "throughput_rps": 4.8323
+        },
+        "injection": {
+          "client_failure_ratio": 0.9737,
+          "p99_s": 6.6797,
+          "throughput_rps": 0.8219
+        }
+      },
+      "families": {
+        "latency": {
+          "status": "detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 3,
+          "of": 3,
+          "ttd_median_s": 67.0,
+          "ttd_all_s": [
+            67.0,
+            66.3,
+            77.5
+          ],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": 7494.73,
+          "baseline_mean_median": 0.0476,
+          "injection_mean_median": 6.6797
+        },
+        "error": {
+          "status": "detected",
+          "breached_only_in_recovery": 0,
+          "detected_in": 3,
+          "of": 3,
+          "ttd_median_s": 67.0,
+          "ttd_all_s": [
+            67.0,
+            66.3,
+            77.5
+          ],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": null,
+          "baseline_mean_median": 0.0,
+          "injection_mean_median": 0.6842
+        },
+        "saturation": {
+          "status": "no objective",
+          "breached_only_in_recovery": 0,
+          "detected_in": 0,
+          "of": 3,
+          "ttd_median_s": null,
+          "ttd_all_s": [],
+          "baseline_contaminated_in": 0,
+          "effect_median_baseline_sd": -111.254,
+          "baseline_mean_median": 4.8323,
+          "injection_mean_median": 0.8219
+        }
+      }
+    }
+  }
+}

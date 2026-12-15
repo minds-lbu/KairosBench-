@@ -1,0 +1,14 @@
+httpx==0.27.*
+confluent-kafka==2.5.*
+opentelemetry-distro==0.48b0
+opentelemetry-exporter-otlp==1.27.0
+opentelemetry-instrumentation-httpx==0.48b0
+
+# NOTE: opentelemetry-instrumentation-confluent-kafka is deliberately NOT used.
+# Its consumer wrapper attaches the producer's context as a span LINK rather than as
+# the parent (see _create_new_consume_span: `links=...`), so rag-worker would root a
+# NEW trace merely linked to llm-gateway's. The Java agent, by contrast, makes its
+# Kafka consumer a CHILD. That asymmetry fragments the async path across two traces,
+# and B6's queue-residence time cannot be derived by walking a trace that stops at the
+# broker. main.py therefore extracts/injects W3C context explicitly, giving one
+# continuous trace: api-gateway -> llm-gateway -> [kafka] -> rag-worker -> rag-service.

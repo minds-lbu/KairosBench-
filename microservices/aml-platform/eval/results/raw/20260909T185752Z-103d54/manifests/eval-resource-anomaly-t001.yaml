@@ -1,0 +1,34 @@
+# Resource anomaly — Chaos Mesh StressChaos.
+#
+# Burns CPU inside the target pod's cgroup. `load` is percent-per-worker, so
+# workers=2 load=90 saturates roughly 1.8 cores against the 250m request
+# declared in infrastructure/k8s/aml-platform.yml — enough to force throttling.
+#
+# Dollar-brace placeholders below are substituted by eval/runner/inject.py --
+# written without the syntax here on purpose: string.Template treats a comment
+# no differently from a field, and substitute() raises on a name it has no
+# value for.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: StressChaos
+metadata:
+  name: eval-resource-anomaly-t001
+  namespace: aml
+  labels:
+    eval.aml-platform/run-id: "20260909T185752Z-103d54"
+    eval.aml-platform/trial: "1"
+    eval.aml-platform/fault-class: resource-anomaly
+spec:
+  mode: all
+  selector:
+    namespaces:
+      - aml
+    labelSelectors:
+      # `app.kubernetes.io/name`, not `app` -- see latency-anomaly.yaml. The same
+      # wrong key here meant StressChaos selected no pod either, so both Chaos
+      # Mesh fault classes were injecting nothing.
+      app.kubernetes.io/name: case-management
+  stressors:
+    cpu:
+      workers: 2
+      load: 90
+  # No spec.duration — see latency-anomaly.yaml.

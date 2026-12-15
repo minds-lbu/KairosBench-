@@ -1,0 +1,12 @@
+[
+  {
+    "run_id": "F5-r1",
+    "dir": "F5-r1",
+    "fault": "F5-dependency-stall",
+    "variant": "",
+    "target": "movie-service",
+    "repetition": 1,
+    "valid": true,
+    "invalid_reason": ""
+  }
+]

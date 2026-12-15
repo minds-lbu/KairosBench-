@@ -1,0 +1,85 @@
+{
+  "recorded": "2026-08-12T18:30:48+00:00",
+  "app": "traceflix-platform",
+  "app_path": "D:\\ResearchWithDrSatish\\traceflix-platform",
+  "app_commit": "ad9eafda37107f0c272d2b52d00522150d127bfd",
+  "app_branch": "main",
+  "app_describe": "ad9eafd",
+  "app_modified_tracked_files": [],
+  "app_modified_service_code": [],
+  "docker": "29.0.1",
+  "compose_files": [],
+  "compose_config_digest": "",
+  "compose_declares": {},
+  "mechanism_family": "chaos-mesh",
+  "deployment": {
+    "kind": "kubernetes",
+    "namespace": "on-demand-observability",
+    "images": {
+      "actor-service": "traceflix/actor-service:1.0.0",
+      "aiops": "ghcr.io/ducanhptitb19cn028/traceflix-aiops:gpu",
+      "auth-service": "traceflix/auth-service:1.0.0",
+      "catalog-service": "traceflix/catalog-service:1.0.0",
+      "gateway-service": "traceflix/gateway-service:1.0.0",
+      "grafana": "grafana/grafana:11.1.4",
+      "load-generator": "curlimages/curl:8.7.1",
+      "loki": "grafana/loki:2.9.8",
+      "mesh-load-generator": "curlimages/curl:8.7.1",
+      "movie-service": "traceflix/movie-service:1.0.0",
+      "ollama": "ollama/ollama:latest",
+      "otel-collector": "otel/opentelemetry-collector-contrib:0.110.0",
+      "prometheus": "prom/prometheus:v2.54.1",
+      "recommendation-service": "traceflix/recommendation-service:1.0.0",
+      "review-service": "traceflix/review-service:1.0.0",
+      "search-service": "traceflix/search-service:1.0.0",
+      "tempo": "grafana/tempo:2.5.0",
+      "user-service": "traceflix/user-service:1.0.0"
+    },
+    "image_ids": {
+      "actor-service-84dcbc4456-47vtl": "sha256:592a25e8338e35542f3ccc6498494585bd6b6123806b0efef8926b0174aeed9d",
+      "aiops-555d48ff5d-xtd96": "ghcr.io/ducanhptitb19cn028/traceflix-aiops@sha256:2a3f073708eb6397e6094cfb5e9edfcbdf6d45c50b89cef22b5887852dae531f",
+      "auth-service-7495f9c789-mjfq2": "sha256:4ebe369fedf5b10551ba56e5e5d94c48d007ec347494e12d823e52423df172b2",
+      "catalog-service-65568dc657-bq2h8": "sha256:cf50165839d5a2c5ef74b9e0777e652556adfce67e048084658620daeee580d7",
+      "gateway-service-686fd8ddb4-mc8jj": "sha256:d2a05f9b6edc055a6a44ad3f66915b868ce7b575d65f47e02099b2ea65a5ebf8",
+      "grafana-5f756664cc-wd2gp": "docker.io/grafana/grafana@sha256:886b56d5534e54f69a8cfcb4b8928da8fc753178a7a3d20c3f9b04b660169805",
+      "load-generator-fb577d977-gk9cr": "docker.io/curlimages/curl@sha256:25d29daeb9b14b89e2fa8cc17c70e4b188bca1466086907c2d9a4b56b59d8e21",
+      "loki-86d7b6bd7-ml7sq": "docker.io/grafana/loki@sha256:8b5bd7748d0e4da66cd741ac276e485517514af0bea32167e27c0e1a95bcf8aa",
+      "mesh-load-generator-7877f5b68b-7mlf8": "docker.io/curlimages/curl@sha256:25d29daeb9b14b89e2fa8cc17c70e4b188bca1466086907c2d9a4b56b59d8e21",
+      "movie-service-5866758c4b-7sfkn": "sha256:31f6d4c78d517a27f23bba10c6ce513bc06afffc8d75b24ceb1582b243e414f9",
+      "ollama-7456b98cfd-4jzwx": "docker.io/ollama/ollama@sha256:f1a705f2bd113fb8d15f85f7c217f0dc5f6bebda6b0cc42b82c3ad165ffcb9dc",
+      "ollama-pull-hlcrn": "docker.io/ollama/ollama@sha256:f1a705f2bd113fb8d15f85f7c217f0dc5f6bebda6b0cc42b82c3ad165ffcb9dc",
+      "otel-collector-7d5f576dcb-g2wzp": "docker.io/otel/opentelemetry-collector-contrib@sha256:0ed3688bbb02dabc0429ef648ebe3e9c53aca5e7c5a6b1a4a61b9f583b823e36",
+      "prometheus-6b488bb769-xswfp": "docker.io/prom/prometheus@sha256:f6639335d34a77d9d9db382b92eeb7fc00934be8eae81dbc03b31cfe90411a94",
+      "recommendation-service-5876bcb77f-nf994": "sha256:6b44a9ba090b930e754292e1ee4b74a33f582d7b868e81d47fe59ff81b9de430",
+      "review-service-5877dc8b7b-r9g7j": "sha256:9bdf2537cc244d3e1f74b9fea935f49521663f1aec5efcc0e14e42bea6151b7d",
+      "search-service-78bc646b9-pstqp": "sha256:9ba8ff4eb237a09b419fe8ebd4aa96e8c85cb50d2d6cd0c3a8abd7b0c30a142b",
+      "tempo-58cf764ddf-dc752": "docker.io/grafana/tempo@sha256:f0200a9bff6d14eb3a4332194f7b77c37ee1a3535e7e41db024d95aab6f1b4e8",
+      "user-service-866d4cdc9f-xpdfk": "sha256:7aedcf51cd622e72cb9e97f6b30eae07334b0bbc36eb61207c7a53018b9f0a07"
+    },
+    "chaos_mesh": "ghcr.io/chaos-mesh/chaos-mesh:v2.8.3",
+    "note": "Deployed from traceflix/*:1.0.0 images built at an unrecorded commit. The image IDs pin the bits; nothing pins them to a source revision until the repository is tagged and the images rebuilt from the tag.\n"
+  },
+  "schedule": {
+    "baseline_s": 30,
+    "injection_s": 45,
+    "recovery_s": 30,
+    "tick_s": 5,
+    "repetitions": 1,
+    "settle_timeout_s": 300
+  },
+  "seed": 20260812,
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.0",
+    "cpu_count": 12
+  },
+  "repetitions": 1,
+  "live_mode_asserted": true,
+  "live_mode_gate": {
+    "env": "TF_LIVE",
+    "value": "1"
+  },
+  "order": [
+    "F5-dependency-stall#1"
+  ]
+}

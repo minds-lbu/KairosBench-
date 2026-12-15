@@ -1,0 +1,91 @@
+{
+  "campaign": "interactive-detection-matrix",
+  "app": "traceflix-platform",
+  "regime": "interactive",
+  "fault_id": "F3-resource-exhaustion",
+  "variant": "",
+  "target": "movie-service",
+  "repetition": 1,
+  "started": "2026-08-12T19:35:16+00:00",
+  "injection": {
+    "fault_id": "F3-resource-exhaustion",
+    "mechanism": "chaos-mesh",
+    "target": "movie-service",
+    "params": {
+      "kind": "StressChaos",
+      "name": "kb-f3-cpu",
+      "spec": {
+        "mode": "all",
+        "selector": {
+          "labelSelectors": {
+            "app": "movie-service"
+          }
+        },
+        "stressors": {
+          "cpu": {
+            "workers": 2,
+            "load": 95
+          }
+        }
+      }
+    },
+    "path": "request",
+    "taxonomy_params": {
+      "resource": "cpu",
+      "load_pct": 95
+    },
+    "injection_start_t": 91.0,
+    "injection_end_t": 271.0,
+    "verified": true,
+    "evidence": {
+      "manifest": {
+        "apiVersion": "chaos-mesh.org/v1alpha1",
+        "kind": "StressChaos",
+        "metadata": {
+          "name": "kb-f3-cpu",
+          "namespace": "on-demand-observability"
+        },
+        "spec": {
+          "mode": "all",
+          "selector": {
+            "labelSelectors": {
+              "app": "movie-service"
+            },
+            "namespaces": [
+              "on-demand-observability"
+            ]
+          },
+          "stressors": {
+            "cpu": {
+              "workers": 2,
+              "load": 95
+            }
+          }
+        }
+      },
+      "applied": "stresschaos.chaos-mesh.org/kb-f3-cpu created",
+      "container_records": [
+        {
+          "id": "on-demand-observability/movie-service-5866758c4b-7sfkn/movie-service",
+          "phase": "Injected"
+        }
+      ],
+      "conditions": {
+        "Selected": "True",
+        "AllInjected": "True",
+        "AllRecovered": "False",
+        "Paused": "False"
+      }
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.1,
+    "gauges": {},
+    "breaching": []
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F3-r1",
+  "samples": 78
+}

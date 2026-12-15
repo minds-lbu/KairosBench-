@@ -1,0 +1,46 @@
+{
+  "recorded": "2026-08-12T16:37:42+00:00",
+  "app": "aml-platform",
+  "app_path": "D:\\ResearchWithDrSatish\\aml-platform",
+  "app_commit": "8dff411fa1b94aea31775952865cf69c26a2f50f",
+  "app_branch": "feat/obligation-ledger",
+  "app_describe": "8dff411",
+  "app_modified_tracked_files": [
+    "M scripts/rq2_obligation_demo.py"
+  ],
+  "app_modified_service_code": [],
+  "docker": "29.0.1",
+  "compose_files": [
+    "D:/ResearchWithDrSatish/aml-platform/infrastructure/docker-compose.yml",
+    "D:/ResearchWithDrSatish/aml-platform/infrastructure/docker-compose.rq2.yml",
+    "D:/ResearchWithDrSatish/kairosbench/faults/docker/aml-platform.override.yml"
+  ],
+  "compose_config_digest": "505270654bdea7cd",
+  "compose_declares": {
+    "obligation_window_s": 30,
+    "sweep_interval_ms": 5000
+  },
+  "mechanism_family": "docker-compose",
+  "schedule": {
+    "baseline_s": 90,
+    "injection_s": 180,
+    "recovery_s": 120,
+    "tick_s": 5,
+    "repetitions": 3,
+    "settle_timeout_s": 300
+  },
+  "seed": 20260812,
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.0",
+    "cpu_count": 12
+  },
+  "repetitions": 3,
+  "order": [
+    "F2-error-injection/total#2",
+    "F2-error-injection/total#3",
+    "F2-error-injection/total#1"
+  ],
+  "supersedes_in_place": true,
+  "reason": "probe.py summed histogram buckets across Micrometer label sets; the original runs' windowed percentile was non-finite whenever a request failed"
+}

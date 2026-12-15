@@ -1,0 +1,38 @@
+{
+  "windows": 11349,
+  "anomalous": 616,
+  "prevalence": 0.05427790994801304,
+  "by_regime": {
+    "R0": 3897,
+    "R1": 4158,
+    "R2": 1674,
+    "R3": 1620
+  },
+  "anomalous_by_regime": {
+    "R0": 213,
+    "R1": 228,
+    "R2": 85,
+    "R3": 90
+  },
+  "by_fault": {
+    "normal": 10733,
+    "memory_leak": 156,
+    "cpu_saturation": 158,
+    "pod_kill": 105,
+    "network_partition": 98,
+    "latency_spike": 99
+  },
+  "by_service": {
+    "actor-service": 1261,
+    "auth-service": 1261,
+    "catalog-service": 1261,
+    "gateway-service": 1261,
+    "movie-service": 1261,
+    "recommendation-service": 1261,
+    "review-service": 1261,
+    "search-service": 1261,
+    "user-service": 1261
+  },
+  "hours": 7.98661507666111,
+  "always_alarm_f1": 0.10296698704554952
+}

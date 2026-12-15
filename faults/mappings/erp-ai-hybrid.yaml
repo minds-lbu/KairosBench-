@@ -1,0 +1,213 @@
+# Fault mapping: erp-ai-hybrid
+#
+# `faults/taxonomy.yaml` says WHAT each fault is. This file says how that fault
+# is produced against this deployment, and nothing else. No application source
+# is read, imported or modified.
+#
+# The taxonomy names Chaos Mesh for this application, which assumes the
+# Kubernetes deployment. This deployment is Docker Compose on a single host, so
+# the mechanisms are the same container-level equivalents the regulatory
+# mapping uses; they are close analogues and not identities, and each
+# divergence is recorded with its fault.
+
+app: erp-ai-hybrid
+version: 1
+mechanism_family: docker-compose        # taxonomy declares chaos-mesh (k8s)
+
+compose:
+  files:
+    - ${APP}/docker-compose.yml
+    - ${KB}/faults/docker/erp-ai-hybrid.override.yml
+  env:
+    KB_FAULT_DIR: ${KB}/faults/docker
+  declares:
+    gateway_auth_enabled: false         # fixed for the campaign, not a factor
+    otel_metric_export_interval_ms: 5000
+    per_container_limits: "the application pins its own (1 CPU / 768M per Java service)"
+
+# -- where the indicators are read ------------------------------------------
+# Instrumented by the OpenTelemetry Java agent and exported through a
+# collector, so the semantic conventions arrive under their own names and the
+# profile's queries run unmodified.
+#
+# The profile is `transactional`, which INHERITS the latency and error families
+# from `interactive` unchanged -- that inheritance is what makes this row group
+# comparable with the interactive one. Its own correctness and quality
+# indicators are all `status: to-be-instrumented`: the queries exist and
+# nothing in the application answers them. The harness skips them and records
+# which, so the context-specific column of this row group is unmeasured rather
+# than undetected. That distinction is the whole point of reporting it.
+entry:
+  source: prometheus
+  service: api-gateway
+  entry_service: api-gateway
+  profile: transactional
+  prometheus: http://localhost:9090
+  health_url: http://localhost:8080/actuator/health
+
+  # Two declared substitutions, applied to the profile's queries and recorded
+  # with the run. Everything else is the query as written.
+  #
+  # 1. This deployment's collector does not convert resource attributes into
+  #    labels, so `service_name` does not exist on the exported series and the
+  #    service identity is carried by `exported_job` instead. Renaming the
+  #    label does not change what the query measures.
+  # 2. The route filter scopes the indicator to the request class the campaign
+  #    exercises. Without it the entry point's own actuator endpoints -- health
+  #    checks and the Prometheus scrape itself, several per minute -- enter the
+  #    same percentile and the same error ratio as the orders under test. The
+  #    regulatory mapping scopes its indicator the same way, so the two row
+  #    groups stay comparable.
+  query_rewrites:
+    - from: 'service_name="api-gateway"'
+      to: 'exported_job="api-gateway", http_route="orders"'
+
+  note: >
+    The profile's queries carry `rate(...[1m])`, so no indicator here can
+    respond to a fault faster than that window allows. Every time-to-detect
+    from this application is bounded below by it.
+
+    Micrometer's own histogram is NOT used: this application publishes
+    `http_server_requests_seconds_count` without percentile buckets, so no
+    windowed percentile can be computed from the actuator endpoint. The
+    OpenTelemetry export does carry buckets, which is why the Prometheus path
+    is used here rather than the exposition path the regulatory mapping uses.
+
+# -- the load ---------------------------------------------------------------
+# The A0-order saga: gateway -> order-service -> customer, product and
+# inventory. It is the transactional request class, and the one whose
+# correctness indicators would be evaluated if they existed.
+load:
+  request_class: A0-order
+  method: POST
+  url: http://localhost:8080/api/orders
+  transactions_per_tick: 2
+  client_timeout_s: 5
+
+# -- faults -----------------------------------------------------------------
+# One target for every fault: `inventory-service`, the last hop of the saga and
+# the one whose failure a compensating transaction is supposed to handle. F4
+# and F5 act on the container, F1 and F2 on the connection carrying the
+# synchronous call to it. Keeping the target fixed means a difference between
+# rows is attributable to the fault rather than to where it landed.
+faults:
+
+  - id: F1-latency-injection
+    target: inventory-service
+    path: saga
+    mechanism: toxic
+    params:
+      proxy: inventory-service
+      name: kb-F1
+      type: latency
+      stream: downstream
+      toxicity: 1.0
+      attributes: {latency: 100, jitter: 50}
+    taxonomy_params: {delay_ms: 100, jitter_ms: 50}
+    note: >
+      Delay added per response packet on the connection carrying the call, so
+      a saga step pays it once per round trip rather than once per order.
+
+  - id: F2-error-injection
+    target: inventory-service
+    path: saga
+    mechanism: toxic
+    params:
+      proxy: inventory-service
+      name: kb-F2
+      type: reset_peer
+      stream: downstream
+      toxicity: 1.0
+      attributes: {timeout: 0}
+    taxonomy_params: {error_rate: 1.0, status_code: 500}
+    note: >
+      The taxonomy's total-failure level, matching the level reported for F2 in
+      the regulatory and interactive row groups. The regulatory campaign found
+      the 0.25 level absorbed entirely by the connection pool before it reached
+      any indicator, so the intermediate level is not comparable across rows.
+
+  - id: F3-resource-exhaustion
+    target: inventory-service
+    path: saga
+    mechanism: cpu-burn
+    params: {workers: 2}
+    taxonomy_params: {resource: cpu, load_pct: 95}
+    note: >
+      Busy loops inside the target's cgroup. The application already limits
+      each Java service to one CPU, so two workers saturate its allocation
+      without touching the host, the backends or the load generator.
+
+  - id: F4-network-partition
+    target: inventory-service
+    path: saga
+    mechanism: network-partition
+    params: {direction: both-ways}
+    taxonomy_params: {direction: both-ways}
+
+  - id: F5-dependency-stall
+    target: inventory-service
+    path: saga
+    mechanism: pause
+    params: {}
+    taxonomy_params: {dependency: inventory-service}
+    note: >
+      SIGSTOP to the container. Sockets stay open and nothing is refused or
+      reset, which is what distinguishes F5 from F4: the dependency stops
+      answering without producing an error for anyone to see.
+
+  # ── AI faults. No prior suite has these, because no prior suite has an LLM
+  #    tier. Both are injected on the connection to the model endpoint.
+  - id: F6-llm-degradation
+    target: local-llm
+    path: ai
+    mechanism: toxic
+    params:
+      proxy: local-llm
+      name: kb-F6
+      type: latency
+      stream: downstream
+      toxicity: 1.0
+      attributes: {latency: 2000, jitter: 500}
+    taxonomy_params: {mode: slow-tokens, severity: severe}
+    note: >
+      The taxonomy's `slow-tokens` mode, produced by delaying the model's
+      response stream rather than by reconfiguring the model. It degrades
+      without failing: the answer still arrives and is still correct, which is
+      the property that makes F6 distinct from F7.
+
+  - id: F7-llm-unavailable
+    target: local-llm
+    path: ai
+    mechanism: toxic
+    params:
+      proxy: local-llm
+      name: kb-F7
+      disable_proxy: true
+    taxonomy_params: {circuit_breaker: from-campaign}
+    note: >
+      The model endpoint is entirely unavailable. Which signal this produces
+      depends on the circuit breaker in front of it, which is a campaign-level
+      factor rather than part of the fault: under `fail_open` the caller
+      proceeds without the model and the request succeeds with a degraded
+      answer, under `fail_closed` it fails. The same fault, opposite signals,
+      decided by a configuration choice — which is the result, not a nuisance.
+      Run the campaign twice, once per setting, and never switch inside a run.
+
+      Injected by disabling the proxy that carries the model call, which drops
+      existing connections and refuses new ones. A `reset_peer` toxic was tried
+      first: it was verified as attached and reached only a minority of
+      requests, most of which still completed through the model. A fault whose
+      finding is "nothing downstream noticed" cannot rest on a mechanism that
+      only sometimes arrives.
+
+# -- mechanisms -------------------------------------------------------------
+mechanisms:
+  toxic:
+    api: http://localhost:8474
+  cpu-burn:
+    start_sh: 'echo $$ >> /tmp/kb-stress.pids; while :; do :; done'
+    stop_sh: 'kill $(cat /tmp/kb-stress.pids 2>/dev/null) 2>/dev/null; rm -f /tmp/kb-stress.pids; true'
+  network-partition:
+    verb: network
+  pause:
+    verb: pause

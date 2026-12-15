@@ -1,0 +1,71 @@
+# Kafka (KRaft, single broker) — carries assist.requests / assist.responses, the
+# async arm of Benchmark 6. Lives in `microservice` because it is the ERP-side
+# backbone; rag-worker reaches it cross-namespace.
+#
+# A StatefulSet (not a Deployment) because KRaft needs a stable identity: the
+# advertised listener and the controller quorum voter are both DNS names that
+# must keep resolving to this broker across restarts. Storage is intentionally
+# ephemeral, matching docker-compose (the broker holds no state worth keeping
+# between runs; each run starts from a clean topic).
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  namespace: microservice
+  labels: { app: kafka }
+spec:
+  clusterIP: None
+  # The broker must be able to resolve its own quorum-voter DNS name during
+  # startup, i.e. before it is Ready. Without this, KRaft deadlocks on boot.
+  publishNotReadyAddresses: true
+  selector: { app: kafka }
+  ports:
+    - { name: plaintext, port: 9092, targetPort: 9092 }
+    - { name: controller, port: 9093, targetPort: 9093 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: kafka
+  namespace: microservice
+  labels: { app: kafka }
+spec:
+  serviceName: kafka
+  replicas: 1
+  selector:
+    matchLabels: { app: kafka }
+  template:
+    metadata:
+      labels: { app: kafka }
+    spec:
+      containers:
+        - name: kafka
+          # Official Apache image (KRaft, no ZooKeeper): plain KAFKA_* vars, not
+          # bitnami's KAFKA_CFG_*. The bitnami/kafka:3.7 tag was pulled in 2025.
+          image: apache/kafka:3.7.1
+          env:
+            - { name: KAFKA_NODE_ID, value: "0" }
+            - { name: KAFKA_PROCESS_ROLES, value: "controller,broker" }
+            - { name: KAFKA_LISTENERS, value: "PLAINTEXT://:9092,CONTROLLER://:9093" }
+            - { name: KAFKA_ADVERTISED_LISTENERS, value: "PLAINTEXT://kafka-0.kafka.microservice.svc.cluster.local:9092" }
+            - { name: KAFKA_CONTROLLER_QUORUM_VOTERS, value: "0@kafka-0.kafka.microservice.svc.cluster.local:9093" }
+            - { name: KAFKA_CONTROLLER_LISTENER_NAMES, value: "CONTROLLER" }
+            - { name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP, value: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT" }
+            - { name: KAFKA_INTER_BROKER_LISTENER_NAME, value: "PLAINTEXT" }
+            - { name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR, value: "1" }
+            - { name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR, value: "1" }
+            - { name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR, value: "1" }
+            - { name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS, value: "0" }
+            - { name: KAFKA_AUTO_CREATE_TOPICS_ENABLE, value: "true" }
+          ports:
+            - { name: plaintext, containerPort: 9092 }
+            - { name: controller, containerPort: 9093 }
+          readinessProbe:
+            tcpSocket: { port: 9092 }
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            failureThreshold: 12
+          # x-infra-limits
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "1", memory: "1024Mi" }

@@ -1,0 +1,80 @@
+{
+  "campaign": "ai-fault-matrix",
+  "app": "erp-ai-hybrid",
+  "regime": "transactional",
+  "fault_id": "F6-llm-degradation",
+  "variant": "",
+  "target": "local-llm",
+  "repetition": 2,
+  "started": "2026-08-13T11:46:17+00:00",
+  "injection": {
+    "fault_id": "F6-llm-degradation",
+    "mechanism": "toxic",
+    "target": "local-llm",
+    "params": {
+      "proxy": "local-llm",
+      "name": "kb-F6",
+      "type": "latency",
+      "stream": "downstream",
+      "toxicity": 1.0,
+      "attributes": {
+        "latency": 2000,
+        "jitter": 500
+      }
+    },
+    "path": "ai",
+    "taxonomy_params": {
+      "mode": "slow-tokens",
+      "severity": "severe"
+    },
+    "injection_start_t": 90.5,
+    "injection_end_t": 270.5,
+    "verified": true,
+    "evidence": {
+      "requested": {
+        "name": "kb-F6",
+        "type": "latency",
+        "stream": "downstream",
+        "toxicity": 1.0,
+        "attributes": {
+          "latency": 2000,
+          "jitter": 500
+        }
+      },
+      "created": {
+        "attributes": {
+          "latency": 2000,
+          "jitter": 500
+        },
+        "name": "kb-F6",
+        "type": "latency",
+        "stream": "downstream",
+        "toxicity": 1
+      },
+      "proxy_enabled": true,
+      "attached": [
+        {
+          "attributes": {
+            "latency": 2000,
+            "jitter": 500
+          },
+          "name": "kb-F6",
+          "type": "latency",
+          "stream": "downstream",
+          "toxicity": 1
+        }
+      ]
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 2.7,
+    "gauges": {},
+    "breaching": [],
+    "probe_request": "ok"
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F6-r2",
+  "samples": 76
+}

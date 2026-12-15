@@ -1,0 +1,46 @@
+{
+  "mode": "synthetic",
+  "episodes": 200,
+  "n_windows": 21600,
+  "services": [
+    "gateway-service",
+    "movie-service",
+    "actor-service",
+    "review-service",
+    "user-service",
+    "search-service",
+    "recommendation-service",
+    "auth-service",
+    "catalog-service"
+  ],
+  "note": "RQ1 and RQ4 follow the paper. RQ3 (drift) is in online_vs_offline.py. The rq2 block below is NOT the paper's RQ2 -- see its key.",
+  "rq1_completeness_reference_f1": {
+    "C1": 0.8964,
+    "C2": 0.9153,
+    "C3": 0.9846,
+    "C4": 0.9855
+  },
+  "rq4_best_model": "gb",
+  "rq2_localisation_base_generator_not_reported": [
+    {
+      "approach": "metrics+logs (C2)",
+      "k": 1,
+      "topk_accuracy": 0.7692307692307693
+    },
+    {
+      "approach": "metrics+logs (C2)",
+      "k": 2,
+      "topk_accuracy": 0.8974358974358975
+    },
+    {
+      "approach": "metrics+logs+traces (C3)",
+      "k": 1,
+      "topk_accuracy": 1.0
+    },
+    {
+      "approach": "metrics+logs+traces (C3)",
+      "k": 2,
+      "topk_accuracy": 1.0
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+# OTel Collector — the single ingestion point for traces + metrics from both
+# namespaces. Ported from docker-compose `otel-collector`; the pipeline config
+# is byte-identical to observability/otel-collector/otel-collector.yaml except
+# the Tempo endpoint, which is now a cross-namespace DNS name.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otel-collector-config
+  namespace: observability
+data:
+  otel-collector.yaml: |
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+
+    processors:
+      batch: {}
+
+      # Kubernetes-only processor, with no compose counterpart — and it is here to
+      # keep the two stacks measuring the SAME thing.
+      #
+      # k8s liveness/readiness probes hit /actuator/health and /health every few
+      # seconds, and the OTel agents trace them like any other request. Left alone
+      # they (a) bury real traces in Tempo — trace_metrics.py samples N traces and
+      # gets N probes, and (b) land in http_server_request_duration_seconds, where
+      # the dashboard's error-rate panel divides by ALL requests per service, so a
+      # steady drip of probe 200s silently deflates the measured error rate.
+      # Compose ran no HTTP probes, so it never saw this traffic; dropping it here
+      # restores parity rather than hiding anything real.
+      filter/drop_probes:
+        error_mode: ignore
+        traces:
+          span:
+            # Match on span NAME, not just attributes. The FastAPI services emit
+            # INTERNAL child spans ("GET /health http send") whose only attributes
+            # are asgi.event.type/http.status_code — no route, no URL. Filtering on
+            # http.route alone drops the parent and leaves those children behind as
+            # orphan traces, which is worse than not filtering: Tempo still fills
+            # with probe noise, but now it is unattributable.
+            - 'IsMatch(name, ".*/actuator/health.*")'
+            - 'IsMatch(name, ".*/health.*")'
+            # Prometheus scraping /actuator/prometheus every 5s is itself traced —
+            # the instrument observing itself. Drop it: it is not part of the system
+            # under study, and it otherwise dominates any trace sample taken from a
+            # Java service (trace_metrics.py samples N traces and gets N scrapes).
+            # This noise exists under docker-compose too.
+            - 'IsMatch(name, ".*/actuator/prometheus.*")'
+            - 'attributes["http.route"] == "/actuator/prometheus"'
+            # Belt-and-braces for anything that does carry the route attributes.
+            - 'attributes["http.route"] == "/actuator/health"'
+            - 'attributes["http.route"] == "/health"'
+            - 'attributes["url.path"] == "/actuator/health"'
+            - 'attributes["url.path"] == "/health"'
+        metrics:
+          datapoint:
+            - 'attributes["http.route"] == "/actuator/health"'
+            - 'attributes["http.route"] == "/health"'
+            - 'attributes["http.route"] == "/actuator/prometheus"'
+            - 'attributes["url.path"] == "/actuator/health"'
+            - 'attributes["url.path"] == "/health"'
+            - 'attributes["url.path"] == "/actuator/prometheus"'
+
+    exporters:
+      otlp/tempo:
+        endpoint: tempo.observability.svc.cluster.local:4317
+        tls:
+          insecure: true
+      prometheus:
+        endpoint: 0.0.0.0:8889
+
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [filter/drop_probes, batch]
+          exporters: [otlp/tempo]
+        metrics:
+          receivers: [otlp]
+          processors: [filter/drop_probes, batch]
+          exporters: [prometheus]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otel-collector
+  namespace: observability
+  labels: { app: otel-collector }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: otel-collector }
+  template:
+    metadata:
+      labels: { app: otel-collector }
+    spec:
+      containers:
+        - name: otel-collector
+          image: otel/opentelemetry-collector-contrib:0.109.0
+          args: ["--config=/etc/otel/otel-collector.yaml"]
+          ports:
+            - { name: otlp-grpc, containerPort: 4317 }
+            - { name: otlp-http, containerPort: 4318 }
+            - { name: prom, containerPort: 8889 }
+          volumeMounts:
+            - { name: config, mountPath: /etc/otel }
+          # x-obs-limits: generous headroom so the instrument never becomes the
+          # bottleneck or dies mid-run.
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "2", memory: "1536Mi" }
+      volumes:
+        - name: config
+          configMap: { name: otel-collector-config }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: otel-collector
+  namespace: observability
+  labels: { app: otel-collector }
+spec:
+  selector: { app: otel-collector }
+  ports:
+    - { name: otlp-grpc, port: 4317, targetPort: 4317 }
+    - { name: otlp-http, port: 4318, targetPort: 4318 }
+    - { name: prom, port: 8889, targetPort: 8889 }

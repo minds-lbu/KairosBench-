@@ -1,0 +1,85 @@
+{
+  "R0": {
+    "n_normal": 3684,
+    "shift": 1.0,
+    "fields": {}
+  },
+  "R1": {
+    "n_normal": 3930,
+    "shift": 2.8207082639201206,
+    "shift_signed": 0.8375603716390745,
+    "shift_moved": 0.812891326135954,
+    "n_moved": 10,
+    "n_fields": 12,
+    "max_field": [
+      "metrics.p50_latency",
+      8.41800007609792
+    ],
+    "fields": {
+      "metrics.p50_latency": 8.418,
+      "logs.log_volume": 0.238,
+      "metrics.req_rate": 0.255,
+      "logs.request_logs": 0.273,
+      "traces.trace_count": 0.277,
+      "traces.mean_span_ms": 3.464,
+      "metrics.gc_pause": 0.339,
+      "traces.p99_span_ms": 2.596,
+      "metrics.p99_latency": 2.296,
+      "metrics.cpu": 0.468,
+      "metrics.mem": 0.945,
+      "metrics.threads": 1.001
+    }
+  },
+  "R2": {
+    "n_normal": 1589,
+    "shift": 2.115727147880329,
+    "shift_signed": 1.7974051805461844,
+    "shift_moved": 1.8935552686625179,
+    "n_moved": 11,
+    "n_fields": 12,
+    "max_field": [
+      "metrics.gc_pause",
+      6.759367547819589
+    ],
+    "fields": {
+      "metrics.gc_pause": 6.759,
+      "logs.log_volume": 2.873,
+      "logs.request_logs": 2.815,
+      "metrics.req_rate": 2.762,
+      "traces.trace_count": 2.693,
+      "traces.mean_span_ms": 0.465,
+      "metrics.cpu": 1.848,
+      "metrics.p50_latency": 1.833,
+      "metrics.mem": 1.773,
+      "traces.p99_span_ms": 0.808,
+      "metrics.p99_latency": 1.222,
+      "metrics.threads": 1.013
+    }
+  },
+  "R3": {
+    "n_normal": 1530,
+    "shift": 1.9849435179776813,
+    "shift_signed": 1.3685039579723755,
+    "shift_moved": 1.473320104403968,
+    "n_moved": 10,
+    "n_fields": 12,
+    "max_field": [
+      "metrics.p50_latency",
+      9.968318924203054
+    ],
+    "fields": {
+      "metrics.p50_latency": 9.968,
+      "traces.mean_span_ms": 3.145,
+      "traces.p99_span_ms": 2.874,
+      "metrics.p99_latency": 2.37,
+      "metrics.cpu": 0.443,
+      "metrics.mem": 1.882,
+      "metrics.gc_pause": 0.62,
+      "logs.log_volume": 0.687,
+      "metrics.req_rate": 0.791,
+      "logs.request_logs": 0.804,
+      "traces.trace_count": 0.898,
+      "metrics.threads": 0.996
+    }
+  }
+}

@@ -1,0 +1,510 @@
+x-otel-env: &otel-env
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_TRACES_EXPORTER: otlp
+  OTEL_METRICS_EXPORTER: otlp
+  OTEL_LOGS_EXPORTER: none
+
+# Per-container resource limits — pinned so measurement runs are reproducible
+# and no single service can starve its neighbours (methodology requirement:
+# the architecture, not host contention, must explain the numbers). Tune these
+# per experiment; keep them identical across the runs you compare.
+x-java-env: &java-env
+  # The JVM default MaxRAMPercentage is 25%, so a 768M container ran on a 192M heap.
+  # iot-ingest exhausted it and died *silently*: the OutOfMemoryError killed the Tomcat
+  # acceptor thread while the container stayed "running", so the port refused connections
+  # and every downstream check blamed the wrong thing. 60% leaves ~300M for metaspace,
+  # code cache, thread stacks and the OTel agent, which measure ~200M here.
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=60.0 -XX:+ExitOnOutOfMemoryError"
+
+x-java-limits: &java-limits
+  resources:
+    limits: { cpus: "1.0", memory: 768M }
+    reservations: { cpus: "0.25", memory: 320M }
+x-py-limits: &py-limits
+  resources:
+    limits: { cpus: "1.0", memory: 384M }
+    reservations: { cpus: "0.10", memory: 128M }
+x-infra-limits: &infra-limits
+  resources:
+    limits: { cpus: "1.0", memory: 1024M }
+    reservations: { cpus: "0.25", memory: 256M }
+# The observability stack is the measurement instrument — give it generous
+# headroom so it never becomes the bottleneck or dies mid-run (Tempo's trace
+# store in particular needs well over 512M under load; 512M gets it OOM-killed).
+x-obs-limits: &obs-limits
+  resources:
+    limits: { cpus: "2.0", memory: 1536M }
+    reservations: { cpus: "0.10", memory: 128M }
+
+services:
+  # ---------------- infrastructure ----------------
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: erp
+      POSTGRES_USER: erp
+      POSTGRES_PASSWORD: erp
+    ports: ["5432:5432"]
+    deploy: *infra-limits
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U erp"]
+      interval: 5s
+      retries: 10
+
+  kafka:
+    # Official Apache Kafka image (KRaft, no ZooKeeper). Note: the former
+    # bitnami/kafka:3.7 tag was removed from Docker Hub in 2025; this image
+    # uses plain KAFKA_* property env vars instead of bitnami's KAFKA_CFG_*.
+    image: apache/kafka:3.7.1
+    environment:
+      KAFKA_NODE_ID: "0"
+      KAFKA_PROCESS_ROLES: controller,broker
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 0@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports: ["9092:9092"]
+    deploy: *infra-limits
+
+  # ---------------- observability ----------------
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.109.0
+    command: ["--config=/etc/otel/otel-collector.yaml"]
+    volumes:
+      - ./observability/otel-collector/otel-collector.yaml:/etc/otel/otel-collector.yaml:ro
+    ports: ["4317:4317", "4318:4318", "8889:8889"]
+    deploy: *obs-limits
+
+  tempo:
+    image: grafana/tempo:2.6.0
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    volumes:
+      - ./observability/tempo/tempo.yaml:/etc/tempo/tempo.yaml:ro
+    ports: ["3200:3200"]
+    deploy: *obs-limits
+
+  prometheus:
+    image: prom/prometheus:v2.54.0
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    deploy: *obs-limits
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports: ["3000:3000"]
+    deploy: *obs-limits
+
+  # Per-container CPU/memory for ALL services (Java + Python AI layer) — the
+  # uniform source for RQ2 resource efficiency and RQ4 saturation metrics.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    devices:
+      - /dev/kmsg
+    ports: ["8088:8080"]
+    deploy: *obs-limits
+
+  # ---------------- ERP core ----------------
+  api-gateway:
+    build: { context: ./services, args: { SERVICE: api-gateway } }
+    environment:
+      <<: [*otel-env, *java-env]
+      OTEL_SERVICE_NAME: api-gateway
+      AUTH_URL: http://auth-service:8081
+      CUSTOMER_URL: http://customer-service:8082
+      PRODUCT_URL: http://product-service:8083
+      INVENTORY_URL: http://inventory-service:8084
+      ORDER_URL: http://order-service:8085
+      LLM_GATEWAY_URL: http://llm-gateway:8086
+      # JWT gate at ingress. Disable for clean baseline benchmark runs.
+      GATEWAY_AUTH_ENABLED: ${GATEWAY_AUTH_ENABLED:-true}
+      JWT_SECRET: ${JWT_SECRET:-erp-ai-hybrid-dev-secret-change-me-please-0123456789}
+    ports: ["8080:8080"]
+    deploy: *java-limits
+    depends_on: [order-service, llm-gateway]
+
+  # Admin console. Serves the static UI and proxies /api to the gateway so the browser
+  # sees one origin — see ui/nginx.conf for why CORS on the gateway was rejected.
+  # Port 3001 keeps clear of the 808x service range and of 8089/8090, which
+  # docs/design reserves for admin-bff and recommendation-service.
+  ui:
+    build: ./ui
+    ports: ["3001:80"]
+    deploy: *infra-limits
+    depends_on: [api-gateway]
+
+  auth-service:
+    build: { context: ./services, args: { SERVICE: auth-service } }
+    environment:
+      <<: [*otel-env, *java-env]
+      OTEL_SERVICE_NAME: auth-service
+      DB_URL: jdbc:postgresql://postgres:5432/erp
+      JWT_SECRET: ${JWT_SECRET:-erp-ai-hybrid-dev-secret-change-me-please-0123456789}
+    ports: ["8081:8081"]
+    deploy: *java-limits
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  customer-service:
+    build: { context: ./services, args: { SERVICE: customer-service } }
+    environment:
+      <<: [*otel-env, *java-env]
+      OTEL_SERVICE_NAME: customer-service
+      DB_URL: jdbc:postgresql://postgres:5432/erp
+    ports: ["8082:8082"]
+    deploy: *java-limits
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  product-service:
+    build: { context: ./services, args: { SERVICE: product-service } }
+    environment:
+      <<: [*otel-env, *java-env]
+      OTEL_SERVICE_NAME: product-service
+      DB_URL: jdbc:postgresql://postgres:5432/erp
+    ports: ["8083:8083"]
+    deploy: *java-limits
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  inventory-service:
+    build: { context: ./services, args: { SERVICE: inventory-service } }
+    environment:
+      <<: [*otel-env, *java-env]
+      OTEL_SERVICE_NAME: inventory-service
+      DB_URL: jdbc:postgresql://postgres:5432/erp
+      # thin = flat stock rows (every pre-Phase-5 baseline stays comparable)
+      # full = plant/sloc/bin/batch + posted material documents. An EXPERIMENTAL FACTOR:
+      #        re-baseline B1/B2/B4 before making it the default.
+      ERP_DEPTH: ${ERP_DEPTH:-thin}
+      ERP_PLANT: ${ERP_PLANT:-1000}
+      ERP_STORAGE_LOCATION: ${ERP_STORAGE_LOCATION:-0001}
+      # Must match the device/shelf id the IoT tier reports for — one shelf is one bin.
+      ERP_DEFAULT_BIN: ${ERP_DEFAULT_BIN:-shelf-a1}
+      ERP_BASE_UOM: ${ERP_BASE_UOM:-EA}
+      # Cold chain: cumulative exposure over a rolling window (the second decision shape)
+      COLD_CHAIN_LIMIT_C: ${COLD_CHAIN_LIMIT_C:-8}
+      COLD_CHAIN_BUDGET_DEGREE_MIN: ${COLD_CHAIN_BUDGET_DEGREE_MIN:-60}
+      COLD_CHAIN_WINDOW_MIN: ${COLD_CHAIN_WINDOW_MIN:-60}
+      COLD_CHAIN_REQUEST_CLASS: ${COLD_CHAIN_REQUEST_CLASS:-C0}
+    ports: ["8084:8084"]
+    deploy: *java-limits
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  order-service:
+    build: { context: ./services, args: { SERVICE: order-service } }
+    environment:
+      <<: [*otel-env, *java-env]
+      OTEL_SERVICE_NAME: order-service
+      DB_URL: jdbc:postgresql://postgres:5432/erp
+      PRODUCT_URL: http://product-service:8083
+      INVENTORY_URL: http://inventory-service:8084
+      CUSTOMER_URL: http://customer-service:8082
+      LLM_GATEWAY_URL: http://llm-gateway:8086
+    ports: ["8085:8085"]
+    deploy: *java-limits
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # ---------------- AI layer ----------------
+  llm-gateway:
+    build: { context: ./services, args: { SERVICE: llm-gateway } }
+    environment:
+      <<: [*otel-env, *java-env]
+      OTEL_SERVICE_NAME: llm-gateway
+      RAG_URL: http://rag-service:8002
+      # Classes C2/C3 route here by request_class. perception-service is in the
+      # `multimodal` profile: without it, C2/C3 degrade through their own breaker and
+      # every other class is untouched (docs/design/multimodal-agents.md).
+      PERCEPTION_URL: http://perception-service:8009
+      KAFKA_BOOTSTRAP: kafka:9092
+      AI_FAILURE_MODE: ${AI_FAILURE_MODE:-fail_open}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-10000}
+    ports: ["8086:8086"]
+    deploy: *java-limits
+    depends_on: [kafka, rag-service]
+
+  rag-service:
+    build: ./ai/rag-service
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: rag-service
+      KNOWLEDGE_URL: http://knowledge-service:8001
+      # Active LLM backend. Default = real local LLM (local-llm:8004); flip to the
+      # controlled baseline with LLM_URL=http://mock-llm:8003 in .env.
+      LLM_URL: ${LLM_URL:-http://local-llm:8004}
+      RAG_TOP_K: ${RAG_TOP_K:-4}
+      # C3 escalation agent (mode=escalate only; the linear pipeline never reads these).
+      PERCEPTION_URL: http://perception-service:8009
+      TOOLS_URL: http://tools-mcp:8010
+      TOOL_TRANSPORT: ${TOOL_TRANSPORT:-mcp}                 # direct | mcp — the A/B factor
+      AGENT_MAX_TOOL_CALLS: ${AGENT_MAX_TOOL_CALLS:-4}
+      AGENT_MAX_OUTPUT_TOKENS: ${AGENT_MAX_OUTPUT_TOKENS:-512}
+    ports: ["8002:8002"]
+    deploy: *py-limits
+    depends_on: [knowledge-service, mock-llm, local-llm]
+
+  knowledge-service:
+    build: ./ai/knowledge-service
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: knowledge-service
+      KNOWLEDGE_DATA_DIR: /data/knowledge
+    volumes:
+      - ./data/knowledge:/data/knowledge:ro
+    ports: ["8001:8001"]
+    deploy: *py-limits
+
+  rag-worker:
+    build: ./ai/rag-worker
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: rag-worker
+      KAFKA_BOOTSTRAP: kafka:9092
+      RAG_URL: http://rag-service:8002
+    deploy: *py-limits
+    depends_on: [kafka, rag-service]
+
+  mock-llm:
+    build: ./ai/mock-llm
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: mock-llm
+      MOCK_LLM_P50_MS: ${MOCK_LLM_P50_MS:-800}
+      MOCK_LLM_SIGMA: ${MOCK_LLM_SIGMA:-0.6}
+      MOCK_LLM_TOKENS_PER_SEC: ${MOCK_LLM_TOKENS_PER_SEC:-40}
+      MOCK_LLM_ERROR_RATE: ${MOCK_LLM_ERROR_RATE:-0.0}
+      # C3: the scripted tool sequence of `plan` mode. Final answer follows C2's proposal,
+      # so mock-llm C3 runs measure cost/latency; escalation accuracy needs local-llm.
+      MOCK_PLAN: ${MOCK_PLAN:-explain,search_policy}
+    ports: ["8003:8003"]
+    deploy: *py-limits
+
+  # ---------------- Multimodal track (profile: multimodal) ----------------
+  # Class C2's small multimodal model + belief read model + perception-mcp. Reached
+  # ONLY through llm-gateway (invariant #2). Behind a profile so the default stack —
+  # and every baseline measured on it — is unchanged: its telemetry.raw consumer is
+  # real broker load. `make up-multimodal` starts it.
+  perception-service:
+    build: ./ai/perception-service
+    profiles: [multimodal]
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: perception-service
+      KAFKA_BOOTSTRAP: kafka:9092
+      IOT_UNIT_MASS_G: ${IOT_UNIT_MASS_G:-48.0}
+      IOT_TARE_G: ${IOT_TARE_G:-120.0}
+      # τ is the knob you set; ε(τ) is what you measure (C3 only; C2 ignores escalate).
+      ESCALATION_TAU: ${ESCALATION_TAU:-0.8}
+      # core = fuse from telemetry.raw here · edge = prefer beliefs from fusion-agent
+      FUSION_PLACEMENT: ${FUSION_PLACEMENT:-core}
+    ports: ["8009:8009"]
+    deploy: *py-limits
+    depends_on: [kafka]
+
+  # erp-read-mcp + knowledge-mcp for the C3 agent. Read-only; no write tool exists.
+  tools-mcp:
+    build: ./ai/tools-mcp
+    profiles: [multimodal]
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: tools-mcp
+      INVENTORY_URL: http://inventory-service:8084
+      KNOWLEDGE_URL: http://knowledge-service:8001
+    ports: ["8010:8010"]
+    deploy: *py-limits
+    depends_on: [inventory-service, knowledge-service]
+
+  # Real, self-hosted LLM adapter (OpenAI-compatible backend). Defaults to the
+  # in-network Ollama service below; override LOCAL_LLM_BASE_URL to point at any
+  # other runtime (vLLM / llama.cpp / LM Studio / TGI, or a host process via
+  # host.docker.internal — extra_hosts makes that resolve on Linux too).
+  local-llm:
+    build: ./ai/local-llm
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: local-llm
+      LOCAL_LLM_BASE_URL: ${LOCAL_LLM_BASE_URL:-http://ollama:11434/v1}
+      LOCAL_LLM_MODEL: ${LOCAL_LLM_MODEL:-llama3.2:1b}
+      LOCAL_LLM_API_KEY: ${LOCAL_LLM_API_KEY:-}
+      LOCAL_LLM_TEMPERATURE: ${LOCAL_LLM_TEMPERATURE:-0.2}
+      LOCAL_LLM_TIMEOUT_S: ${LOCAL_LLM_TIMEOUT_S:-120}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports: ["8004:8004"]
+    deploy: *py-limits
+    depends_on: [ollama]
+
+  # Real local LLM runtime. Models persist in the `ollama` volume. For GPU,
+  # add a `deploy.resources.reservations.devices` NVIDIA block and the nvidia
+  # container runtime; CPU works everywhere (keep the default model small).
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    ports: ["11434:11434"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    deploy:
+      resources:
+        limits: { cpus: "4.0", memory: 8192M }
+        reservations: { cpus: "0.25", memory: 512M }
+
+  # One-shot: pulls the default model into the ollama volume on `up`, then exits
+  # (idempotent — a no-op once the model is present).
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama: { condition: service_healthy }
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama"]
+    command: ["pull", "${LOCAL_LLM_MODEL:-llama3.2:1b}"]
+    restart: "no"
+    deploy: *py-limits
+
+  # ---------------- IoT tier (Class C) ----------------
+  # Device telemetry is PRODUCT data and travels MQTT -> HTTP -> Kafka. It must never
+  # be scraped into Prometheus: that plane is the measurement instrument, and merging
+  # the two would destroy the framing invariant. See docs/iot/README.md §6.
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    volumes:
+      - ./devices/edge/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    ports: ["1883:1883"]
+    deploy: *infra-limits
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -t '$$SYS/#' -C 1 -W 2 -h localhost >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      retries: 5
+
+  # Tier 2 entry point: HTTP from the edge -> telemetry.raw -> detect -> resolve.
+  # AI (Class C1) is reached ONLY through llm-gateway — invariant #2 on the write path.
+  iot-ingest:
+    build: { context: ./services, args: { SERVICE: iot-ingest } }
+    environment:
+      <<: [*otel-env, *java-env]
+      OTEL_SERVICE_NAME: iot-ingest
+      KAFKA_BOOTSTRAP: kafka:9092
+      INVENTORY_URL: http://inventory-service:8084
+      LLM_GATEWAY_URL: http://llm-gateway:8086
+      # C0 = deterministic rule (control) | C1 = RAG decision. The paired comparison.
+      # C2 = small multimodal model | C3 = C2 escalating to C1's path when unsure — both
+      # need `make up-multimodal` (docs/design/multimodal-agents.md).
+      IOT_REQUEST_CLASS: ${IOT_REQUEST_CLASS:-C1}
+      IOT_DETECTION_FLOOR_UNITS: ${IOT_DETECTION_FLOOR_UNITS:-0.4}
+      IOT_TOLERANCE_UNITS: ${IOT_TOLERANCE_UNITS:-0.75}
+      IOT_COUNT_THRESHOLD_UNITS: ${IOT_COUNT_THRESHOLD_UNITS:-3}
+      IOT_UNIT_MASS_G: ${IOT_UNIT_MASS_G:-48.0}
+      IOT_TARE_G: ${IOT_TARE_G:-120.0}
+      IOT_HISTORY_SIZE: ${IOT_HISTORY_SIZE:-8}
+      # How a decision reaches the ERP. upsert = overwrite the quantity (original, and
+      # what every C-class result so far was measured against). document = posted,
+      # reversible material document, and FLAG_FOR_COUNT stops silently adjusting the
+      # book — needs ERP_DEPTH=full and a B7 re-baseline.
+      IOT_ACTUATION_MODE: ${IOT_ACTUATION_MODE:-upsert}
+      # Write-path failure semantics: fail_open | fail_closed | shed
+      AI_FAILURE_MODE: ${AI_FAILURE_MODE:-fail_open}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-10000}
+    ports: ["8087:8087"]
+    deploy: *java-limits
+    depends_on: [kafka, inventory-service, llm-gateway]
+
+  # Tier 1 fog node — stands in for the Raspberry Pi. MQTT terminates here; the edge
+  # is the protocol boundary, so no core service carries an MQTT client.
+  edge-agent:
+    build: ./devices/edge/edge-agent
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: edge-agent
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      IOT_INGEST_URL: http://iot-ingest:8087
+      EDGE_DEADBAND_G: ${EDGE_DEADBAND_G:-15}
+      EDGE_HEARTBEAT_S: ${EDGE_HEARTBEAT_S:-30}
+      # Forwarding runs off the MQTT callback thread, sharded by device so per-device
+      # order survives. Raising shards raises fleet throughput; the bounded queue is
+      # what stops a slow core turning into stalled QoS-1 acks and broker retransmits.
+      EDGE_FORWARD_SHARDS: ${EDGE_FORWARD_SHARDS:-4}
+      EDGE_FORWARD_QUEUE: ${EDGE_FORWARD_QUEUE:-256}
+    ports: ["8006:8006"]
+    deploy: *py-limits
+    depends_on: [mosquitto, iot-ingest]
+
+  # The HARNESS: controlled telemetry source + ground-truth oracle. Consumes
+  # actuation.results to score decisions. Nothing in the system under study may
+  # depend on it — the dependency arrow only ever points harness -> system.
+  device-sim:
+    build: ./ai/device-sim
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: device-sim
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      KAFKA_BOOTSTRAP: kafka:9092
+      IOT_SEED: ${IOT_SEED:-42}
+      IOT_SHELVES: ${IOT_SHELVES:-2}
+      IOT_START_UNITS: ${IOT_START_UNITS:-12}
+      # Envelopes/s across the fleet — the ambient-load factor (B8). 0 = idle.
+      IOT_RATE: ${IOT_RATE:-2}
+      IOT_DISCREPANCY_RATE: ${IOT_DISCREPANCY_RATE:-0.05}
+      IOT_PICK_RATE: ${IOT_PICK_RATE:-0.10}
+      IOT_SCAN_DELAY_S: ${IOT_SCAN_DELAY_S:-4.0}
+      # Multimodal track. The defaults reproduce the weight-only envelope byte for byte;
+      # the extra modalities draw from their own RNG, so the episode stream of a seed is
+      # identical with or without them (ai/device-sim/modalities.py).
+      IOT_MODALITIES: ${IOT_MODALITIES:-weight}            # e.g. weight,tof,imu,temp
+      IOT_BUMP_RATE: ${IOT_BUMP_RATE:-0}                   # load-cell bumps (stock unchanged)
+      IOT_DRIFT_EVENT_RATE: ${IOT_DRIFT_EVENT_RATE:-0}     # drift/creep excursions (stock unchanged)
+    ports: ["8005:8005"]
+    deploy: *py-limits
+    depends_on: [mosquitto, kafka]
+
+  # Tier-1 placement of C2's sensing half (profile: edge-fusion). A second MQTT
+  # subscriber next to edge-agent: belief-free encoders + fusion + conflict test, one
+  # budgeted fused belief per envelope to perception-service. Run with
+  # FUSION_PLACEMENT=edge on perception-service for the edge arm.
+  fusion-agent:
+    build: { context: ., dockerfile: devices/edge/fusion-agent/Dockerfile }
+    profiles: [edge-fusion]
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: fusion-agent
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      PERCEPTION_URL: http://perception-service:8009
+      # Bytes per fused belief on the uplink — sets the quantisation depth. raw = float32.
+      MSG_BUDGET_BYTES: ${MSG_BUDGET_BYTES:-32}
+      IOT_UNIT_MASS_G: ${IOT_UNIT_MASS_G:-48.0}
+      IOT_TARE_G: ${IOT_TARE_G:-120.0}
+    ports: ["8011:8011"]
+    deploy: *py-limits
+    depends_on: [mosquitto, perception-service]
+
+volumes:
+  ollama:

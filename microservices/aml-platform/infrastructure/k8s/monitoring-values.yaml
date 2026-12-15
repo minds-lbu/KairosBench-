@@ -1,0 +1,34 @@
+# Helm values for the observability stack, as the evaluation harness needs it.
+#
+# The defaults in these charts are not enough for the campaign. Three quantities
+# the paper reports come back empty on a default install, and nothing warns you
+# until the run is over:
+#
+#   lokiIngestRate            needs Prometheus scraping Loki's own metrics
+#   tempoSpanRate             needs Prometheus scraping Tempo's own metrics
+#   rqTwoCascadeReachability  needs Tempo's service-graph processor, whose output
+#                             reaches Prometheus by remote write
+#
+# Verified absent on this cluster on 2026-08-25 before these values existed.
+#
+# Applied by `make k8s-monitoring`. Each chart takes its own document below;
+# they are split at install time because Helm takes one values file per release.
+
+---
+# ── kube-prometheus-stack ───────────────────────────────────────────────────
+# Tempo's metrics generator does not expose a scrape endpoint for its generated
+# series -- it pushes them. Prometheus therefore has to accept remote write,
+# which is off by default.
+prometheus:
+  prometheusSpec:
+    enableRemoteWriteReceiver: true
+    # The operator only picks up ServiceMonitors it is told to look at. The
+    # defaults restrict it to those carrying the release label, which the Loki
+    # and Tempo charts do not set, so their monitors would be created and then
+    # silently ignored.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    # A campaign is 16 hours of trials and the scorer reads history back per
+    # trial window; the 10-day default is ample, but the size cap is not.
+    retention: 15d
+    retentionSize: 8GB

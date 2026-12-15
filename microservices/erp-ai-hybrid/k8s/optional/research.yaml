@@ -1,0 +1,22 @@
+# Research plane on the cluster: a namespace for training Jobs and a volume for their
+# outputs. Jobs themselves are rendered per sweep by research/ml/sweep.py
+# (experiments-mcp → render_k8s_jobs), labelled erp.research/kind=train.
+#
+# Measurement isolation: bench-mcp suspends every Job with that label (spec.suspend)
+# while a measured campaign holds the bench lock. On a single-node cluster that is the
+# minimum; better, give research its own node pool and taint it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: research
+  labels: { name: research }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: research-runs
+  namespace: research
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }

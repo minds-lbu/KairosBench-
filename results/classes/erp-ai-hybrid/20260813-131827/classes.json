@@ -1,0 +1,84 @@
+{
+  "app": "erp-ai-hybrid",
+  "label": "telemetry-off",
+  "recorded": "2026-08-13T12:18:27+00:00",
+  "requests_per_class": 40,
+  "warmup_per_class": 8,
+  "classes": [
+    {
+      "class": "A0-order",
+      "ai_class": "A0",
+      "url": "http://localhost:8080/api/orders",
+      "method": "POST",
+      "warmup": 8,
+      "requested": 40,
+      "failures": 0,
+      "started": 1786623511.3815625,
+      "ended": 1786623516.373655,
+      "client_latency_ms": {
+        "n": 40,
+        "p50": 122.6,
+        "p95": 164.0,
+        "p99": 172.8,
+        "iqr": 23.7,
+        "min": 97.8,
+        "max": 176.3,
+        "mean": 124.7
+      },
+      "traces": {
+        "traces": 0,
+        "error": "tempo search failed: 400 Client Error: Bad Request for url: http://localhost:3200/api/search?q=%7Bname%3D%22POST+orders%22%7D&limit=0&start=1786623501&end=1786623576"
+      }
+    },
+    {
+      "class": "A3-nl-lookup",
+      "ai_class": "A3",
+      "url": "http://localhost:8080/api/orders/nl-lookup",
+      "method": "POST",
+      "warmup": 8,
+      "requested": 40,
+      "failures": 0,
+      "started": 1786623577.2344933,
+      "ended": 1786623691.046001,
+      "client_latency_ms": {
+        "n": 40,
+        "p50": 2745.9,
+        "p95": 3617.7,
+        "p99": 3953.1,
+        "iqr": 533.8,
+        "min": 2220.5,
+        "max": 4166.2,
+        "mean": 2845.2
+      },
+      "traces": {
+        "traces": 0,
+        "error": "tempo search failed: 400 Client Error: Bad Request for url: http://localhost:3200/api/search?q=%7Bname%3D%22POST+orders%22%7D&limit=0&start=1786623567&end=1786623751"
+      }
+    },
+    {
+      "class": "A2-assist",
+      "ai_class": "A2",
+      "url": "http://localhost:8080/api/v1/assist",
+      "method": "POST",
+      "warmup": 8,
+      "requested": 40,
+      "failures": 0,
+      "started": 1786623768.620869,
+      "ended": 1786623975.3519285,
+      "client_latency_ms": {
+        "n": 40,
+        "p50": 3550.6,
+        "p95": 9965.9,
+        "p99": 10114.7,
+        "iqr": 5630.6,
+        "min": 2416.8,
+        "max": 10129.0,
+        "mean": 5168.2
+      },
+      "traces": {
+        "traces": 0,
+        "error": "tempo search failed: 400 Client Error: Bad Request for url: http://localhost:3200/api/search?q=%7Bname%3D%22POST+assist%22%7D&limit=0&start=1786623758&end=1786624035"
+      }
+    }
+  ]
+}

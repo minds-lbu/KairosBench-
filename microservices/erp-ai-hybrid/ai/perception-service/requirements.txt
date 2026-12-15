@@ -1,0 +1,16 @@
+fastapi==0.115.*
+# >= 0.31.1: required by the MCP SDK.
+uvicorn==0.32.*
+numpy==2.*
+confluent-kafka==2.5.*
+# MCP server for perception-mcp (stateless Streamable HTTP). 2.x renamed FastMCP → MCPServer.
+mcp>=2.3,<3
+# One minor ahead of the rest of the AI layer (0.48b0/1.27.0): the MCP SDK needs
+# opentelemetry-api >= 1.28. A NEW service, so no baseline moves; the measured
+# services keep their exact pins.
+opentelemetry-distro==0.49b0
+opentelemetry-exporter-otlp==1.28.0
+opentelemetry-instrumentation-fastapi==0.49b0
+
+# As in rag-worker and device-sim, no confluent-kafka instrumentation: the read-model
+# consumer is state, not a hop, and must not graft span links onto the system's traces.

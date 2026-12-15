@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: alerting-service
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: aiops-alerting-service
+      auto-offset-reset: latest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.use.type.headers: false
+
+spring.mvc.cors:
+  allowed-origins: "*"
+  allowed-methods: "GET,POST,OPTIONS"
+  allowed-headers: "*"
+
+server:
+  port: 9005
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+
+aiops:
+  prometheus:
+    url: ${PROMETHEUS_URL:http://prometheus-operated.monitoring.svc.cluster.local:9090}
+  alerting:
+    slack:
+      webhook-url: ${SLACK_WEBHOOK_URL:}
+    runbook:
+      base-url: ${RUNBOOK_BASE_URL:https://runbooks.internal/aiops}
+
+logging:
+  level:
+    com.alexbank.aiops: INFO
+    org.springframework.kafka: WARN

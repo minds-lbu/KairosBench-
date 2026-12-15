@@ -1,0 +1,98 @@
+# KairosBench application descriptor
+#
+# This file is the ONLY coupling between the harness and this application.
+# The harness reads it, then talks exclusively to the observability backends.
+# It never imports, builds, or reads application source code.
+
+id: aml-platform
+name: AML Platform
+repo: https://github.com/ducanhptitb19cn028/aml-platform
+
+# Where this application is checked out when running a campaign. Relative to
+# this repository's root; override with KB_APPS_DIR. The harness never reads
+# application source -- this is only used to run the lifecycle commands below
+# and to compute the dependency-overlap statistic.
+local_path: ../aml-platform
+
+# The exact application state a result was produced from. A submodule recorded
+# this automatically; with a plain link it has to be declared, and `kb verify`
+# refuses to record a run whose checkout does not match.
+#
+# This is the commit the regulatory-detection-matrix campaign was run against
+# (results/regulatory-detection-matrix/, campaign-log runs 004+). It is a SHA
+# rather than a tag because the repository still has none; tag it and replace
+# this with the tag, which is the same state under a name that survives a
+# rebase.
+ref: feat/obligation-ledger
+commit: 8dff411fa1b94aea31775952865cf69c26a2f50f
+
+# ── Design-space coordinates (§2.1 of the paper) ────────────────────────────
+regime: regulatory          # interactive | transactional | regulatory | streaming
+ai_class: [A4]              # A0 none | A1 classical-ML | A2 augment | A3 replace | A4 control-loop
+deployment: kubernetes
+constraint: no-telemetry-egress
+domain: financial-crime-compliance
+
+# ── Topology (declared; the harness also derives this from traces) ──────────
+services:
+  domain:
+    - customer-kyc
+    - transaction-monitoring
+    - case-management
+  aiops:
+    - telemetry-collector
+    - stream-processor
+    - decision-engine
+    - remediation-engine
+    - alerting-service
+    - feedback-service
+    - agent-service
+languages: [java, python]
+communication: [rest, kafka]
+
+# ── Observability backends the harness queries ─────────────────────────────
+backends:
+  tempo:      http://localhost:3200
+  prometheus: http://localhost:9090
+  loki:       http://localhost:3100
+
+# ── Lifecycle: how the harness brings the app up and down ──────────────────
+# Commands run with cwd = local_path. Keep these thin; the app's own
+# Makefile owns the real logic.
+lifecycle:
+  up:     make infra-up && make build
+  seed:   make seed
+  down:   make down
+  health: curl -sf http://localhost:8080/actuator/health
+
+# ── Request classes exercised by the workload generator ────────────────────
+request_classes:
+  - id: A0-evaluate
+    ai_class: A0
+    method: POST
+    path: /api/v1/transactions/evaluate
+    port: 8081
+    body: |
+      {"customerId":"cust-1","amount":"15000","currency":"GBP",
+       "originCountry":"GB","destinationCountry":"IR","channel":"SWIFT"}
+    trace_query: '{name="http post /api/v1/transactions/evaluate"}'
+    note: >
+      The trace of this class contains no client spans: the datastore and the
+      broker hops are not instrumented, so the network share of the critical
+      path is not identifiable from it. `kb classes` reports that rather than
+      reporting a zero.
+  # TODO: add the AIOps control-loop entry point once the A4 request class is
+  # pinned down. A4 is not client-driven — it is triggered by telemetry — so it
+  # needs a different exercise strategy than an HTTP request class. See
+  # docs/design-space.md §"Exercising A4".
+
+# ── Regime-specific SLIs (see slis/regulatory.yaml for definitions) ─────────
+slis:
+  profile: regulatory
+  # Ground-truth fault labels come free from the transactional outbox: domain
+  # events are dual-routed to Kafka AND to OTel span events. This is the
+  # labelling mechanism described in contribution #4.
+  ground_truth:
+    source: otel-span-events
+    span_event_name: aml.domain.event
+    label_attribute: aml.event.type

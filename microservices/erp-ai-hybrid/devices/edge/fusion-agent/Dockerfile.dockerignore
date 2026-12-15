@@ -1,0 +1,8 @@
+# BuildKit per-Dockerfile ignore: the context is the repo root, but only these paths go in.
+*
+!ai/perception-service/perception
+!ai/perception-service/model
+!devices/edge/fusion-agent
+**/__pycache__
+**/.pytest_cache
+**/tests

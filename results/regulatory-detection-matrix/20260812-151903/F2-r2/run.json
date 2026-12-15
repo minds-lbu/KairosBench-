@@ -1,0 +1,77 @@
+{
+  "campaign": "regulatory-detection-matrix",
+  "app": "aml-platform",
+  "regime": "regulatory",
+  "fault_id": "F2-error-injection",
+  "variant": "",
+  "target": "postgres-monitoring",
+  "repetition": 2,
+  "started": "2026-08-12T14:52:08+00:00",
+  "injection": {
+    "fault_id": "F2-error-injection",
+    "mechanism": "toxic",
+    "target": "postgres-monitoring",
+    "params": {
+      "proxy": "postgres-monitoring",
+      "name": "kb-F2",
+      "type": "reset_peer",
+      "stream": "downstream",
+      "toxicity": 0.25,
+      "attributes": {
+        "timeout": 0
+      }
+    },
+    "path": "request",
+    "taxonomy_params": {
+      "error_rate": 0.25,
+      "status_code": 500
+    },
+    "injection_start_t": 90.4,
+    "injection_end_t": 270.4,
+    "verified": true,
+    "evidence": {
+      "requested": {
+        "name": "kb-F2",
+        "type": "reset_peer",
+        "stream": "downstream",
+        "toxicity": 0.25,
+        "attributes": {
+          "timeout": 0
+        }
+      },
+      "created": {
+        "attributes": {
+          "timeout": 0
+        },
+        "name": "kb-F2",
+        "type": "reset_peer",
+        "stream": "downstream",
+        "toxicity": 0.25
+      },
+      "proxy_enabled": true,
+      "attached": [
+        {
+          "attributes": {
+            "timeout": 0
+          },
+          "name": "kb-F2",
+          "type": "reset_peer",
+          "stream": "downstream",
+          "toxicity": 0.25
+        }
+      ]
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.0,
+    "gauges": {
+      "aml_obligations_outstanding": 0.0,
+      "aml_obligations_overdue": 0.0
+    }
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F2-r2",
+  "samples": 78
+}

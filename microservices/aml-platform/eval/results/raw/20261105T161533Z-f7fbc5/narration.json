@@ -1,0 +1,753 @@
+{
+  "collected_at": "2026-11-06T11:55:14.013265+00:00",
+  "llm_endpoint": "http://localhost:8001",
+  "incidents_source_run": "20261105T161533Z-f7fbc5",
+  "incidents_submitted": 30,
+  "request_failures": 0,
+  "adapter_ready_at_start": false,
+  "adapter_ready_at_end": false,
+  "conformance": {
+    "adapterReadyNow": false,
+    "before_adapter": {
+      "total": 60,
+      "conforming": 60,
+      "parse_failures": 0,
+      "latencies_s": [
+        37.57772857999953,
+        37.4797511450015,
+        54.406249450010364,
+        59.29445516299165,
+        53.19483514800959,
+        45.47095779200026,
+        41.589282945002196,
+        42.98812959900533,
+        49.76757112200721,
+        51.308260556994355,
+        48.04383405701083,
+        41.419248406993574,
+        49.60600976301066,
+        51.152808639992145,
+        51.84958482198999,
+        57.88968408299843,
+        58.30842957399727,
+        54.559602305002045,
+        51.61000641499413,
+        52.4199098500103,
+        50.126565899001434,
+        45.351532059998135,
+        49.78214401299192,
+        49.28714045099332,
+        45.424063908008975,
+        44.79084321101254,
+        44.96622160899278,
+        50.39405826499569,
+        49.934651966003,
+        45.28854253899772,
+        42.675131413008785,
+        39.7347753970098,
+        48.303551896999124,
+        54.69489790199441,
+        56.49398563298746,
+        51.0762472399947,
+        48.717665075004334,
+        50.387881096001365,
+        47.28343486299855,
+        41.19101963900903,
+        47.29629685799591,
+        52.48900924601185,
+        53.994079419004265,
+        54.429291342996294,
+        54.79358887199487,
+        49.94902586399985,
+        48.90307629699237,
+        60.71393612200336,
+        68.42971721399226,
+        60.07963574999303,
+        54.85883696099336,
+        48.87804671100457,
+        52.50219770899275,
+        61.70678335799312,
+        65.50011246700888,
+        60.18554256900097,
+        57.597857028988074,
+        57.15183299400087,
+        52.63727597000252,
+        52.54183689599449
+      ]
+    },
+    "after_adapter": {
+      "total": 0,
+      "conforming": null,
+      "parse_failures": null
+    },
+    "log_capacity": 2000,
+    "log_saturated": false,
+    "records": [
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 739,
+        "adapterReady": false,
+        "latency_s": 37.57772857999953,
+        "at": "2026-11-06T11:28:43.084859+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 757,
+        "adapterReady": false,
+        "latency_s": 37.4797511450015,
+        "at": "2026-11-06T11:29:10.100400+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 819,
+        "adapterReady": false,
+        "latency_s": 54.406249450010364,
+        "at": "2026-11-06T11:29:39.946737+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 975,
+        "adapterReady": false,
+        "latency_s": 59.29445516299165,
+        "at": "2026-11-06T11:30:12.372191+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 563,
+        "adapterReady": false,
+        "latency_s": 53.19483514800959,
+        "at": "2026-11-06T11:30:34.384151+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 619,
+        "adapterReady": false,
+        "latency_s": 45.47095779200026,
+        "at": "2026-11-06T11:30:59.631539+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 612,
+        "adapterReady": false,
+        "latency_s": 41.589282945002196,
+        "at": "2026-11-06T11:31:18.508394+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 682,
+        "adapterReady": false,
+        "latency_s": 42.98812959900533,
+        "at": "2026-11-06T11:31:45.611469+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 644,
+        "adapterReady": false,
+        "latency_s": 49.76757112200721,
+        "at": "2026-11-06T11:32:09.502434+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 826,
+        "adapterReady": false,
+        "latency_s": 51.308260556994355,
+        "at": "2026-11-06T11:32:38.651462+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 475,
+        "adapterReady": false,
+        "latency_s": 48.04383405701083,
+        "at": "2026-11-06T11:33:00.026088+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 576,
+        "adapterReady": false,
+        "latency_s": 41.419248406993574,
+        "at": "2026-11-06T11:33:23.092793+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 700,
+        "adapterReady": false,
+        "latency_s": 49.60600976301066,
+        "at": "2026-11-06T11:33:52.134377+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 662,
+        "adapterReady": false,
+        "latency_s": 51.152808639992145,
+        "at": "2026-11-06T11:34:16.035336+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 740,
+        "adapterReady": false,
+        "latency_s": 51.84958482198999,
+        "at": "2026-11-06T11:34:45.217962+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 830,
+        "adapterReady": false,
+        "latency_s": 57.88968408299843,
+        "at": "2026-11-06T11:35:16.919154+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 715,
+        "adapterReady": false,
+        "latency_s": 58.30842957399727,
+        "at": "2026-11-06T11:35:46.036687+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 746,
+        "adapterReady": false,
+        "latency_s": 54.559602305002045,
+        "at": "2026-11-06T11:36:14.490108+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 737,
+        "adapterReady": false,
+        "latency_s": 51.61000641499413,
+        "at": "2026-11-06T11:36:40.124750+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 699,
+        "adapterReady": false,
+        "latency_s": 52.4199098500103,
+        "at": "2026-11-06T11:37:09.910983+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 619,
+        "adapterReady": false,
+        "latency_s": 50.126565899001434,
+        "at": "2026-11-06T11:37:32.763049+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 700,
+        "adapterReady": false,
+        "latency_s": 45.351532059998135,
+        "at": "2026-11-06T11:37:58.261414+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 687,
+        "adapterReady": false,
+        "latency_s": 49.78214401299192,
+        "at": "2026-11-06T11:38:23.781837+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 699,
+        "adapterReady": false,
+        "latency_s": 49.28714045099332,
+        "at": "2026-11-06T11:38:49.308318+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 503,
+        "adapterReady": false,
+        "latency_s": 45.424063908008975,
+        "at": "2026-11-06T11:39:11.693517+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 653,
+        "adapterReady": false,
+        "latency_s": 44.79084321101254,
+        "at": "2026-11-06T11:39:37.115010+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 721,
+        "adapterReady": false,
+        "latency_s": 44.96622160899278,
+        "at": "2026-11-06T11:39:57.925166+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 704,
+        "adapterReady": false,
+        "latency_s": 50.39405826499569,
+        "at": "2026-11-06T11:40:29.253519+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 464,
+        "adapterReady": false,
+        "latency_s": 49.934651966003,
+        "at": "2026-11-06T11:40:50.333176+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 708,
+        "adapterReady": false,
+        "latency_s": 45.28854253899772,
+        "at": "2026-11-06T11:41:17.538158+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 565,
+        "adapterReady": false,
+        "latency_s": 42.675131413008785,
+        "at": "2026-11-06T11:41:34.257598+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 561,
+        "adapterReady": false,
+        "latency_s": 39.7347753970098,
+        "at": "2026-11-06T11:41:59.042326+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 700,
+        "adapterReady": false,
+        "latency_s": 48.303551896999124,
+        "at": "2026-11-06T11:42:25.063547+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 876,
+        "adapterReady": false,
+        "latency_s": 54.69489790199441,
+        "at": "2026-11-06T11:42:56.718835+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 647,
+        "adapterReady": false,
+        "latency_s": 56.49398563298746,
+        "at": "2026-11-06T11:43:24.042886+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 714,
+        "adapterReady": false,
+        "latency_s": 51.0762472399947,
+        "at": "2026-11-06T11:43:50.812357+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 614,
+        "adapterReady": false,
+        "latency_s": 48.717665075004334,
+        "at": "2026-11-06T11:44:15.261691+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 867,
+        "adapterReady": false,
+        "latency_s": 50.387881096001365,
+        "at": "2026-11-06T11:44:42.943077+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 637,
+        "adapterReady": false,
+        "latency_s": 47.28343486299855,
+        "at": "2026-11-06T11:45:03.783376+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 631,
+        "adapterReady": false,
+        "latency_s": 41.19101963900903,
+        "at": "2026-11-06T11:45:27.116496+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 621,
+        "adapterReady": false,
+        "latency_s": 47.29629685799591,
+        "at": "2026-11-06T11:45:53.582883+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 801,
+        "adapterReady": false,
+        "latency_s": 52.48900924601185,
+        "at": "2026-11-06T11:46:22.605774+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 658,
+        "adapterReady": false,
+        "latency_s": 53.994079419004265,
+        "at": "2026-11-06T11:46:50.054821+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 774,
+        "adapterReady": false,
+        "latency_s": 54.429291342996294,
+        "at": "2026-11-06T11:47:18.787515+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 774,
+        "adapterReady": false,
+        "latency_s": 54.79358887199487,
+        "at": "2026-11-06T11:47:46.092926+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 713,
+        "adapterReady": false,
+        "latency_s": 49.94902586399985,
+        "at": "2026-11-06T11:48:11.745393+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 635,
+        "adapterReady": false,
+        "latency_s": 48.90307629699237,
+        "at": "2026-11-06T11:48:37.491002+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 685,
+        "adapterReady": false,
+        "latency_s": 60.71393612200336,
+        "at": "2026-11-06T11:49:15.432025+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 745,
+        "adapterReady": false,
+        "latency_s": 68.42971721399226,
+        "at": "2026-11-06T11:49:48.400219+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 727,
+        "adapterReady": false,
+        "latency_s": 60.07963574999303,
+        "at": "2026-11-06T11:50:18.516443+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 653,
+        "adapterReady": false,
+        "latency_s": 54.85883696099336,
+        "at": "2026-11-06T11:50:45.751243+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 603,
+        "adapterReady": false,
+        "latency_s": 48.87804671100457,
+        "at": "2026-11-06T11:51:10.374023+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 615,
+        "adapterReady": false,
+        "latency_s": 52.50219770899275,
+        "at": "2026-11-06T11:51:40.726931+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 764,
+        "adapterReady": false,
+        "latency_s": 61.70678335799312,
+        "at": "2026-11-06T11:52:15.072417+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 763,
+        "adapterReady": false,
+        "latency_s": 65.50011246700888,
+        "at": "2026-11-06T11:52:48.737858+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 777,
+        "adapterReady": false,
+        "latency_s": 60.18554256900097,
+        "at": "2026-11-06T11:53:18.256406+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 756,
+        "adapterReady": false,
+        "latency_s": 57.597857028988074,
+        "at": "2026-11-06T11:53:48.809152+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 669,
+        "adapterReady": false,
+        "latency_s": 57.15183299400087,
+        "at": "2026-11-06T11:54:18.405100+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 665,
+        "adapterReady": false,
+        "latency_s": 52.63727597000252,
+        "at": "2026-11-06T11:54:43.968333+00:00"
+      },
+      {
+        "parsed": true,
+        "conforming": true,
+        "missing": [],
+        "invalid": [],
+        "raw_chars": 749,
+        "adapterReady": false,
+        "latency_s": 52.54183689599449,
+        "at": "2026-11-06T11:55:13.961782+00:00"
+      }
+    ]
+  },
+  "_provenance": {
+    "generated_at": "2026-11-06T11:55:14.013334+00:00",
+    "git": {
+      "commit": "3190cf31e2fc362a8ba49ec10df4f58ce8143c9c",
+      "dirty": true,
+      "dirty_files": [
+        "M .gitignore",
+        " D \"Screenshot 2026-05-15 204841.png\"",
+        " M eval/results/figures/fig5_eval.pdf",
+        " M eval/results/figures/fig5_eval.png",
+        " M eval/results/figures/fig5_values.tex",
+        " M eval/scripts/cluster-state-before-campaign.csv",
+        "?? eval/results/raw/20261105T161533Z-f7fbc5/",
+        "?? eval/results/raw/20261105T205733Z-86eaea/",
+        "?? eval/results/raw/20261106T042126Z-104a90/",
+        "?? eval/results/raw/20261106T061759Z-b2d31d/",
+        "?? eval/results/raw/20261106T093033Z-103672/",
+        "?? eval/results/raw/rq3-20261106T102023Z-b2d645/",
+        "?? eval/results/scored/20261105T161533Z-f7fbc5+20261106T093033Z-103672.json",
+        "?? eval/results/scored/20261105T161533Z-f7fbc5.json",
+        "?? eval/results/scored/20261106T093033Z-103672.json"
+      ],
+      "branch": "feat/obligation-ledger"
+    },
+    "cluster": {
+      "available": true,
+      "node_count": 3,
+      "nodes": [
+        {
+          "name": "desktop-control-plane",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "20481224Ki"
+        },
+        {
+          "name": "desktop-worker",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "20481224Ki"
+        },
+        {
+          "name": "desktop-worker2",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "20481224Ki"
+        }
+      ]
+    },
+    "config_hash": "aae2cf7cc31bdbbf",
+    "libraries": {
+      "python": "3.14.0",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "numpy": "2.4.6",
+      "sklearn": "1.8.0",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9"
+    },
+    "harness_version": "1.0.0"
+  }
+}

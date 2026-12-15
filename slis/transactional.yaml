@@ -1,0 +1,84 @@
+# SLI profile: TRANSACTIONAL / SAGA-BOUND regime
+#
+# Here a fault typically does not degrade latency — it triggers a COMPENSATION.
+# The saga rolls back, the system reports success at the API boundary, and both
+# latency and error-rate SLIs stay green while business outcomes quietly fail.
+# Detecting that requires counting compensations, not measuring time.
+#
+# Applies to: erp-ai-hybrid (request classes A0-order, A3-nl-lookup)
+
+profile: transactional
+regime: transactional
+
+inherits: interactive        # control SLIs, expected to under-detect
+
+slis:
+
+  - id: compensation-rate
+    family: correctness
+    description: >
+      Fraction of sagas that entered a compensating path (inventory release,
+      credit release, order cancellation) rather than committing. The primary
+      fault signal in this regime.
+    source: prometheus
+    query: |
+      sum(rate(erp_saga_compensated_total[5m]))
+      /
+      sum(rate(erp_saga_started_total[5m]))
+    unit: ratio
+    objective: {operator: "<", threshold: 0.01}
+    status: to-be-instrumented
+
+  - id: saga-completion-rate
+    family: correctness
+    description: Fraction of started sagas reaching a terminal committed state.
+    source: prometheus
+    query: |
+      sum(rate(erp_saga_committed_total[5m]))
+      /
+      sum(rate(erp_saga_started_total[5m]))
+    unit: ratio
+    objective: {operator: ">=", threshold: 0.99}
+    status: to-be-instrumented
+
+  - id: reservation-leak
+    family: correctness
+    description: >
+      Inventory reserved but neither committed nor released — state stranded by
+      a partial failure. Grows monotonically under fault and is invisible to
+      every request-scoped SLI. The TTL sweeper masks this if its interval is
+      shorter than the observation window; record the interval with the run.
+    source: prometheus
+    query: |
+      sum(erp_inventory_reserved_units) - sum(erp_inventory_committed_units)
+    unit: units
+    objective: {operator: "<", threshold: 1}
+    status: to-be-instrumented
+
+  - id: ai-path-fallback-rate
+    family: quality
+    description: >
+      Fraction of AI-path requests served WITHOUT the AI tier because the
+      circuit breaker opened (fail_open). The request succeeds, latency
+      improves, error rate stays zero — and the answer is worse. This is the
+      quality-loss signal that no conventional SLI family captures, and it is
+      the reason F7 is in the taxonomy.
+    source: prometheus
+    query: |
+      sum(rate(erp_llm_gateway_fallback_total[5m]))
+      /
+      sum(rate(erp_llm_gateway_requests_total[5m]))
+    unit: ratio
+    objective: {operator: "==", threshold: 0}
+    status: to-be-instrumented
+
+  - id: architectural-tax
+    family: latency
+    description: >
+      Derived, not measured directly: the latency ratio between an A3
+      LLM-replacement request class and the deterministic A0 class it replaces.
+      This is the headline number for the A3 workload class.
+    source: derived
+    expression: p95(A3-nl-lookup) / p95(A0-order-get)
+    unit: ratio
+    objective: null

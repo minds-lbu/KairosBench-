@@ -1,0 +1,43 @@
+# Campaign: the interactive row group of the detection matrix.
+#
+# The incumbent context -- the one every existing microservice benchmark suite
+# occupies, and the one latency-based tooling was designed for. It is the
+# control against which the other three row groups are read: if the latency and
+# error families do not detect faults here, the claim that they miss them
+# elsewhere says nothing about context.
+#
+# Fills the Interactive rows of tab:matrix.
+
+id: interactive-smoke
+app: traceflix-platform
+context: interactive
+fills:
+  - "tab:matrix (Interactive row group)"
+
+faults:
+  - F1-latency-injection
+  - F2-error-injection
+  - F3-resource-exhaustion
+  - F4-network-partition
+  - F5-dependency-stall
+
+# Identical to the regulatory campaign, deliberately. The unit of comparison is
+# (context x fault x indicator family), so the schedule is a constant: any
+# difference between this row group and that one has to be attributable to the
+# context and to the fault, not to how long either was run for.
+schedule:
+  baseline_s: 30
+  injection_s: 45
+  recovery_s: 30
+  tick_s: 5
+  repetitions: 1
+  settle_timeout_s: 300
+
+seed: 20260812
+
+deviations:
+  - "phases compressed from 300/300/300 s to 90/180/120 s, as in the regulatory campaign"
+  - "3 repetitions rather than 10"
+  - "the profile's own rate windows (1 m) bound every time-to-detect from below"
+  - "two load generators deployed with the application are left running and offer
+     constant background traffic in every phase"

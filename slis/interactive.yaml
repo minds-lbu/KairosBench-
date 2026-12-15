@@ -1,0 +1,46 @@
+# SLI profile: INTERACTIVE regime
+#
+# The incumbent regime — the one every existing benchmark suite occupies, and
+# the one latency-based tooling was designed for. Included as the baseline
+# against which the other three profiles are contrasted.
+#
+# Applies to: traceflix-platform, otel-demo (control)
+
+profile: interactive
+regime: interactive
+
+slis:
+
+  - id: tail-latency
+    family: latency
+    description: p99 end-to-end latency at the root span.
+    source: prometheus
+    query: |
+      histogram_quantile(0.99,
+        sum by (le) (rate(http_server_request_duration_seconds_bucket{
+          service_name="$entry_service"}[1m])))
+    unit: seconds
+    objective: {operator: "<", threshold: 0.5}
+
+  - id: error-rate
+    family: error
+    description: Fraction of root requests returning 5xx.
+    source: prometheus
+    query: |
+      sum(rate(http_server_request_duration_seconds_count{
+        service_name="$entry_service", http_response_status_code=~"5.."}[1m]))
+      /
+      sum(rate(http_server_request_duration_seconds_count{
+        service_name="$entry_service"}[1m]))
+    unit: ratio
+    objective: {operator: "<", threshold: 0.01}
+
+  - id: throughput
+    family: saturation
+    description: Successful requests per second (context, not an objective).
+    source: prometheus
+    query: |
+      sum(rate(http_server_request_duration_seconds_count{
+        service_name="$entry_service", http_response_status_code!~"5.."}[1m]))
+    unit: rps
+    objective: null

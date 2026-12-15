@@ -1,0 +1,19 @@
+# Telemetry-off overlay for aml-platform. See erp-ai-hybrid.notrace.yml for
+# what this is for: the same classes, the same deployment, the same load, with
+# the OpenTelemetry SDK disabled, so the difference in median client latency is
+# the cost of the instrumentation.
+#
+# The application's own rq2 overlay and the harness's fault overlay are still
+# composed underneath, so the compressed obligation window and the interposed
+# proxy are unchanged between the two measurements.
+
+services:
+  transaction-monitoring:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  case-management:
+    environment:
+      OTEL_SDK_DISABLED: "true"
+  customer-kyc:
+    environment:
+      OTEL_SDK_DISABLED: "true"

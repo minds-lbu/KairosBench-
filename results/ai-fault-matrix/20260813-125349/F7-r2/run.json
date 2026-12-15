@@ -1,0 +1,60 @@
+{
+  "campaign": "ai-fault-matrix",
+  "app": "erp-ai-hybrid",
+  "regime": "transactional",
+  "fault_id": "F7-llm-unavailable",
+  "variant": "",
+  "target": "local-llm",
+  "repetition": 2,
+  "started": "2026-08-13T12:01:58+00:00",
+  "injection": {
+    "fault_id": "F7-llm-unavailable",
+    "mechanism": "toxic",
+    "target": "local-llm",
+    "params": {
+      "proxy": "local-llm",
+      "name": "kb-F7",
+      "disable_proxy": true
+    },
+    "path": "ai",
+    "taxonomy_params": {
+      "circuit_breaker": "from-campaign"
+    },
+    "injection_start_t": 91.0,
+    "injection_end_t": 271.0,
+    "verified": true,
+    "evidence": {
+      "before": {
+        "name": "local-llm",
+        "listen": "[::]:8004",
+        "upstream": "local-llm:8004",
+        "enabled": true,
+        "Logger": {},
+        "toxics": []
+      },
+      "disabled": {
+        "name": "local-llm",
+        "listen": "[::]:8004",
+        "upstream": "local-llm:8004",
+        "enabled": false,
+        "Logger": {},
+        "toxics": []
+      },
+      "proxy_enabled": false,
+      "verified_by": "read-back",
+      "proxy_enabled_after_clear": true,
+      "toxics_after_clear": []
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 3.4,
+    "gauges": {},
+    "breaching": [],
+    "probe_request": "ok"
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F7-r2",
+  "samples": 78
+}

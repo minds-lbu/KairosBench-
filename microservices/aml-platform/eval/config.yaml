@@ -1,0 +1,118 @@
+# Evaluation harness configuration.
+#
+# Every number the harness reports is derived from data collected under this
+# config. Nothing here sets an outcome — these are experiment conditions
+# (what to inject, where, for how long), not results.
+
+cluster:
+  context: docker-desktop
+
+namespaces:
+  aml: aml
+  aiops: aiops
+  monitoring: monitoring
+  chaos: chaos-mesh
+  # Kafka and the Postgres instances. The latency fault delays traffic toward
+  # the broker, so the template needs to know where the broker lives; naming it
+  # here keeps it out of the fault's `params`, which are experimental
+  # conditions and are reported as such.
+  data: data
+
+services:
+  - customer-kyc
+  - transaction-monitoring
+  - case-management
+
+# Port-forwarded endpoints. eval/scripts/port-forward.ps1 establishes these.
+endpoints:
+  prometheus: http://localhost:9090
+  loki: http://localhost:3100
+  tempo: http://localhost:3200
+  alerting: http://localhost:8085
+
+experiment:
+  # Trials per fault class. 20 is the floor for a usable bootstrap CI; the
+  # harness records n so the paper can report it rather than omit it.
+  #
+  # Campaign length: a trial is baseline + fault + recovery + settle = 16 min, so
+  # 4 classes x 20 trials is about 21 hours. Lower this if that will not fit, but
+  # report whatever number was used -- and note that below roughly 20 the
+  # bootstrap interval stops carrying information about the population.
+  trials_per_fault: 20
+  # Quiescent observation before injection. Also supplies the negative samples
+  # (true-negative cycles) without which precision is not computable.
+  baseline_seconds: 300
+  # Raised from 180 on 2026-08-25. The platform's end-to-end detection lag --
+  # Prometheus scrape, collector poll, Kafka, stream windowing, detector batch --
+  # measured 354 s [332-376] on the smoke run, so with a 180 s window no incident
+  # ever landed inside the fault and every trial scored as undetected. The window
+  # has to outlast the pipeline it is measuring, or the experiment measures the
+  # window rather than the platform.
+  #
+  # Also gives the offline detector 7 fault cycles instead of 3, which is what
+  # makes per-trial precision and recall mean anything at 60 s cycles.
+  fault_seconds: 420
+  recovery_seconds: 180
+  # Gap between trials so the previous fault's transient does not leak forward.
+  settle_seconds: 60
+  # Detection pipeline cadence. Cycles are the unit of classification.
+  cycle_seconds: 60
+
+# RQ1 modality ablation. Each config names the feature families the offline
+# detector is allowed to see. This is a genuine input ablation: same detector,
+# different observable signals.
+modalities:
+  metrics_only:
+    families: [metric]
+  metrics_logs:
+    families: [metric, log]
+  all_three:
+    families: [metric, log, trace]
+
+# Fault classes matching Table 1 of the paper. `mechanism` records how each is
+# actually injected — two are Chaos Mesh custom resources, two are Kubernetes
+# API operations that Chaos Mesh does not model. Do not describe all four as
+# "Chaos Mesh" in any write-up.
+faults:
+  latency-anomaly:
+    target: transaction-monitoring
+    mechanism: chaos-mesh/NetworkChaos
+    template: latency-anomaly.yaml
+    params:
+      latency: 500ms
+      jitter: 50ms
+    expected_signal: Trace span inflation and metric rate drop
+
+  resource-anomaly:
+    target: case-management
+    mechanism: chaos-mesh/StressChaos
+    template: resource-anomaly.yaml
+    params:
+      workers: 2
+      load: 90
+    expected_signal: Metric CPU spike and log errors
+
+  functional-anomaly:
+    target: transaction-monitoring
+    mechanism: k8s-api/configmap-corruption
+    configmap: aml-rules-config
+    key: rules.json
+    expected_signal: Log errors and metric misclassification
+
+  causal-cascade:
+    target: customer-kyc
+    mechanism: k8s-api/scale-to-zero
+    expected_signal: Multi-service trace and metric propagation
+
+rq3:
+  sampling_rates: [0.0, 0.1, 0.5, 0.75, 1.0]
+  k6_script: k6/rq3-overhead.js
+  # Repeats per rate. A single k6 run per rate cannot support a CI.
+  repeats_per_rate: 5
+  slo_ms: 500
+  deployment_env_var: TRACE_SAMPLE_RATE
+
+analysis:
+  bootstrap_resamples: 10000
+  confidence_level: 0.95
+  random_seed: 20260805

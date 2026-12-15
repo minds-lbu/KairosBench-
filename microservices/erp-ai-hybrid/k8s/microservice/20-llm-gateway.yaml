@@ -1,0 +1,89 @@
+# llm-gateway — THE AI choke point (invariant #2).
+#
+# It sits in `microservice` because it is an ERP-side Spring Boot service
+# (services/llm-gateway), and keeping it here makes the boundary enforceable:
+# it is the only pod in this namespace holding RAG_URL, and the only pod
+# NetworkPolicy permits to egress into ai-services. Every ERP -> AI call in the
+# system therefore crosses exactly one namespace boundary, at exactly one pod.
+#
+# Its two paths (both must keep working — invariant #4):
+#   sync : POST /v1/assist  -> rag-service (Resilience4j circuit breaker `rag`)
+#   async: Kafka assist.requests / assist.responses -> rag-worker
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: llm-gateway-config
+  namespace: microservice
+data:
+  # The single ERP -> AI edge in the whole system.
+  RAG_URL: "http://rag-service.ai-services.svc.cluster.local:8002"
+  # Classes C2/C3, routed by request_class — still from this one pod (invariant #2).
+  PERCEPTION_URL: "http://perception-service.ai-services.svc.cluster.local:8009"
+
+  # Benchmark 5 knobs. The FINDING is the contrast between the two modes, so
+  # flip this and redeploy, then re-run — never report one mode alone:
+  #   kubectl -n microservice set env deploy/llm-gateway AI_FAILURE_MODE=fail_closed
+  AI_FAILURE_MODE: "fail_open"
+  AI_TIMEOUT_MS: "10000"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-gateway
+  namespace: microservice
+  labels: { app: llm-gateway, tier: erp, ai-egress: "true" }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: llm-gateway }
+  template:
+    metadata:
+      # ai-egress: the label the NetworkPolicy keys on. Putting it on any other
+      # pod would break the single-choke-point invariant.
+      labels: { app: llm-gateway, tier: erp, ai-egress: "true" }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8086"
+    spec:
+      initContainers:
+        # Same rationale as rag-worker's wait-for-kafka: llm-gateway consumes
+        # assist.responses, and a consumer that joins the group late can skip
+        # messages already in the topic. Spring Kafka recovers more gracefully than
+        # rdkafka, but for a measurement testbed the start-up order should be
+        # deterministic rather than merely usually-fine.
+        - name: wait-for-kafka
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z kafka 9092; do echo 'waiting for kafka'; sleep 2; done"]
+          resources:
+            requests: { cpu: "10m", memory: "16Mi" }
+            limits: { cpu: "200m", memory: "64Mi" }
+      containers:
+        - name: llm-gateway
+          image: erp-ai-hybrid-llm-gateway:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: erp-config }
+            - configMapRef: { name: llm-gateway-config }
+          env:
+            - { name: OTEL_SERVICE_NAME, value: llm-gateway }
+          ports: [{ name: http, containerPort: 8086 }]
+          startupProbe:
+            httpGet: { path: /actuator/health, port: 8086 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8086 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: "250m", memory: "320Mi" }
+            limits: { cpu: "1", memory: "768Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm-gateway
+  namespace: microservice
+  labels: { app: llm-gateway }
+spec:
+  selector: { app: llm-gateway }
+  ports: [{ name: http, port: 8086, targetPort: 8086 }]

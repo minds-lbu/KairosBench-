@@ -1,0 +1,78 @@
+# Shared config for the ERP namespace. Mirrors the x-otel-env anchor and the
+# per-service URL wiring from docker-compose.yml.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: erp-config
+  namespace: microservice
+data:
+  # --- OTel (x-otel-env) ---
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4318"
+  OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+  OTEL_TRACES_EXPORTER: "otlp"
+  OTEL_METRICS_EXPORTER: "otlp"
+  OTEL_LOGS_EXPORTER: "none"
+
+  # --- intra-namespace service URLs ---
+  AUTH_URL: "http://auth-service:8081"
+  CUSTOMER_URL: "http://customer-service:8082"
+  PRODUCT_URL: "http://product-service:8083"
+  INVENTORY_URL: "http://inventory-service:8084"
+  ORDER_URL: "http://order-service:8085"
+  LLM_GATEWAY_URL: "http://llm-gateway:8086"
+
+  # --- infrastructure ---
+  DB_URL: "jdbc:postgresql://postgres:5432/erp"
+  KAFKA_BOOTSTRAP: "kafka:9092"
+
+  # --- ledger depth (inventory-service) ---
+  # thin = flat stock rows (every pre-Phase-5 baseline stays comparable)
+  # full = plant/sloc/bin/batch + posted material documents. An EXPERIMENTAL FACTOR:
+  #        re-baseline B1/B2/B4 before treating a full-depth run as comparable.
+  #
+  # This mirrors ERP_DEPTH in .env, and it belongs here for the same reason .env says
+  # to set it there and nowhere else: the factor must be pinned in one readable place
+  # per deployment target. Its absence from these manifests was not a neutral default —
+  # compose ran full while the cluster silently ran thin, so the two targets were not
+  # running the same system, and the ledger endpoints answered 501 on k8s only.
+  ERP_DEPTH: "full"
+  ERP_PLANT: "1000"
+  ERP_STORAGE_LOCATION: "0001"
+  # Must match the device/shelf id the IoT tier reports for — one shelf is one bin.
+  ERP_DEFAULT_BIN: "shelf-a1"
+
+  # JWT gate at ingress. Set "false" for a clean baseline run with auth off the
+  # critical path.
+  GATEWAY_AUTH_ENABLED: "true"
+
+  # Take the datasource health indicator out of /actuator/health. Two reasons,
+  # both about measurement integrity:
+  #  1. It issues a SELECT on every probe, so the readiness probe emits a JDBC
+  #     child span every 5s. Filtering the probe's server span at the collector
+  #     leaves those children behind as orphan traces in Tempo.
+  #  2. Readiness would otherwise be coupled to Postgres: one transient DB blip
+  #     marks every JPA service NotReady at once, pulls them all out of their
+  #     Services mid-benchmark, and produces a cascading failure that is an
+  #     artifact of the probe rather than of the architecture under study.
+  # Ordering is already guaranteed by the wait-for-postgres initContainer, and a
+  # genuinely unreachable DB still fails the app at Hibernate startup.
+  MANAGEMENT_HEALTH_DB_ENABLED: "false"
+
+  # NOTE: RAG_URL and the AI_* knobs are deliberately NOT here. They live in
+  # llm-gateway-config (20-llm-gateway.yaml) and are mounted into llm-gateway
+  # alone, so no other ERP pod even knows how to address the AI layer.
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: erp-secrets
+  namespace: microservice
+type: Opaque
+stringData:
+  # Dev defaults, matching .env.example — these are testbed credentials, not
+  # production ones. JWT_SECRET must be identical for auth-service (which signs)
+  # and api-gateway (which verifies).
+  JWT_SECRET: "erp-ai-hybrid-dev-secret-change-me-please-0123456789"
+  DB_USER: "erp"
+  DB_PASS: "erp"
+  POSTGRES_DB: "erp"

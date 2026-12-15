@@ -1,0 +1,38 @@
+{
+  "campaign": "regulatory-smoke",
+  "app": "aml-platform",
+  "regime": "regulatory",
+  "fault_id": "F5-dependency-stall",
+  "variant": "",
+  "target": "kafka",
+  "repetition": 1,
+  "started": "2026-08-12T14:13:21+00:00",
+  "injection": {
+    "fault_id": "F5-dependency-stall",
+    "mechanism": "pause",
+    "target": "kafka",
+    "params": {},
+    "path": "discharge",
+    "taxonomy_params": {
+      "dependency": "kafka"
+    },
+    "injection_start_t": 30.5,
+    "injection_end_t": 75.5,
+    "verified": true,
+    "evidence": {
+      "paused": "true"
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.0,
+    "gauges": {
+      "aml_obligations_outstanding": 0.0,
+      "aml_obligations_overdue": 0.0
+    }
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F5-r1",
+  "samples": 21
+}

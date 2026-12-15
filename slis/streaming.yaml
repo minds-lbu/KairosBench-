@@ -1,0 +1,100 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# OUT OF SCOPE FOR THIS STUDY (2026-08-13, supervisor's decision).
+#
+# The ERP edge tier that would emit these indicators is descoped, so nothing in
+# the suite answers any query below and no streaming campaign is planned. The
+# file is kept rather than deleted because the streaming context is part of the
+# design space argued in the paper's section 3 -- an argument about what form a
+# temporal obligation takes -- and this is what that context's indicators would
+# be. Deleting it would leave the axis asserted and undefined.
+#
+# The paper reports the consequence rather than hiding it: Table V has no
+# streaming row group, and section 7 states that the mechanism it argues for
+# rests on one non-blocking context instead of two.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# SLI profile: STREAMING / FRESHNESS-BOUND regime
+#
+# The obligation here is bounded STALENESS, not bounded latency. A sensor
+# pipeline can serve every request in 2 ms while the data it serves is twenty
+# minutes old. Request latency is not merely insufficient in this regime — it
+# is close to irrelevant, and it can improve while the system fails.
+#
+# Applies to: erp-ai-hybrid (IoT tier: device → mosquitto → edge-agent →
+# iot-ingest → ERP write)
+
+profile: streaming
+regime: streaming
+
+inherits: interactive        # control SLIs, expected to under-detect
+
+slis:
+
+  - id: data-staleness
+    family: freshness
+    description: >
+      Age of the most recent reading successfully written to the ERP domain,
+      per device. The primary fault signal in this regime.
+    source: prometheus
+    query: |
+      max by (device_id) (
+        time() - erp_iot_last_write_timestamp_seconds)
+    unit: seconds
+    objective: {operator: "<", threshold: 60}
+    status: to-be-instrumented
+
+  - id: ingestion-completeness
+    family: completeness
+    description: >
+      Readings written to ERP divided by readings published by devices.
+      Distinguishes "slow" from "silently dropping" — the edge-agent dedupes
+      and triages, so loss can be legitimate; the ratio must be compared
+      against the device-sim oracle, which knows the ground truth.
+    source: prometheus
+    query: |
+      sum(rate(erp_iot_readings_written_total[5m]))
+      /
+      sum(rate(erp_iot_readings_published_total[5m]))
+    unit: ratio
+    objective: {operator: ">=", threshold: 0.99}
+    status: to-be-instrumented
+
+  - id: queue-residence-time
+    family: freshness
+    description: >
+      Kafka consumer span start minus producer span end for the same message,
+      via trace context propagated in Kafka headers. Exposes backlog that
+      request-scoped latency cannot see.
+    source: tempo
+    aggregation: p95
+    unit: seconds
+    objective: {operator: "<", threshold: 5}
+
+  - id: divergence-resolution-latency
+    family: freshness
+    description: >
+      Time from divergence detection to resolution, split by resolution path.
+      C0 resolves at the edge with a rule; C1 escalates to the cloud LLM. The
+      crossover between these under load is RQ5 — the direct analogue of the
+      cloud-vs-edge offload study in the sample paper.
+    source: tempo
+    query: |
+      { name = "iot.divergence.resolved" } | select(span.iot.resolution_path)
+    aggregation: p95
+    group_by: [resolution_path]      # C0 | C1
+    unit: seconds
+    objective: {operator: "<", threshold: 30}
+
+  - id: edge-cloud-offload-ratio
+    family: saturation
+    description: >
+      Fraction of divergences escalated from edge to cloud. Rises as edge
+      resources saturate; the point at which it rises is the offload crossover.
+    source: prometheus
+    query: |
+      sum(rate(erp_iot_resolved_total{path="C1"}[5m]))
+      /
+      sum(rate(erp_iot_resolved_total[5m]))
+    unit: ratio
+    objective: null
+    status: to-be-instrumented

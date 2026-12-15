@@ -1,0 +1,149 @@
+# KairosBench application descriptor — see apps/aml-platform.yaml for the contract.
+
+id: erp-ai-hybrid
+name: ERP AI-Hybrid
+repo: https://github.com/ducanhptitb19cn028/erp-ai-hybrid
+local_path: ../erp-ai-hybrid
+ref: main
+commit: TBD-tag-the-repository-first
+
+# ── Design-space coordinates ───────────────────────────────────────────────
+# The only app in the suite that spans multiple regimes within one deployment:
+# a millisecond-scale saga, a second-scale AI path, and a freshness-bound IoT
+# tier. Treat the regimes separately when evaluating SLIs.
+# The IoT tier is OUT OF SCOPE for this study (2026-08-13). The services
+# remain in the deployment -- they are part of the application and are left
+# running so the measured saga sees a realistic neighbour -- but no campaign
+# exercises them, the streaming indicators are not instrumented, and the
+# streaming row group of tab:matrix is not reported. `C-iot-ingest` is retained
+# below as a declared coordinate of the design space, not as something measured.
+regime: mixed
+regime_by_request_class:
+  A0-order:      transactional
+  A3-nl-lookup:  transactional
+  A2-assist:     best-effort
+  C-iot-ingest:  streaming        # declared; out of scope, not exercised
+ai_class: [A2, A3]
+deployment: [compose, kubernetes, edge]
+constraint: non-determinism            # LLM output and latency are input-dependent
+domain: erp-and-iot-warehouse
+
+# ── Topology ───────────────────────────────────────────────────────────────
+services:
+  domain:
+    - api-gateway
+    - auth-service
+    - customer-service
+    - product-service
+    - inventory-service
+    - order-service
+    - llm-gateway
+    - iot-ingest
+  ai:
+    - rag-service
+    - knowledge-service
+    - rag-worker
+    - mock-llm
+    - local-llm
+    - device-sim
+  edge:
+    - edge-agent
+    - mosquitto
+languages: [java, python, typescript, cpp]
+communication: [rest, kafka, mqtt]
+
+backends:
+  tempo:      http://localhost:3200
+  prometheus: http://localhost:9090
+  loki:       http://localhost:3100
+
+lifecycle:
+  up:     make build && make up
+  seed:   make seed
+  down:   make down
+  health: curl -sf http://localhost:8080/actuator/health
+
+# ── Authentication ─────────────────────────────────────────────────────────
+# The gateway enforces JWT by default. Set GATEWAY_AUTH_ENABLED=false for a
+# clean baseline, or let the harness log in first. Record which was used —
+# auth is either a fixed cost or an experimental factor, never silently both.
+auth:
+  type: jwt
+  login:
+    method: POST
+    path: /api/auth/login
+    port: 8080
+    body: '{"username":"erp-admin","password":"erp-admin-pw"}'
+    token_json_path: token
+
+request_classes:
+  - id: A0-order
+    ai_class: A0                      # baseline saga: customer→product→inventory→credit
+    method: POST
+    path: /api/orders
+    port: 8080
+    body: '{"customerId":1,"sku":"SKU-100","quantity":1}'
+    # The gateway collapses both order routes onto one template, so this name
+    # is shared with A3-nl-lookup. `kb classes` separates them by the window
+    # each class was driven in, which is exact; the name alone is not.
+    trace_query: '{name="POST orders"}'
+  - id: A3-nl-lookup
+    ai_class: A3                      # LLM REPLACEMENT — directly comparable to A0-order-get
+    method: POST
+    path: /api/orders/nl-lookup
+    port: 8080
+    body: '{"query":"What is the status of order 1?"}'
+    comparable_to: A0-order-get       # this pairing is what measures the architectural tax
+    trace_query: '{name="POST orders"}'
+  - id: A0-order-get
+    ai_class: A0
+    method: GET
+    path: /api/orders/1
+    port: 8080
+    trace_query: '{name="GET orders"}'
+  - id: A2-assist
+    ai_class: A2                      # LLM AUGMENTATION — no non-AI equivalent exists
+    method: POST
+    path: /api/v1/assist
+    port: 8080
+    body: '{"query":"What is the return policy for opened electronics?"}'
+    report_as: marginal-cost          # never compare against A0 — there is no baseline
+    trace_query: '{name="POST assist"}'
+  - id: A2-assist-async
+    ai_class: A2
+    method: POST
+    path: /api/v1/assist/async
+    port: 8080
+    body: '{"query":"How long do stock reservations last?"}'
+
+slis:
+  profile: transactional               # `streaming` descoped with the IoT tier
+
+# ── Experimental factors this app exposes (see docs/experiment-protocol.md) ─
+factors:
+  llm_latency_profile:
+    env: MOCK_LLM_P50_MS
+    levels: {fast: 300, realistic: 800, slow: 2000}
+  failure_mode:
+    env: LLM_GATEWAY_FAILURE_MODE
+    levels: [fail_open, fail_closed]
+  iot_resolution:
+    description: >
+      RQ5 — where the divergence decision runs. OUT OF SCOPE for this study
+      along with the rest of the IoT tier; the factor is declared because the
+      application exposes it, not because anything varies it.
+    status: not-exercised
+    levels:
+      C0: edge-rule
+      C1: cloud-llm
+
+# ── Reviewer reproduction path ─────────────────────────────────────────────
+# The ESP32 firmware is unflashed and reviewers have no hardware rig.
+# `ai/device-sim` is the substitute and is the DEFAULT for all reproduction.
+reproduction:
+  hardware_required: false
+  device_tier: ai/device-sim
+  note: >
+    Physical shelf-node firmware exists but is not part of the reproducible
+    path. Any result depending on real hardware must be reported separately
+    and marked as such.

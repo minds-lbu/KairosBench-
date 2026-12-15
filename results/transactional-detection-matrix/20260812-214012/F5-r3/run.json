@@ -1,0 +1,37 @@
+{
+  "campaign": "transactional-detection-matrix",
+  "app": "erp-ai-hybrid",
+  "regime": "transactional",
+  "fault_id": "F5-dependency-stall",
+  "variant": "",
+  "target": "inventory-service",
+  "repetition": 3,
+  "started": "2026-08-12T21:19:43+00:00",
+  "injection": {
+    "fault_id": "F5-dependency-stall",
+    "mechanism": "pause",
+    "target": "inventory-service",
+    "params": {},
+    "path": "saga",
+    "taxonomy_params": {
+      "dependency": "inventory-service"
+    },
+    "injection_start_t": 100.6,
+    "injection_end_t": 280.6,
+    "verified": true,
+    "evidence": {
+      "paused": "true"
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.1,
+    "gauges": {},
+    "breaching": [],
+    "probe_request": "ok"
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F5-r3",
+  "samples": 60
+}

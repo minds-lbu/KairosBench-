@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Defs_OrderLifecycle"
+                  targetNamespace="http://erp-ai-hybrid/bpmn/order">
+  <!--
+    Order fulfilment state machine (order-service advance() / cancel()).
+    CONFIRMED -> PICKING -> PACKED -> SHIPPED -> DELIVERED, or cancelled from any
+    pre-SHIPPED state. Shipping COMMITs reservations; cancel RELEASEs holds and
+    refunds credit. Mirrors data/knowledge/order-states.md.
+  -->
+  <bpmn:process id="Proc_OrderLifecycle" name="Order fulfilment lifecycle" isExecutable="false">
+    <bpmn:startEvent id="L_Start" name="CONFIRMED">
+      <bpmn:outgoing>a1</bpmn:outgoing>
+    </bpmn:startEvent>
+
+    <bpmn:task id="L_Picking" name="PICKING">
+      <bpmn:incoming>a1</bpmn:incoming>
+      <bpmn:outgoing>a2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="L_Packed" name="PACKED">
+      <bpmn:incoming>a2</bpmn:incoming>
+      <bpmn:outgoing>a3</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:exclusiveGateway id="L_GW" name="advance or cancel?">
+      <bpmn:incoming>a3</bpmn:incoming>
+      <bpmn:outgoing>a4</bpmn:outgoing>
+      <bpmn:outgoing>a_cancel</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:task id="L_Shipped" name="SHIPPED&#10;(commit reservations,&#10;on-hand leaves)">
+      <bpmn:incoming>a4</bpmn:incoming>
+      <bpmn:outgoing>a5</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:task id="L_Delivered" name="DELIVERED">
+      <bpmn:incoming>a5</bpmn:incoming>
+      <bpmn:outgoing>a6</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="L_EndDelivered" name="fulfilled">
+      <bpmn:incoming>a6</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:task id="L_Cancel" name="Cancel: release holds&#10;+ refund credit">
+      <bpmn:incoming>a_cancel</bpmn:incoming>
+      <bpmn:outgoing>a_c2</bpmn:outgoing>
+    </bpmn:task>
+
+    <bpmn:endEvent id="L_EndCancelled" name="CANCELLED">
+      <bpmn:incoming>a_c2</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:textAnnotation id="Note_Cancel">
+      <bpmn:text>Cancel allowed from any pre-SHIPPED state (CONFIRMED / PICKING / PACKED). A SHIPPED or DELIVERED order cannot be cancelled (409).</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Assoc_Cancel" sourceRef="L_Cancel" targetRef="Note_Cancel" />
+
+    <bpmn:sequenceFlow id="a1" name="advance" sourceRef="L_Start" targetRef="L_Picking" />
+    <bpmn:sequenceFlow id="a2" name="advance" sourceRef="L_Picking" targetRef="L_Packed" />
+    <bpmn:sequenceFlow id="a3" sourceRef="L_Packed" targetRef="L_GW" />
+    <bpmn:sequenceFlow id="a4" name="advance (ship)" sourceRef="L_GW" targetRef="L_Shipped" />
+    <bpmn:sequenceFlow id="a_cancel" name="cancel" sourceRef="L_GW" targetRef="L_Cancel" />
+    <bpmn:sequenceFlow id="a5" name="advance" sourceRef="L_Shipped" targetRef="L_Delivered" />
+    <bpmn:sequenceFlow id="a6" sourceRef="L_Delivered" targetRef="L_EndDelivered" />
+    <bpmn:sequenceFlow id="a_c2" sourceRef="L_Cancel" targetRef="L_EndCancelled" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="Diag_OrderLifecycle">
+    <bpmndi:BPMNPlane id="Plane_OrderLifecycle" bpmnElement="Proc_OrderLifecycle">
+      <bpmndi:BPMNShape id="LS_Start" bpmnElement="L_Start">
+        <dc:Bounds x="160" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="150" y="152" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_Picking" bpmnElement="L_Picking">
+        <dc:Bounds x="250" y="90" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_Packed" bpmnElement="L_Packed">
+        <dc:Bounds x="430" y="90" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_GW" bpmnElement="L_GW" isMarkerVisible="true">
+        <dc:Bounds x="600" y="105" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="588" y="75" width="74" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_Shipped" bpmnElement="L_Shipped">
+        <dc:Bounds x="720" y="90" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_Delivered" bpmnElement="L_Delivered">
+        <dc:Bounds x="900" y="90" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_EndDelivered" bpmnElement="L_EndDelivered">
+        <dc:Bounds x="1060" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1052" y="152" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_Cancel" bpmnElement="L_Cancel">
+        <dc:Bounds x="575" y="250" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_EndCancelled" bpmnElement="L_EndCancelled">
+        <dc:Bounds x="770" y="272" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="758" y="312" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="LS_Note" bpmnElement="Note_Cancel">
+        <dc:Bounds x="320" y="250" width="220" height="80" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="LE_a1" bpmnElement="a1">
+        <di:waypoint x="196" y="130" /><di:waypoint x="250" y="130" />
+        <bpmndi:BPMNLabel><dc:Bounds x="200" y="112" width="46" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="LE_a2" bpmnElement="a2">
+        <di:waypoint x="350" y="130" /><di:waypoint x="430" y="130" />
+        <bpmndi:BPMNLabel><dc:Bounds x="367" y="112" width="46" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="LE_a3" bpmnElement="a3">
+        <di:waypoint x="530" y="130" /><di:waypoint x="600" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="LE_a4" bpmnElement="a4">
+        <di:waypoint x="650" y="130" /><di:waypoint x="720" y="130" />
+        <bpmndi:BPMNLabel><dc:Bounds x="655" y="112" width="66" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="LE_acancel" bpmnElement="a_cancel">
+        <di:waypoint x="625" y="155" /><di:waypoint x="625" y="250" />
+        <bpmndi:BPMNLabel><dc:Bounds x="633" y="195" width="40" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="LE_a5" bpmnElement="a5">
+        <di:waypoint x="840" y="130" /><di:waypoint x="900" y="130" />
+        <bpmndi:BPMNLabel><dc:Bounds x="847" y="112" width="46" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="LE_a6" bpmnElement="a6">
+        <di:waypoint x="1000" y="130" /><di:waypoint x="1060" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="LE_ac2" bpmnElement="a_c2">
+        <di:waypoint x="715" y="290" /><di:waypoint x="770" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="LE_assoc" bpmnElement="Assoc_Cancel">
+        <di:waypoint x="575" y="290" /><di:waypoint x="540" y="290" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,146 @@
+# AIOps engine + dashboard, deployed alongside the 9 services in the
+# on-demand-observability namespace. Reads their live telemetry (metrics/logs/
+# traces) and lists k8s events for root-cause context. Serves the React
+# dashboard + API on :8000.
+#
+# Adapted from rancher/templates/aiops.yaml for LOCAL Docker Desktop:
+#   * no nvidia.com/gpu request (Docker Desktop has no GPU) -> torch runs on CPU
+#   * VM_URL points cross-namespace at VictoriaMetrics in devops-agent
+#   * TF_LIVE=1 so the live collectors read the in-cluster stack (not synthetic)
+# The image is pulled from GHCR (public), so no local build/load is needed.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aiops
+  namespace: on-demand-observability
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aiops-events-reader
+  namespace: on-demand-observability
+rules:
+  - apiGroups: [""]
+    resources: ["events", "pods"]
+    verbs: ["get", "list", "watch"]
+  # Ground truth for the live-cluster detector (collectors/chaos.py): which
+  # service is under which fault is read from the Chaos Mesh resources actually
+  # injected, not from a labels CSV written after the episode. Read-only, and
+  # namespaced -- the engine never creates or deletes chaos, only observes it.
+  # Without this the API server returns 403, every window is labelled `normal`,
+  # and the page reports its ground truth as unreadable rather than scoring
+  # against a label it cannot see.
+  - apiGroups: ["chaos-mesh.org"]
+    resources: ["stresschaos", "networkchaos", "podchaos"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aiops-events-reader
+  namespace: on-demand-observability
+subjects:
+  - kind: ServiceAccount
+    name: aiops
+    namespace: on-demand-observability
+roleRef:
+  kind: Role
+  name: aiops-events-reader
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aiops
+  namespace: on-demand-observability
+  labels: {app: aiops}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: aiops}}
+  template:
+    metadata: {labels: {app: aiops}}
+    spec:
+      serviceAccountName: aiops
+      # The published :gpu image bakes the aiops source as it stood when the image
+      # was built, so a pod running it serves whatever backend that snapshot had --
+      # notably WITHOUT /api/live/ml and /api/live/llm, while the SPA it serves does
+      # show those tabs. This initContainer copies the CURRENT source (dist/
+      # included) over /opt/traceflix/aiops, so the pod runs today's code with the
+      # image's already-installed dependencies -- no multi-GB CUDA rebuild.
+      #
+      # It replaces the earlier SPA-only initContainer: dist/ lives inside the
+      # source, so injecting the source injects the dashboard too.
+      #
+      # Rebuild + reload the sidecar after ANY change under aiops/:
+      #   .\mk.ps1 aiops-image ; kubectl -n on-demand-observability rollout restart deploy/aiops
+      initContainers:
+        - name: src
+          image: traceflix/aiops-src:1.0.0
+          imagePullPolicy: Never
+          # The window store the pod has been writing wins over the image's copy.
+          # This container re-runs whenever the pod sandbox is recreated (a Docker
+          # Desktop restart, a node reboot) while the emptyDir survives, so a plain
+          # `cp -a` put the image's live_windows.db back under the pod's own -wal
+          # and -shm: SQLite then replayed a WAL onto a database it did not belong
+          # to and every read raised "database disk image is malformed". The file
+          # and its WAL are one unit, so they are kept or replaced together.
+          command:
+            - sh
+            - -c
+            - |
+              set -e
+              if [ -f /app/data/live_windows.db ]; then
+                mkdir -p /tmp/keep
+                cp -a /app/data/live_windows.db* /tmp/keep/
+              fi
+              cp -a /src/. /app/
+              if [ -d /tmp/keep ]; then
+                rm -f /app/data/live_windows.db /app/data/live_windows.db-wal /app/data/live_windows.db-shm
+                cp -a /tmp/keep/. /app/data/
+              fi
+          volumeMounts:
+            - {name: src, mountPath: /app}
+      containers:
+        - name: aiops
+          image: ghcr.io/ducanhptitb19cn028/traceflix-aiops:gpu
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 8000}
+          volumeMounts:
+            # Whole source tree, not just dist/ - see the initContainer note above.
+            - {name: src, mountPath: /opt/traceflix/aiops}
+          env:
+            - {name: PROM_URL,     value: "http://prometheus:9090"}
+            - {name: VM_URL,       value: "http://victoriametrics.devops-agent.svc.cluster.local:8428"}
+            - {name: LOKI_URL,     value: "http://loki:3100"}
+            - {name: TEMPO_URL,    value: "http://tempo:3200"}
+            - {name: TF_NAMESPACE, value: "on-demand-observability"}
+            - {name: TF_LIVE,      value: "1"}
+            # LLM detector -> the in-cluster Ollama (k8s/ollama.yaml). Without this
+            # the detector defaults to localhost:11434, which inside this pod is
+            # this container, so it would always fall back to the heuristic.
+            # Deploy ollama.yaml first, or the Live LLM page shows the fallback
+            # until it is up (it re-probes every 15s and switches over on its own).
+            - {name: OLLAMA_URL,   value: "http://ollama:11434"}
+            - {name: OLLAMA_MODEL, value: "qwen2.5:3b"}
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits:   {memory: 3Gi}
+          readinessProbe:
+            httpGet: {path: /api/health, port: 8000}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 30
+      volumes:
+        - {name: src, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aiops
+  namespace: on-demand-observability
+  labels: {app: aiops}
+spec:
+  selector: {app: aiops}
+  ports:
+    - {name: http, port: 8000, targetPort: 8000}

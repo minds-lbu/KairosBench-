@@ -1,0 +1,50 @@
+server.port: 8087
+spring:
+  application.name: iot-ingest
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: iot-ingest
+      auto-offset-reset: latest
+
+iot:
+  inventory-url: ${INVENTORY_URL:http://localhost:8084}
+  llm-gateway-url: ${LLM_GATEWAY_URL:http://localhost:8086}
+
+  # C0 -> deterministic threshold rule (no AI). C1 -> RAG decision via llm-gateway.
+  # The paired comparison: same telemetry, same achievable outcome, one path with AI.
+  request-class: ${IOT_REQUEST_CLASS:C1}
+
+  # Below this the divergence is indistinguishable from sensor noise and no decision is
+  # raised at all. Must be well under `tolerance-units`, or every raised discrepancy is
+  # already out of tolerance and C0 collapses into "always adjust".
+  detection-floor-units: ${IOT_DETECTION_FLOOR_UNITS:0.4}
+  # The C0 rule's threshold — inside this, the rule answers IGNORE.
+  tolerance-units: ${IOT_TOLERANCE_UNITS:0.75}
+  # At or beyond this, a book adjustment is not safe; the answer is a physical recount.
+  count-threshold-units: ${IOT_COUNT_THRESHOLD_UNITS:3}
+
+  # Calibration. One global pair here; per-device constants belong in
+  # devices/registry/calibration/<device_id>.yaml once the physical rig lands (Phase 3).
+  unit-mass-grams: ${IOT_UNIT_MASS_G:48.0}
+  tare-grams: ${IOT_TARE_G:120.0}
+
+  # How many recent observations travel with a discrepancy. This is the temporal
+  # context C1 reasons over and C0 structurally cannot use.
+  history-size: ${IOT_HISTORY_SIZE:8}
+
+  # How a decision reaches the ERP:
+  #   upsert   -> POST /stock overwrite (original behaviour; every C-class result so far)
+  #   document -> POST /stock/counts, an auditable + reversible material document, and
+  #               FLAG_FOR_COUNT stops silently adjusting the book. Requires
+  #               ERP_DEPTH=full in inventory-service, and a re-baseline of B7.
+  actuation-mode: ${IOT_ACTUATION_MODE:upsert}
+
+  ai-timeout-ms: ${AI_TIMEOUT_MS:10000}
+  # Write-path failure semantics (RQ4):
+  #   fail_open   -> fall back to the C0 rule and still write (an unguided mutation)
+  #   fail_closed -> write nothing; the discrepancy stays open and divergence grows
+  #   shed        -> drop the decision under pressure; traded against accuracy
+  failure-mode: ${AI_FAILURE_MODE:fail_open}
+
+management.endpoints.web.exposure.include: health,prometheus

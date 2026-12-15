@@ -1,0 +1,14 @@
+[
+  {
+    "name": "inventory-service",
+    "listen": "0.0.0.0:8084",
+    "upstream": "inventory-service:8084",
+    "enabled": true
+  },
+  {
+    "name": "local-llm",
+    "listen": "0.0.0.0:8004",
+    "upstream": "local-llm:8004",
+    "enabled": true
+  }
+]

@@ -1,0 +1,80 @@
+# KairosBench application descriptor — THIRD-PARTY CONTROL APPLICATION
+#
+# This app is not ours. It is included precisely because it is not ours.
+#
+# Purpose (§3.3): if the harness genuinely imports no application code, it must
+# run unmodified on a system we did not write. The OpenTelemetry Demo is
+# community-maintained, polyglot, and OTel-instrumented by construction.
+#
+# It sits in the SAME design-space cell as every prior suite — interactive,
+# latency-critical e-commerce — which is the point. It is the CONTROL: it
+# anchors the three new regimes against the incumbent regime using an artefact
+# no reviewer can accuse us of having built to fit the hypothesis.
+
+id: otel-demo
+name: OpenTelemetry Demo (astronomy shop)
+repo: https://github.com/open-telemetry/opentelemetry-demo
+local_path: ../opentelemetry-demo
+# This one is not ours to move, and the comparison depends on it staying still,
+# so it is pinned to a real upstream release rather than a branch.
+ref: v1.2.1
+commit: 9d9056d372825f8f59ba0246f7056e63e6143551
+third_party: true
+upstream_license: Apache-2.0        # NOT MIT — do not relicense; vendor by reference only
+
+# ── Design-space coordinates ───────────────────────────────────────────────
+regime: interactive
+ai_class: [A1]                       # recommendation service — AI as a leaf, the 2019 pattern
+deployment: [compose, kubernetes]
+constraint: none
+domain: e-commerce
+role: control                        # <- distinguishes it from the three suite members
+
+# ── Topology ───────────────────────────────────────────────────────────────
+# VERIFY BEFORE CITING: service list and count change between releases. Derive
+# the authoritative list from traces at the pinned tag rather than trusting
+# this block — `kb describe otel-demo --from-traces` does exactly that.
+services:
+  note: derive-from-traces-at-pinned-tag
+languages: [go, dotnet, java, python, javascript, rust, php, ruby, cpp, kotlin]
+communication: [grpc, http, kafka]
+
+backends:
+  tempo:      http://localhost:3200
+  prometheus: http://localhost:9090
+  loki:       http://localhost:3100
+  # The demo ships its own collector + Jaeger/Grafana stack. Either point the
+  # harness at those endpoints, or reconfigure its collector to export OTLP to
+  # the KairosBench stack. Prefer the latter so all four apps are measured
+  # through an identical backend — otherwise backend differences confound the
+  # cross-application comparison.
+  backend_parity: reconfigure-collector-to-kairosbench-stack
+
+lifecycle:
+  up:     docker compose up -d
+  down:   docker compose down
+  health: curl -sf http://localhost:8080/
+
+request_classes:
+  - id: A0-browse
+    ai_class: A0
+    method: GET
+    path: /api/products
+    port: 8080
+  - id: A1-recommend
+    ai_class: A1
+    method: GET
+    path: /api/recommendations
+    port: 8080
+
+slis:
+  profile: interactive
+
+# ── Fault injection ────────────────────────────────────────────────────────
+# The demo has a built-in feature-flag fault mechanism (flagd). Map the common
+# taxonomy in faults/taxonomy.yaml onto those flags rather than injecting
+# externally where a native equivalent exists — it is more faithful and it
+# removes us from the loop on the control app.
+faults:
+  mechanism: flagd
+  mapping: faults/mappings/otel-demo.yaml

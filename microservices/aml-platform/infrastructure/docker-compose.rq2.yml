@@ -1,0 +1,34 @@
+# Overlay for the obligation-deadline experiment.
+#
+#   docker compose -f infrastructure/docker-compose.yml \
+#                  -f infrastructure/docker-compose.rq2.yml up -d
+#
+# Production defaults (window 300s, sweep 10s) make the experiment take half an
+# hour of wall clock to show anything. These values compress it to minutes
+# WITHOUT changing the mechanism under test: the ledger, the sweep and the
+# discharge path are identical, only the clock is faster.
+#
+# The two constraints that must survive compression:
+#
+#   sweep-interval < window          otherwise a breach can be created and
+#                                    discharged between two sweeps and never
+#                                    be counted at all
+#
+#   sweep-interval < scrape-interval otherwise Prometheus reads the same stale
+#                                    gauge repeatedly and the overdue curve is
+#                                    a staircase artefact of this file rather
+#                                    than a property of the system
+#
+# Both hold here: 5s sweep < 30s window, and 5s sweep < 15s default scrape.
+#
+# REPORT THESE NUMBERS with any result produced under this overlay. A reviewer
+# who cannot tell whether a detection delay came from the system or from this
+# file will assume the latter, and will be right to.
+
+services:
+  transaction-monitoring:
+    environment:
+      AML_OBLIGATION_WINDOW_SECONDS: 30
+      AML_OBLIGATION_SWEEP_INTERVAL_MS: 5000
+      AML_OBLIGATION_SWEEP_INITIAL_DELAY_MS: 5000
+      AML_OBLIGATION_SWEEP_BATCH_SIZE: 500

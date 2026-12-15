@@ -1,0 +1,108 @@
+{
+  "campaign": "interactive-detection-matrix",
+  "app": "traceflix-platform",
+  "regime": "interactive",
+  "fault_id": "F4-network-partition",
+  "variant": "",
+  "target": "gateway-service <-> movie-service",
+  "repetition": 1,
+  "started": "2026-08-12T19:41:50+00:00",
+  "injection": {
+    "fault_id": "F4-network-partition",
+    "mechanism": "chaos-mesh",
+    "target": "gateway-service <-> movie-service",
+    "params": {
+      "kind": "NetworkChaos",
+      "name": "kb-f4-partition",
+      "spec": {
+        "action": "partition",
+        "mode": "all",
+        "direction": "both",
+        "selector": {
+          "labelSelectors": {
+            "app": "gateway-service"
+          }
+        },
+        "target": {
+          "mode": "all",
+          "selector": {
+            "namespaces": [
+              "on-demand-observability"
+            ],
+            "labelSelectors": {
+              "app": "movie-service"
+            }
+          }
+        }
+      }
+    },
+    "path": "request",
+    "taxonomy_params": {
+      "direction": "both-ways"
+    },
+    "injection_start_t": 90.9,
+    "injection_end_t": 270.9,
+    "verified": true,
+    "evidence": {
+      "manifest": {
+        "apiVersion": "chaos-mesh.org/v1alpha1",
+        "kind": "NetworkChaos",
+        "metadata": {
+          "name": "kb-f4-partition",
+          "namespace": "on-demand-observability"
+        },
+        "spec": {
+          "action": "partition",
+          "mode": "all",
+          "direction": "both",
+          "selector": {
+            "labelSelectors": {
+              "app": "gateway-service"
+            },
+            "namespaces": [
+              "on-demand-observability"
+            ]
+          },
+          "target": {
+            "mode": "all",
+            "selector": {
+              "namespaces": [
+                "on-demand-observability"
+              ],
+              "labelSelectors": {
+                "app": "movie-service"
+              }
+            }
+          }
+        }
+      },
+      "applied": "networkchaos.chaos-mesh.org/kb-f4-partition created",
+      "container_records": [
+        {
+          "id": "on-demand-observability/gateway-service-686fd8ddb4-mc8jj",
+          "phase": "Injected"
+        },
+        {
+          "id": "on-demand-observability/movie-service-5866758c4b-7sfkn",
+          "phase": "Injected"
+        }
+      ],
+      "conditions": {
+        "Selected": "True",
+        "AllInjected": "True",
+        "AllRecovered": "False",
+        "Paused": "False"
+      }
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.1,
+    "gauges": {},
+    "breaching": []
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F4-r1",
+  "samples": 61
+}

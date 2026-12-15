@@ -1,0 +1,10 @@
+# Research plane only — never installed into a runtime image.
+# torch and tensorflow are why: the services run exported weights in numpy.
+numpy>=2
+scipy>=1.11
+torch>=2.3            # CPU is plenty: the C2 model is ~36k parameters
+mcp>=2.3,<3           # research-plane MCP servers (research/servers)
+httpx>=0.27
+pytest>=8
+# Optional: the on-device IMU classifier (ml/imu_tf.py). Its tests skip without it.
+tensorflow>=2.16

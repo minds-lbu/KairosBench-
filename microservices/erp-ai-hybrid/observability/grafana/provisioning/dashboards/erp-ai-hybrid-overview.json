@@ -1,0 +1,152 @@
+{
+  "uid": "erp-ai-hybrid",
+  "title": "ERP AI-Hybrid — Overview",
+  "tags": ["erp-ai-hybrid", "microservices", "ai-hybrid"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Request classes (RQ1 / RQ3)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "collapsed": false
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency p95 by request class",
+      "description": "p95 server-side latency from the OTel HTTP histogram. A = POST /orders (order-service), A' = POST /orders/nl-lookup (order-service), B = POST /v1/assist (llm-gateway, the AI choke point). Live monitor; the paper's distribution comes from k6 and trace_metrics.py.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 8 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket{exported_job=\"order-service\", http_route=\"/orders\", http_request_method=\"POST\"}[$__rate_interval])) by (le))", "legendFormat": "A  baseline order" },
+        { "refId": "B", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket{exported_job=\"order-service\", http_route=\"/orders/nl-lookup\"}[$__rate_interval])) by (le))", "legendFormat": "A' nl-lookup (AI replacement)" },
+        { "refId": "C", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket{exported_job=\"llm-gateway\", http_route=\"/v1/assist\"}[$__rate_interval])) by (le))", "legendFormat": "B  assist (AI augmentation)" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Throughput by request class",
+      "description": "Successful requests/s per class (2xx). RQ2 throughput is measured under controlled k6 load; this is a live view.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "reqps", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 8 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(http_server_request_duration_seconds_count{exported_job=\"order-service\", http_route=\"/orders\", http_request_method=\"POST\", http_response_status_code=~\"2..\"}[$__rate_interval]))", "legendFormat": "A  baseline order" },
+        { "refId": "B", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(http_server_request_duration_seconds_count{exported_job=\"order-service\", http_route=\"/orders/nl-lookup\", http_response_status_code=~\"2..\"}[$__rate_interval]))", "legendFormat": "A' nl-lookup (AI replacement)" },
+        { "refId": "C", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum(rate(http_server_request_duration_seconds_count{exported_job=\"llm-gateway\", http_route=\"/v1/assist\", http_response_status_code=~\"2..\"}[$__rate_interval]))", "legendFormat": "B  assist (AI augmentation)" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Resilience — failure propagation (RQ4 / Benchmark 5)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+      "collapsed": false
+    },
+    {
+      "type": "timeseries",
+      "title": "Error rate per service (5xx)",
+      "description": "Share of 5xx responses per service. Failure-propagation metric for B5: count services crossing 1% within 60s of the AI-layer kill, and compare fail_open vs fail_closed.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10 }, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "red", "value": 0.01 } ] } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "(sum by (exported_job) (rate(http_server_request_duration_seconds_count{http_response_status_code=~\"5..\"}[$__rate_interval])) or (sum by (exported_job) (rate(http_server_request_duration_seconds_count[$__rate_interval])) * 0)) / clamp_min(sum by (exported_job) (rate(http_server_request_duration_seconds_count[$__rate_interval])), 1e-9)", "legendFormat": "{{exported_job}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Circuit breaker — llm-gateway → rag",
+      "description": "Resilience4j calls by outcome and current breaker state (1 = active). The independent variable in B5 is fail_open vs fail_closed; the breaker is the mechanism.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 8 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (kind) (rate(resilience4j_circuitbreaker_calls_seconds_count{name=\"rag\"}[$__rate_interval]))", "legendFormat": "calls/s {{kind}}" },
+        { "refId": "B", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (state) (resilience4j_circuitbreaker_state{name=\"rag\", state=~\"open|half_open\"})", "legendFormat": "state {{state}}" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Async pipeline (RQ3 / Benchmark 6)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 },
+      "collapsed": false
+    },
+    {
+      "type": "timeseries",
+      "title": "Kafka consumer lag (records)",
+      "description": "Max consumer lag reported by the JVM Kafka client (llm-gateway response consumer). NOTE: the authoritative B6 queue-residence metric is trace-derived (consumer span start − producer span end); this panel is a live backpressure indicator.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 19 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 8 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "max by (client_id, topic) (kafka_consumer_fetch_manager_records_lag)", "legendFormat": "{{client_id}} · {{topic}}" }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Resource usage per container (RQ2 / RQ4)",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 27 },
+      "collapsed": false
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU per Java service (Micrometer)",
+      "description": "process_cpu_usage per ERP-core / gateway service (fraction of one core). Reliable on any host. Python AI-layer CPU is in the cAdvisor panel below.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 28 },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 6 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "process_cpu_usage{job=\"services-actuator\"}", "legendFormat": "{{instance}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory per Java service (JVM used)",
+      "description": "Sum of jvm_memory_used_bytes (heap + non-heap) per service. RSS proxy for the Java tier; Python AI-layer memory is in the cAdvisor panel below.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 28 },
+      "fieldConfig": { "defaults": { "unit": "bytes", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 6 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (instance) (jvm_memory_used_bytes{job=\"services-actuator\"})", "legendFormat": "{{instance}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "CPU per container — all services (cAdvisor)",
+      "description": "container_cpu_usage_seconds_total rate = CPU cores, uniform across the Java core and the Python AI layer (the RQ2/RQ4 source). NOTE: the `name` label resolves on Linux Docker hosts; on Docker Desktop (Windows/Mac) cAdvisor's docker factory can't read names, so this panel is empty there — run measurement passes on a Linux host, or use `docker stats`.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 36 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 6 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"erp-ai-hybrid.*\"}[$__rate_interval]))", "legendFormat": "{{name}}" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Memory per container — all services (cAdvisor)",
+      "description": "container_memory_working_set_bytes — peak RSS proxy for RQ2 resource efficiency, including the Python AI layer. Same Linux-host caveat as the CPU panel.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 36 },
+      "fieldConfig": { "defaults": { "unit": "bytes", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 6 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["last", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "refId": "A", "datasource": { "type": "prometheus", "uid": "prometheus" }, "expr": "sum by (name) (container_memory_working_set_bytes{name=~\"erp-ai-hybrid.*\"})", "legendFormat": "{{name}}" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+# Campaign recorder: the measured-telemetry counterpart of the generator.
+#
+# A separate Deployment from `aiops`, for three reasons that all bite over a
+# thirty-hour run:
+#
+#   * **Durability.** The aiops pod mounts its source from an `emptyDir`, so a
+#     restart re-runs the initContainer and wipes anything written beside it. The
+#     whole campaign would go with it. Here the source stays on an emptyDir (it is
+#     meant to be replaced on every refresh) but `data/` is a PVC, so a restarted
+#     pod resumes onto the file it was already appending to.
+#   * **Isolation.** The aiops pod serves the dashboard and hosts the LLM detector
+#     under a 3Gi limit. A campaign should not compete with that, nor die with it.
+#   * **RBAC.** The recorder reads the deployment scale of the load generators to
+#     tell which operating point the cluster is in, which the aiops Role does not
+#     grant. Without it the read 403s, `_regime` returns "?", and every window is
+#     tagged unknown -- the column the analysis splits train from test on.
+#
+# Deploy:
+#   kubectl apply -f aiops/k8s/campaign-recorder.yaml
+# Watch:
+#   kubectl -n on-demand-observability logs -f deploy/campaign-recorder
+# Pull the data out (do this before deleting anything):
+#   kubectl -n on-demand-observability cp \
+#     $(kubectl -n on-demand-observability get pod -l app=campaign-recorder \
+#       -o jsonpath='{.items[0].metadata.name}'):/opt/traceflix/aiops/data/campaign_windows.jsonl \
+#     aiops/data/campaign_windows.jsonl
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: campaign-data
+  namespace: on-demand-observability
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+# The recorder needs everything the aiops Role grants plus the deployment scale
+# of the load generators. Kept as its own Role rather than widening aiops's: the
+# dashboard has no business reading deployments, and a campaign-only permission
+# should expire with the campaign.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: campaign-recorder
+  namespace: on-demand-observability
+rules:
+  - apiGroups: [""]
+    resources: ["events", "pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["chaos-mesh.org"]
+    resources: ["stresschaos", "networkchaos", "podchaos"]
+    verbs: ["get", "list", "watch"]
+  # Read-only, and `scale` as well as the deployment itself: the python client's
+  # read_namespaced_deployment_scale hits the scale subresource, which is a
+  # separate RBAC object from the deployment.
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/scale"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: campaign-recorder
+  namespace: on-demand-observability
+subjects:
+  - kind: ServiceAccount
+    name: aiops
+    namespace: on-demand-observability
+roleRef:
+  kind: Role
+  name: campaign-recorder
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campaign-recorder
+  namespace: on-demand-observability
+  labels: {app: campaign-recorder}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}      # one writer on the PVC, never two
+  selector: {matchLabels: {app: campaign-recorder}}
+  template:
+    metadata: {labels: {app: campaign-recorder}}
+    spec:
+      serviceAccountName: aiops
+      restartPolicy: Always
+      initContainers:
+        - name: src
+          image: traceflix/aiops-src:1.0.0
+          imagePullPolicy: Never
+          # Source over the emptyDir, exactly as the aiops pod does, then the PVC
+          # is mounted over data/ on top of it -- so a refresh replaces the code
+          # and never the campaign.
+          command: ["sh", "-c", "cp -a /src/. /app/"]
+          volumeMounts:
+            - {name: src, mountPath: /app}
+      containers:
+        - name: recorder
+          image: ghcr.io/ducanhptitb19cn028/traceflix-aiops:gpu
+          imagePullPolicy: IfNotPresent
+          workingDir: /opt/traceflix/aiops
+          command: ["python3", "-u", "-m", "streaming.record_campaign"]
+          # v2: windows collected before 2026-09-04T17:00Z carry a broken trace
+          # pillar -- trace_count was pinned at the search `limit` and error_spans
+          # was structurally zero (see collectors/telemetry.py). Their trace
+          # features are not comparable with these, so they are left in
+          # campaign_windows.jsonl and excluded from the analysis rather than
+          # concatenated.
+          # v3: the events pillar is now bounded to 120s too. Unbounded, it
+          # counted every event Kubernetes still retained (~1 h), so a pod_kill's
+          # BackOff events sat in the feature vector long after the episode was
+          # relabelled normal, and the pod churn from staging an operating point
+          # appeared in every window of that regime. v1 additionally has a dead
+          # trace pillar. Only v3 has all four pillars bounded; earlier files are
+          # kept for provenance and excluded from the analysis.
+          args: ["--out", "data/campaign_windows_v3.jsonl", "--cadence", "15"]
+          volumeMounts:
+            - {name: src,  mountPath: /opt/traceflix/aiops}
+            - {name: data, mountPath: /opt/traceflix/aiops/data}
+          env:
+            - {name: PROM_URL,     value: "http://prometheus:9090"}
+            - {name: VM_URL,       value: "http://victoriametrics.devops-agent.svc.cluster.local:8428"}
+            - {name: LOKI_URL,     value: "http://loki:3100"}
+            - {name: TEMPO_URL,    value: "http://tempo:3200"}
+            - {name: TF_NAMESPACE, value: "on-demand-observability"}
+            # Without this the collectors return generated telemetry and the
+            # recorder writes a synthetic campaign under a live filename. It
+            # aborts rather than start, but the variable belongs here anyway.
+            - {name: TF_LIVE,      value: "1"}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits:   {memory: 1Gi}
+      volumes:
+        - {name: src,  emptyDir: {}}
+        - {name: data, persistentVolumeClaim: {claimName: campaign-data}}

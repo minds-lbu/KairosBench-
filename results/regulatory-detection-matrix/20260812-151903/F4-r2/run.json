@@ -1,0 +1,41 @@
+{
+  "campaign": "regulatory-detection-matrix",
+  "app": "aml-platform",
+  "regime": "regulatory",
+  "fault_id": "F4-network-partition",
+  "variant": "",
+  "target": "case-management",
+  "repetition": 2,
+  "started": "2026-08-12T14:25:35+00:00",
+  "injection": {
+    "fault_id": "F4-network-partition",
+    "mechanism": "network-partition",
+    "target": "case-management",
+    "params": {
+      "direction": "both-ways"
+    },
+    "path": "discharge",
+    "taxonomy_params": {
+      "direction": "both-ways"
+    },
+    "injection_start_t": 91.2,
+    "injection_end_t": 271.2,
+    "verified": true,
+    "evidence": {
+      "network": "infrastructure_default",
+      "attached_networks_under_fault": []
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.0,
+    "gauges": {
+      "aml_obligations_outstanding": 0.0,
+      "aml_obligations_overdue": 0.0
+    }
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F4-r2",
+  "samples": 78
+}

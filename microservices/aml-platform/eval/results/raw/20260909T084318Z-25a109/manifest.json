@@ -1,0 +1,190 @@
+{
+  "run_id": "20260909T084318Z-25a109",
+  "config": {
+    "cluster": {
+      "context": "docker-desktop"
+    },
+    "namespaces": {
+      "aml": "aml",
+      "aiops": "aiops",
+      "monitoring": "monitoring",
+      "chaos": "chaos-mesh",
+      "data": "data"
+    },
+    "services": [
+      "customer-kyc",
+      "transaction-monitoring",
+      "case-management"
+    ],
+    "endpoints": {
+      "prometheus": "http://localhost:9090",
+      "loki": "http://localhost:3100",
+      "tempo": "http://localhost:3200",
+      "alerting": "http://localhost:8085"
+    },
+    "experiment": {
+      "trials_per_fault": 1,
+      "baseline_seconds": 300,
+      "fault_seconds": 420,
+      "recovery_seconds": 180,
+      "settle_seconds": 60,
+      "cycle_seconds": 60
+    },
+    "modalities": {
+      "metrics_only": {
+        "families": [
+          "metric"
+        ]
+      },
+      "metrics_logs": {
+        "families": [
+          "metric",
+          "log"
+        ]
+      },
+      "all_three": {
+        "families": [
+          "metric",
+          "log",
+          "trace"
+        ]
+      }
+    },
+    "faults": {
+      "latency-anomaly": {
+        "target": "transaction-monitoring",
+        "mechanism": "chaos-mesh/NetworkChaos",
+        "template": "latency-anomaly.yaml",
+        "params": {
+          "latency": "500ms",
+          "jitter": "50ms"
+        },
+        "expected_signal": "Trace span inflation and metric rate drop"
+      },
+      "resource-anomaly": {
+        "target": "case-management",
+        "mechanism": "chaos-mesh/StressChaos",
+        "template": "resource-anomaly.yaml",
+        "params": {
+          "workers": 2,
+          "load": 90
+        },
+        "expected_signal": "Metric CPU spike and log errors"
+      },
+      "functional-anomaly": {
+        "target": "transaction-monitoring",
+        "mechanism": "k8s-api/configmap-corruption",
+        "configmap": "aml-rules-config",
+        "key": "rules.json",
+        "expected_signal": "Log errors and metric misclassification"
+      },
+      "causal-cascade": {
+        "target": "customer-kyc",
+        "mechanism": "k8s-api/scale-to-zero",
+        "expected_signal": "Multi-service trace and metric propagation"
+      }
+    },
+    "rq3": {
+      "sampling_rates": [
+        0.0,
+        0.1,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "k6_script": "k6/rq3-overhead.js",
+      "repeats_per_rate": 5,
+      "slo_ms": 500,
+      "deployment_env_var": "TRACE_SAMPLE_RATE"
+    },
+    "analysis": {
+      "bootstrap_resamples": 10000,
+      "confidence_level": 0.95,
+      "random_seed": 20260805
+    }
+  },
+  "fault_classes": [
+    "latency-anomaly",
+    "resource-anomaly",
+    "functional-anomaly",
+    "causal-cascade"
+  ],
+  "trials_per_fault": 1,
+  "started_at": "2026-09-09T08:43:18.299021+00:00",
+  "trials": [
+    {
+      "fault_class": "latency-anomaly",
+      "trial": 1,
+      "verified": true,
+      "file": "trials/latency-anomaly-t001.json"
+    },
+    {
+      "fault_class": "resource-anomaly",
+      "trial": 1,
+      "verified": true,
+      "file": "trials/resource-anomaly-t001.json"
+    },
+    {
+      "fault_class": "functional-anomaly",
+      "trial": 1,
+      "verified": false,
+      "error": "kubectl get configmap aml-rules-config -n aml -o json failed: Error from server (NotFound): configmaps \"aml-rules-config\" not found"
+    },
+    {
+      "fault_class": "causal-cascade",
+      "trial": 1,
+      "verified": true,
+      "file": "trials/causal-cascade-t001.json"
+    }
+  ],
+  "finished_at": "2026-09-09T09:38:53.140931+00:00",
+  "_provenance": {
+    "generated_at": "2026-09-09T08:43:14.977386+00:00",
+    "git": {
+      "commit": "f6912fc4d57abd5a6cb50e28966a463044f0788b",
+      "dirty": false,
+      "dirty_files": [],
+      "branch": "feat/obligation-ledger"
+    },
+    "cluster": {
+      "available": true,
+      "node_count": 3,
+      "nodes": [
+        {
+          "name": "desktop-control-plane",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        },
+        {
+          "name": "desktop-worker",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        },
+        {
+          "name": "desktop-worker2",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "24609992Ki"
+        }
+      ]
+    },
+    "config_hash": "f1c075d76fd98cdd",
+    "libraries": {
+      "python": "3.14.0",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.4.6",
+      "sklearn": "1.8.0",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9"
+    },
+    "harness_version": "1.0.0"
+  }
+}

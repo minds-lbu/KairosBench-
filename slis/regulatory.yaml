@@ -1,0 +1,164 @@
+# SLI profile: REGULATORY / DEADLINE-BOUND regime
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# THIS FILE IS THE RQ2 ARGUMENT IN CONCRETE FORM.
+#
+# In this regime the obligation is not "respond fast" but "complete the
+# obligation before the deadline, correctly, and provably." A fault can leave
+# p99 latency completely flat while work silently stops behind it — the
+# transaction is accepted, the alert is never raised, the case is never opened.
+# Every latency SLI in interactive.yaml reads GREEN through that.
+#
+# The claim under test: the latency and error SLIs below (carried over
+# unchanged from the interactive profile) detect a MINORITY of the faults in
+# faults/taxonomy.yaml, while the deadline and completeness SLIs detect them.
+# If that holds, single-regime benchmark suites have biased the field's tooling.
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# Applies to: aml-platform
+
+profile: regulatory
+regime: regulatory
+
+# Carried over verbatim so the comparison is like-for-like. These are the
+# CONTROL SLIs — we expect them to miss things.
+inherits: interactive
+
+slis:
+
+  - id: deadline-miss-rate
+    family: deadline
+    description: >
+      Fraction of regulatory obligations not discharged within their window.
+      An alert raised by transaction-monitoring must result in an open case
+      within `aml.obligation.window-seconds`.
+    source: prometheus
+    query: |
+      sum(rate(aml_obligations_deadline_missed_total[5m]))
+      /
+      sum(rate(aml_obligations_opened_total[5m]))
+    unit: ratio
+    objective: {operator: "==", threshold: 0}
+    status: instrumented          # ObligationLedgerService (transaction-monitoring)
+    implementation:
+      service: transaction-monitoring
+      class: application/ObligationLedgerService.java
+      mechanism: scheduled-sweep  # NOT request-path — see below
+      config:
+        window_s: aml.obligation.window-seconds
+        sweep_interval_ms: aml.obligation.sweep-interval-ms
+    note: >
+      Counted by a scheduled sweep, not by a request handler. The failure being
+      detected is "the work never happens", and nothing on the request path can
+      observe that because the request path is never entered again. Any design
+      that instruments only handlers is structurally incapable of seeing it,
+      which is the RQ2 claim in one sentence.
+
+  - id: obligations-overdue
+    family: deadline
+    description: >
+      Count of obligations currently open and past deadline. THE RQ2 FIGURE:
+      this curve rises under fault while p99 latency and error rate stay flat.
+    source: prometheus
+    query: aml_obligations_overdue
+    unit: count
+    objective: {operator: "==", threshold: 0}
+    status: instrumented
+    note: >
+      Refreshed by the sweep, not on scrape, to avoid a COUNT(*) against the
+      database being measured. Gauge freshness is therefore bounded by the
+      sweep interval — keep it below the scrape interval and report both.
+
+  - id: pipeline-completeness
+    family: completeness
+    description: >
+      Obligations discharged over obligations opened. Detects work that stops
+      silently mid-pipeline: alerts raised but no case ever opened. Both
+      counters come from one service, so this is not a cross-job ratio.
+    source: prometheus
+    query: |
+      sum(rate(aml_obligations_discharged_total[5m]))
+      /
+      sum(rate(aml_obligations_opened_total[5m]))
+    unit: ratio
+    objective: {operator: ">=", threshold: 0.99}
+    status: instrumented
+    cross_check:
+      description: >
+        Independent completeness check across the service boundary, using the
+        pre-existing counters. Divergence between this and the obligation-based
+        ratio means the ledger itself is incomplete, not that the pipeline is.
+      query: |
+        sum(rate(aml_cases_opened_from_alert_total[5m]))
+        /
+        sum(rate(aml_alerts_raised_total[5m]))
+
+  - id: discharged-late-rate
+    family: deadline
+    description: >
+      Obligations discharged only AFTER their deadline passed. Separates "slow"
+      from "losing work": a merely slow system scores healthy on completeness
+      and badly here, a lossy system scores badly on both.
+    source: prometheus
+    query: |
+      sum(rate(aml_obligations_discharged_late_total[5m]))
+      /
+      sum(rate(aml_obligations_discharged_total[5m]))
+    unit: ratio
+    objective: {operator: "==", threshold: 0}
+    status: instrumented
+
+  - id: end-to-end-obligation-latency
+    family: deadline
+    description: >
+      Alert raised to case opened, across the Kafka boundary. Not an HTTP
+      latency — it spans an asynchronous hop that no request-scoped SLI can
+      see. Timed from the event's own occurredAt, so consumer lag is included
+      and a replayed backlog does not look instantaneous.
+    source: prometheus
+    query: |
+      histogram_quantile(0.95,
+        sum by (le) (rate(aml_obligation_discharge_seconds_bucket[5m])))
+    unit: seconds
+    objective: {operator: "<", threshold: 300}
+    status: instrumented
+
+  - id: ledger-integrity
+    family: compliance
+    description: >
+      Case events referencing an alert with no obligation, or unreadable case
+      events. Non-zero means the ledger is incomplete and every deadline metric
+      above is UNDERSTATING. A measurement fault, not a compliance one — must
+      be checked before any deadline result is reported.
+    source: prometheus
+    query: sum(rate(aml_case_events_unparseable_total[5m]))
+    unit: count_per_second
+    objective: {operator: "==", threshold: 0}
+    status: instrumented
+
+  - id: telemetry-egress-bytes
+    family: compliance
+    description: >
+      Bytes leaving the cluster boundary. The data-residency constraint makes
+      this a hard zero: a non-zero value is a compliance breach, not a
+      performance regression. No other suite has an SLI of this kind.
+    source: prometheus
+    query: |
+      sum(rate(container_network_transmit_bytes_total{
+        namespace=~"observability|microservice", egress="external"}[5m]))
+    unit: bytes_per_second
+    objective: {operator: "==", threshold: 0}
+
+  - id: audit-trail-integrity
+    family: compliance
+    description: >
+      Every Case state transition must have a matching immutable audit record.
+      A gap is a regulatory failure irrespective of performance.
+    source: prometheus
+    query: |
+      sum(rate(aml_case_transition_total[5m]))
+      -
+      sum(rate(aml_audit_record_written_total[5m]))
+    unit: count_per_second
+    objective: {operator: "==", threshold: 0}
+    status: to-be-instrumented    # case-management; not yet built

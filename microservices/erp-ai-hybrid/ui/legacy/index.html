@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP AI-HYBRID · OPERATIONS CONSOLE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Degrades to the local monospace/system stack when the stack runs offline. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div class="scanlines"></div>
+<div class="grain"></div>
+
+<!-- ══ GATE ══════════════════════════════════════════════════════════════ -->
+<section id="gate" class="gate">
+  <div class="card">
+    <div class="stripe"></div>
+    <div>
+      <div class="micro dim">[ RESTRICTED ]</div>
+      <h1 class="macro" style="font-size:2.1rem;margin:12px 0 4px">ERP<br>AI-HYBRID<sup class="hot">®</sup></h1>
+      <div class="micro dim" style="margin-bottom:22px">OPERATIONS CONSOLE / REV 2.6 / UNIT D-01</div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="u">Operator</label>
+          <input id="u" name="username" value="erp-admin" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="p">Credential</label>
+          <input id="p" name="password" type="password" value="erp-admin-pw" autocomplete="current-password" required>
+        </div>
+        <div class="err" id="gateErr"></div>
+        <button class="btn primary" style="width:100%;margin-top:10px" type="submit">&gt;&gt;&gt; AUTHENTICATE</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SHELL ═════════════════════════════════════════════════════════════ -->
+<div id="shell" class="shell hidden">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="mark">ERP<span class="hot">/</span>AI<sup>®</sup></div>
+      <div class="sub">OPERATIONS CONSOLE</div>
+    </div>
+    <nav id="nav">
+      <a href="#overview"  data-pane="overview"><span class="idx">01</span><span>Overview</span></a>
+      <a href="#stock"     data-pane="stock"><span class="idx">02</span><span>Stock</span></a>
+      <a href="#orders"    data-pane="orders"><span class="idx">03</span><span>Orders</span></a>
+      <a href="#ledger"    data-pane="ledger"><span class="idx">04</span><span>Ledger</span></a>
+      <a href="#coldchain" data-pane="coldchain"><span class="idx">05</span><span>Cold Chain</span></a>
+      <a href="#assist"    data-pane="assist"><span class="idx">06</span><span>Assist</span></a>
+    </nav>
+    <div class="foot">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">
+        <span class="lamp" id="lamp"></span><span id="linkTxt">LINK / ---</span>
+      </div>
+      <div>OPERATOR / <span id="who">---</span></div>
+      <button class="btn sm" id="logout" style="width:100%;margin-top:10px">SIGN OUT</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="crumb">ERP-AI-HYBRID <span class="dim">///</span> <b id="crumb">OVERVIEW</b></div>
+      <div class="micro dim" id="clock">--:--:--</div>
+    </div>
+
+    <!-- ── 01 OVERVIEW ─────────────────────────────────────────────── -->
+    <section class="pane on" id="pane-overview">
+      <div class="head" style="padding:0 0 20px;border:0">
+        <div class="kicker micro">[ SYSTEM STATUS ]</div>
+        <h1 class="macro">Operations<br>Overview</h1>
+        <p>Live state of the ERP core, the AI layer and the material ledger. Every figure
+           below is read through the gateway, so what this console can see is exactly what
+           any other client can see.</p>
+      </div>
+
+      <div class="grid g4" style="margin-bottom:22px">
+        <div class="tile"><div class="label micro">Gateway</div><div class="val sm" id="ovGw">---</div><div class="note">Ingress / JWT</div></div>
+        <div class="tile"><div class="label micro">Stock lines</div><div class="val sm" id="ovSku">---</div><div class="note">Distinct SKUs</div></div>
+        <div class="tile"><div class="label micro">Orders</div><div class="val sm" id="ovOrders">---</div><div class="note">All statuses</div></div>
+        <div class="tile"><div class="label micro">Low stock</div><div class="val sm" id="ovLow">---</div><div class="note">At or below reorder</div></div>
+      </div>
+
+      <div class="block">
+        <header><h2>[ Request classes ]</h2><span class="micro dim">docs/metrics.md</span></header>
+        <div class="body flush">
+          <table>
+            <thead><tr><th>Class</th><th>Definition</th><th>Path</th><th class="num">Probe</th></tr></thead>
+            <tbody id="classTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 02 STOCK ────────────────────────────────────────────────── -->
+    <section class="pane" id="pane-stock">
+      <div class="head" style="padding:0 0 20px;border:0">
+        <div class="kicker micro">[ INVENTORY ]</div>
+        <h1 class="macro">Stock</h1>
+        <p>On-hand is what is physically there. Available is what may still be promised.
+           A hold moves the second without moving the first — conflating them is how a
+           system oversells.</p>
+      </div>
+      <div class="block">
+        <header>
+          <h2>[ Stock positions ]</h2>
+          <button class="btn sm" data-reload="stock">&gt; REFRESH</button>
+        </header>
+        <div class="body flush scroll">
+          <table>
+            <thead><tr><th>SKU</th><th>Warehouse</th><th class="num">On hand</th><th class="num">Reserved</th><th class="num">Available</th><th>Flag</th></tr></thead>
+            <tbody id="stockTable"><tr><td colspan="6" class="empty">Awaiting link</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 03 ORDERS ───────────────────────────────────────────────── -->
+    <section class="pane" id="pane-orders">
+      <div class="head" style="padding:0 0 20px;border:0">
+        <div class="kicker micro">[ CLASS A ]</div>
+        <h1 class="macro">Orders</h1>
+        <p>The baseline saga: customer, product, inventory, credit — with compensation if
+           any step fails. Shipping commits the hold; cancelling releases it and refunds
+           the credit line.</p>
+      </div>
+      <div class="block">
+        <header>
+          <h2>[ Order register ]</h2>
+          <button class="btn sm" data-reload="orders">&gt; REFRESH</button>
+        </header>
+        <div class="body flush scroll">
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Status</th><th class="num">Total</th><th>Created</th><th class="num">Action</th></tr></thead>
+            <tbody id="orderTable"><tr><td colspan="6" class="empty">Awaiting link</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 04 LEDGER ───────────────────────────────────────────────── -->
+    <section class="pane" id="pane-ledger">
+      <div class="head" style="padding:0 0 20px;border:0">
+        <div class="kicker micro">[ PHASE 5 / MATERIAL LEDGER ]</div>
+        <h1 class="macro">Ledger</h1>
+        <p>Stock is never mutated, it is moved by a coded document. Quantity is a
+           projection of what has been posted, so every change carries a movement type, a
+           reason and a caller — and can be undone by a reversal rather than an edit.</p>
+      </div>
+
+      <div class="grid g2" style="margin-bottom:22px">
+        <div class="tile">
+          <div class="label micro">Position query</div>
+          <div class="row" style="margin-top:12px">
+            <input id="ledgerSku" placeholder="SKU-100" value="SKU-100">
+            <button class="btn" id="ledgerGo">&gt; QUERY</button>
+          </div>
+          <div class="note" id="ledgerNote">ERP_DEPTH=full required</div>
+        </div>
+        <div class="tile">
+          <div class="label micro">Position</div>
+          <div class="val sm" id="posAvail">---</div>
+          <div class="note" id="posBreak">On hand --- / reserved --- / unavailable ---</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <header><h2>[ Post goods movement ]</h2><span class="micro dim">561 / 101 / 201 / 309 / 322 / 321 / 350 / 551 / 701 / 702</span></header>
+        <div class="body">
+          <div class="row">
+            <div><label for="mvType">Movement</label>
+              <select id="mvType">
+                <option value="561">561 — initial entry</option>
+                <option value="101">101 — goods receipt</option>
+                <option value="201">201 — goods issue</option>
+                <option value="701">701 — PI surplus</option>
+                <option value="702">702 — PI loss</option>
+              </select></div>
+            <div><label for="mvSku">SKU</label><input id="mvSku" value="SKU-100"></div>
+            <div><label for="mvQty">Quantity</label><input id="mvQty" type="number" value="10" min="0.001" step="0.001"></div>
+            <div><label for="mvReason">Reason</label><input id="mvReason" placeholder="required for 350/551/70x"></div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+            <button class="btn primary" id="mvPost">&gt;&gt;&gt; POST DOCUMENT</button>
+            <span class="err" id="mvErr"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <header><h2>[ Segments ]</h2><span class="micro dim">bin / batch / condition</span></header>
+        <div class="body flush scroll">
+          <table>
+            <thead><tr><th>SKU</th><th>Bin</th><th>Batch</th><th>Condition</th><th class="num">On hand</th><th class="num">Reserved</th><th class="num">Available</th></tr></thead>
+            <tbody id="segTable"><tr><td colspan="7" class="empty">Query a SKU above</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 05 COLD CHAIN ───────────────────────────────────────────── -->
+    <section class="pane" id="pane-coldchain">
+      <div class="head" style="padding:0 0 20px;border:0">
+        <div class="kicker micro">[ CLASS C / SECOND DECISION SHAPE ]</div>
+        <h1 class="macro">Cold<br>Chain</h1>
+        <p>Judged on cumulative exposure over a rolling window, not an instantaneous
+           threshold. A door opening spends budget; a failed compressor exhausts it —
+           and no single reading tells those apart.</p>
+      </div>
+      <div class="block">
+        <header>
+          <h2>[ Batches ]</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="ccSku" value="SKU-100" style="width:130px">
+            <button class="btn sm" data-reload="coldchain">&gt; LOAD</button>
+          </div>
+        </header>
+        <div class="body flush scroll">
+          <table>
+            <thead><tr><th>Batch</th><th>SKU</th><th>Expires</th><th>Status</th><th>Restriction</th><th class="num">Action</th></tr></thead>
+            <tbody id="batchTable"><tr><td colspan="6" class="empty">Load a SKU</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="block">
+        <header><h2>[ Assessment log ]</h2></header>
+        <div class="body"><div class="log" id="ccLog"><div class="empty">No assessments this session</div></div></div>
+      </div>
+    </section>
+
+    <!-- ── 06 ASSIST ───────────────────────────────────────────────── -->
+    <section class="pane" id="pane-assist">
+      <div class="head" style="padding:0 0 20px;border:0">
+        <div class="kicker micro">[ CLASS B / CLASS A′ ]</div>
+        <h1 class="macro">Assist</h1>
+        <p>Class B is knowledge Q&amp;A with no non-AI equivalent. Class A′ reaches the same
+           answer as a plain order read, through the AI path — the pair is what measures
+           the architectural tax of substitution.</p>
+      </div>
+      <div class="block">
+        <header>
+          <h2>[ Console ]</h2>
+          <div style="display:flex;gap:8px">
+            <button class="btn sm" id="modeB">CLASS B</button>
+            <button class="btn sm" id="modeA">CLASS A′</button>
+          </div>
+        </header>
+        <div class="body">
+          <div class="log" id="assistLog"><div class="empty">Channel idle</div></div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px">
+            <input id="assistIn" placeholder="What is the return policy for opened electronics?">
+            <button class="btn primary" id="assistGo">&gt;&gt;&gt; SEND</button>
+          </div>
+          <div class="micro dim" id="assistMode" style="margin-top:10px">MODE / CLASS B &mdash; POST /api/v1/assist</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

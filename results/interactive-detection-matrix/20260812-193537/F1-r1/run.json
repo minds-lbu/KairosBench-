@@ -1,0 +1,91 @@
+{
+  "campaign": "interactive-detection-matrix",
+  "app": "traceflix-platform",
+  "regime": "interactive",
+  "fault_id": "F1-latency-injection",
+  "variant": "",
+  "target": "movie-service",
+  "repetition": 1,
+  "started": "2026-08-12T20:08:18+00:00",
+  "injection": {
+    "fault_id": "F1-latency-injection",
+    "mechanism": "chaos-mesh",
+    "target": "movie-service",
+    "params": {
+      "kind": "NetworkChaos",
+      "name": "kb-f1-latency",
+      "spec": {
+        "action": "delay",
+        "mode": "all",
+        "selector": {
+          "labelSelectors": {
+            "app": "movie-service"
+          }
+        },
+        "delay": {
+          "latency": "100ms",
+          "jitter": "50ms",
+          "correlation": "0"
+        }
+      }
+    },
+    "path": "request",
+    "taxonomy_params": {
+      "delay_ms": 100,
+      "jitter_ms": 50
+    },
+    "injection_start_t": 91.0,
+    "injection_end_t": 271.0,
+    "verified": true,
+    "evidence": {
+      "manifest": {
+        "apiVersion": "chaos-mesh.org/v1alpha1",
+        "kind": "NetworkChaos",
+        "metadata": {
+          "name": "kb-f1-latency",
+          "namespace": "on-demand-observability"
+        },
+        "spec": {
+          "action": "delay",
+          "mode": "all",
+          "selector": {
+            "labelSelectors": {
+              "app": "movie-service"
+            },
+            "namespaces": [
+              "on-demand-observability"
+            ]
+          },
+          "delay": {
+            "latency": "100ms",
+            "jitter": "50ms",
+            "correlation": "0"
+          }
+        }
+      },
+      "applied": "networkchaos.chaos-mesh.org/kb-f1-latency created",
+      "container_records": [
+        {
+          "id": "on-demand-observability/movie-service-5866758c4b-7sfkn",
+          "phase": "Injected"
+        }
+      ],
+      "conditions": {
+        "AllRecovered": "False",
+        "Paused": "False",
+        "Selected": "True",
+        "AllInjected": "True"
+      }
+    }
+  },
+  "settle": {
+    "settled": true,
+    "seconds": 0.1,
+    "gauges": {},
+    "breaching": []
+  },
+  "valid": true,
+  "invalid_reason": "",
+  "run_id": "F1-r1",
+  "samples": 78
+}

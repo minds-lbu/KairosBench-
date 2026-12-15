@@ -1,0 +1,902 @@
+{
+  "run_id": "20260825T105043Z-6c8dd7",
+  "trial": 1,
+  "fault_class": "latency-anomaly",
+  "spec": {
+    "target": "transaction-monitoring",
+    "mechanism": "chaos-mesh/NetworkChaos",
+    "template": "latency-anomaly.yaml",
+    "params": {
+      "latency": "500ms",
+      "jitter": "50ms"
+    },
+    "expected_signal": "Trace span inflation and metric rate drop"
+  },
+  "injection": {
+    "trial": 1,
+    "fault_class": "latency-anomaly",
+    "target": "transaction-monitoring",
+    "namespace": "aml",
+    "mechanism": "chaos-mesh/NetworkChaos",
+    "resource_name": "eval-latency-anomaly-t001",
+    "t0": "2026-08-25T10:55:43Z",
+    "t1": "2026-08-25T10:59:46.023658+00:00",
+    "ground_truth_source": "chaos-mesh/creationTimestamp",
+    "params": {
+      "latency": "500ms",
+      "jitter": "50ms"
+    },
+    "rendered_manifest": "D:\\ResearchWithDrSatish\\aml-platform\\eval\\results\\raw\\20260825T105043Z-6c8dd7\\manifests\\eval-latency-anomaly-t001.yaml",
+    "errors": []
+  },
+  "window": {
+    "start": 1787655043.760158,
+    "end": 1787655766.0242026,
+    "start_iso": "2026-08-25T10:50:43.760158+00:00",
+    "end_iso": "2026-08-25T11:02:46.024203+00:00",
+    "step_seconds": 60
+  },
+  "collection_health": {
+    "metrics_unavailable": [],
+    "logs_unavailable": [],
+    "traces_unavailable": [],
+    "traces_censored": [
+      "customer-kyc",
+      "transaction-monitoring",
+      "case-management"
+    ],
+    "detections_available": true
+  },
+  "cycles": [
+    {
+      "index": 0,
+      "start": 1787655043.760158,
+      "end": 1787655103.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.11908471433723332,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.16018429161421027,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.08603625838310537
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": false,
+      "detections": []
+    },
+    {
+      "index": 1,
+      "start": 1787655103.760158,
+      "end": 1787655163.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.10543027223390092,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.13034060203832845,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.06882278544048348
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": false,
+      "detections": []
+    },
+    {
+      "index": 2,
+      "start": 1787655163.760158,
+      "end": 1787655223.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.1326885227669283,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.14832573096443966,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.07018151058243335
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": false,
+      "detections": []
+    },
+    {
+      "index": 3,
+      "start": 1787655223.760158,
+      "end": 1787655283.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.09119499493013264,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.14829016953615412,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.06365628502861653
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": false,
+      "detections": []
+    },
+    {
+      "index": 4,
+      "start": 1787655283.760158,
+      "end": 1787655343.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.11719739404891161,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.15977680762329982,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.07452140499627533
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": true,
+      "detections": []
+    },
+    {
+      "index": 5,
+      "start": 1787655343.760158,
+      "end": 1787655403.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.07537042481501276,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.15393494226902082,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.0701704699317526
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": true,
+      "detections": []
+    },
+    {
+      "index": 6,
+      "start": 1787655403.760158,
+      "end": 1787655463.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.09996387453153434,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.1661413584165855,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.07021999338674081
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": true,
+      "detections": []
+    },
+    {
+      "index": 7,
+      "start": 1787655463.760158,
+      "end": 1787655523.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.09078976904434166,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.13582971212038245,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.08611511018974073
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": true,
+      "detections": []
+    },
+    {
+      "index": 8,
+      "start": 1787655523.760158,
+      "end": 1787655583.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.09379054350560967,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.13713113476322117,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.0725649130501122
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": true,
+      "detections": []
+    },
+    {
+      "index": 9,
+      "start": 1787655583.760158,
+      "end": 1787655643.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.08202035053386705,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.14898730299983334,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.06706895071835926
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": true,
+      "detections": []
+    },
+    {
+      "index": 10,
+      "start": 1787655643.760158,
+      "end": 1787655703.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.0968974426321855,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.1568670023390665,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.06680521367774661
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": false,
+      "detections": []
+    },
+    {
+      "index": 11,
+      "start": 1787655703.760158,
+      "end": 1787655763.760158,
+      "features": {
+        "metric": {
+          "customer-kyc.request_rate": null,
+          "customer-kyc.mean_latency_s": null,
+          "customer-kyc.error_rate": null,
+          "customer-kyc.jvm_memory_bytes": null,
+          "customer-kyc.cpu_cores": 0.06433303657926137,
+          "transaction-monitoring.request_rate": null,
+          "transaction-monitoring.mean_latency_s": null,
+          "transaction-monitoring.error_rate": null,
+          "transaction-monitoring.jvm_memory_bytes": null,
+          "transaction-monitoring.cpu_cores": 0.13003155550433199,
+          "case-management.request_rate": null,
+          "case-management.mean_latency_s": null,
+          "case-management.error_rate": null,
+          "case-management.jvm_memory_bytes": null,
+          "case-management.cpu_cores": 0.07432195812647506
+        },
+        "log": {
+          "customer-kyc.log_error_count": null,
+          "transaction-monitoring.log_error_count": null,
+          "case-management.log_error_count": null
+        },
+        "trace": {
+          "customer-kyc.trace_count@window": 1000,
+          "customer-kyc.trace_error_count@window": 0,
+          "customer-kyc.trace_p95_ms@window": 12.049999999999955,
+          "customer-kyc.trace_mean_ms@window": 4.66530612244898,
+          "transaction-monitoring.trace_count@window": 1000,
+          "transaction-monitoring.trace_error_count@window": 0,
+          "transaction-monitoring.trace_p95_ms@window": 7.0,
+          "transaction-monitoring.trace_mean_ms@window": 4.192697768762677,
+          "case-management.trace_count@window": 1000,
+          "case-management.trace_error_count@window": 0,
+          "case-management.trace_p95_ms@window": 12.0,
+          "case-management.trace_mean_ms@window": 4.476340694006309
+        }
+      },
+      "is_fault": false,
+      "detections": []
+    }
+  ],
+  "raw": {
+    "metrics": {
+      "source": "prometheus",
+      "series": {
+        "customer-kyc": {
+          "request_rate": [],
+          "mean_latency_s": [],
+          "error_rate": [],
+          "jvm_memory_bytes": [],
+          "cpu_cores": [
+            [
+              1787655043.76,
+              0.1090528613996802
+            ],
+            [
+              1787655103.76,
+              0.11908471433723332
+            ],
+            [
+              1787655163.76,
+              0.10543027223390092
+            ],
+            [
+              1787655223.76,
+              0.1326885227669283
+            ],
+            [
+              1787655283.76,
+              0.09119499493013264
+            ],
+            [
+              1787655343.76,
+              0.11719739404891161
+            ],
+            [
+              1787655403.76,
+              0.07537042481501276
+            ],
+            [
+              1787655463.76,
+              0.09996387453153434
+            ],
+            [
+              1787655523.76,
+              0.09078976904434166
+            ],
+            [
+              1787655583.76,
+              0.09379054350560967
+            ],
+            [
+              1787655643.76,
+              0.08202035053386705
+            ],
+            [
+              1787655703.76,
+              0.0968974426321855
+            ],
+            [
+              1787655763.76,
+              0.06433303657926137
+            ]
+          ]
+        },
+        "transaction-monitoring": {
+          "request_rate": [],
+          "mean_latency_s": [],
+          "error_rate": [],
+          "jvm_memory_bytes": [],
+          "cpu_cores": [
+            [
+              1787655043.76,
+              0.1720083249969327
+            ],
+            [
+              1787655103.76,
+              0.16018429161421027
+            ],
+            [
+              1787655163.76,
+              0.13034060203832845
+            ],
+            [
+              1787655223.76,
+              0.14832573096443966
+            ],
+            [
+              1787655283.76,
+              0.14829016953615412
+            ],
+            [
+              1787655343.76,
+              0.15977680762329982
+            ],
+            [
+              1787655403.76,
+              0.15393494226902082
+            ],
+            [
+              1787655463.76,
+              0.1661413584165855
+            ],
+            [
+              1787655523.76,
+              0.13582971212038245
+            ],
+            [
+              1787655583.76,
+              0.13713113476322117
+            ],
+            [
+              1787655643.76,
+              0.14898730299983334
+            ],
+            [
+              1787655703.76,
+              0.1568670023390665
+            ],
+            [
+              1787655763.76,
+              0.13003155550433199
+            ]
+          ]
+        },
+        "case-management": {
+          "request_rate": [],
+          "mean_latency_s": [],
+          "error_rate": [],
+          "jvm_memory_bytes": [],
+          "cpu_cores": [
+            [
+              1787655043.76,
+              0.08549305858922407
+            ],
+            [
+              1787655103.76,
+              0.08603625838310537
+            ],
+            [
+              1787655163.76,
+              0.06882278544048348
+            ],
+            [
+              1787655223.76,
+              0.07018151058243335
+            ],
+            [
+              1787655283.76,
+              0.06365628502861653
+            ],
+            [
+              1787655343.76,
+              0.07452140499627533
+            ],
+            [
+              1787655403.76,
+              0.0701704699317526
+            ],
+            [
+              1787655463.76,
+              0.07021999338674081
+            ],
+            [
+              1787655523.76,
+              0.08611511018974073
+            ],
+            [
+              1787655583.76,
+              0.0725649130501122
+            ],
+            [
+              1787655643.76,
+              0.06706895071835926
+            ],
+            [
+              1787655703.76,
+              0.06680521367774661
+            ],
+            [
+              1787655763.76,
+              0.07432195812647506
+            ]
+          ]
+        }
+      },
+      "unavailable": []
+    },
+    "logs": {
+      "source": "loki",
+      "series": {
+        "customer-kyc": {
+          "log_error_count": []
+        },
+        "transaction-monitoring": {
+          "log_error_count": []
+        },
+        "case-management": {
+          "log_error_count": []
+        }
+      },
+      "unavailable": []
+    },
+    "traces": {
+      "source": "tempo",
+      "limit": 1000,
+      "series": {
+        "customer-kyc": {
+          "trace_count": 1000,
+          "trace_error_count": 0,
+          "trace_p95_ms": 12.049999999999955,
+          "trace_mean_ms": 4.66530612244898
+        },
+        "transaction-monitoring": {
+          "trace_count": 1000,
+          "trace_error_count": 0,
+          "trace_p95_ms": 7.0,
+          "trace_mean_ms": 4.192697768762677
+        },
+        "case-management": {
+          "trace_count": 1000,
+          "trace_error_count": 0,
+          "trace_p95_ms": 12.0,
+          "trace_mean_ms": 4.476340694006309
+        }
+      },
+      "unavailable": [],
+      "censored": [
+        "customer-kyc",
+        "transaction-monitoring",
+        "case-management"
+      ]
+    },
+    "detections": {
+      "source": "alerting-service",
+      "available": true,
+      "returned": 0,
+      "saturated": false,
+      "incidents": []
+    }
+  },
+  "_provenance": {
+    "generated_at": "2026-08-25T10:50:41.814487+00:00",
+    "git": {
+      "commit": "6c792edd8e0b5b5cfd55d1a00cc65974582ab883",
+      "dirty": true,
+      "dirty_files": [
+        "M .gitignore",
+        " M KAIROSBENCH.md",
+        " M Makefile",
+        " M eval/README.md",
+        " M eval/chaos/templates/latency-anomaly.yaml",
+        " M eval/chaos/templates/resource-anomaly.yaml",
+        " M eval/runner/__pycache__/collect.cpython-314.pyc",
+        " M eval/runner/__pycache__/plot_fig5.cpython-314.pyc",
+        " M eval/runner/__pycache__/run_rq3.cpython-314.pyc",
+        " M eval/runner/__pycache__/score.cpython-314.pyc",
+        " M eval/runner/collect.py",
+        " M eval/runner/plot_fig5.py",
+        " M eval/runner/run_rq3.py",
+        " M eval/runner/score.py",
+        " M eval/scripts/port-forward.ps1",
+        " M eval/tests/__pycache__/test_scoring.cpython-314.pyc",
+        " M eval/tests/test_scoring.py",
+        " M fullDemo.md",
+        " M ml/llm-engine/main.py",
+        " M ml/ml-engine/fig5_eval.ipynb"
+      ],
+      "branch": "feat/obligation-ledger"
+    },
+    "cluster": {
+      "available": true,
+      "node_count": 3,
+      "nodes": [
+        {
+          "name": "desktop-control-plane",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "16377036Ki"
+        },
+        {
+          "name": "desktop-worker",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "16377036Ki"
+        },
+        {
+          "name": "desktop-worker2",
+          "kubelet": "v1.31.1",
+          "runtime": "containerd://1.7.18",
+          "os": "Debian GNU/Linux 12 (bookworm)",
+          "capacity_cpu": "12",
+          "capacity_memory": "16377036Ki"
+        }
+      ]
+    },
+    "config_hash": "9c3be46a3f6dda69",
+    "libraries": {
+      "python": "3.14.0",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "numpy": "2.4.6",
+      "sklearn": "1.8.0",
+      "scipy": "1.17.1",
+      "matplotlib": "3.10.9"
+    },
+    "harness_version": "1.0.0"
+  }
+}

@@ -1,0 +1,328 @@
+<mxfile host="app.diagrams.net" agent="erp-ai-hybrid" version="24.7.17">
+  <diagram id="system" name="1 · System Architecture">
+    <mxGraphModel dx="1800" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="ERP AI-Hybrid Microservices Testbed — system under study" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="900" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Main keyword: microservices architecture. AI-hybrid and the IoT tier are architectural extensions. Observability is the measurement instrument only — never a product feature." style="text;html=1;fontSize=12;fontColor=#666666;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="48" width="1100" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="g_erp" value="ERP core  ·  Spring Boot 3.3 / Java 21 / JPA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;fontSize=13;opacity=40;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="600" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="g_ai" value="AI layer  ·  Python 3.12 / FastAPI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;verticalAlign=top;fontStyle=1;fontSize=13;opacity=40;" vertex="1" parent="1">
+          <mxGeometry x="700" y="180" width="580" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="g_iot" value="IoT tier  ·  Class C actuation path" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;verticalAlign=top;fontStyle=1;fontSize=13;opacity=40;" vertex="1" parent="1">
+          <mxGeometry x="40" y="760" width="1240" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="g_obs" value="Observability&#10;(instrument only)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;fontSize=13;opacity=50;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="180" width="300" height="500" as="geometry" />
+        </mxCell>
+
+        <mxCell id="client" value="Client&#10;k6 / curl" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="60" y="90" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="gw" value="api-gateway :8080&#10;JWT gate · trace root" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="260" y="90" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth" value="auth-service :8081" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="70" y="230" width="160" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="cust" value="customer-service :8082&#10;tier · credit line" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="250" y="230" width="180" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="prod" value="product-service :8083&#10;price · tax · discount" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="450" y="230" width="170" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="inv" value="inventory-service :8084&#10;on-hand · reservations · ledger" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="70" y="330" width="200" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="order" value="order-service :8085&#10;saga + state machine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="330" y="330" width="190" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="pg" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="250" y="460" width="140" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="llmgw" value="llm-gateway :8086&#10;THE AI CHOKE POINT&#10;circuit breaker · failure mode" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="720" y="230" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="rag" value="rag-service :8002&#10;LangGraph retrieve → generate" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="990" y="235" width="210" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="know" value="knowledge-service :8001&#10;chunking · embeddings · vector search" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="990" y="330" width="210" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="locallm" value="local-llm :8004&#10;OpenAI-compatible adapter" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="990" y="425" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ollama" value="ollama&#10;llama3.2:1b" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="510" width="160" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="mockllm" value="mock-llm :8003&#10;lognormal latency (controlled)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="720" y="425" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ragworker" value="rag-worker&#10;Kafka consumer (Arch B)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="720" y="330" width="200" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="kafka" value="Kafka (KRaft)&#10;assist.requests / assist.responses&#10;telemetry.raw / telemetry.discrepancy / actuation.results" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="660" y="640" width="360" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="esp32" value="ESP32 shelf node&#10;load cell + HX711 · RFID gate&#10;store-and-forward buffer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="70" y="820" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="devsim" value="device-sim :8005&#10;HARNESS — controlled source&#10;+ ground-truth oracle" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="930" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="mosq" value="mosquitto :1883&#10;MQTT broker (edge / Pi)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="330" y="855" width="180" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="edge" value="edge-agent :8006&#10;dedupe (device,seq) · triage&#10;PROTOCOL BOUNDARY: MQTT → HTTP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="580" y="850" width="230" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest" value="iot-ingest :8087&#10;ingest → detect → resolve&#10;C0 rule | C1 via llm-gateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="890" y="850" width="220" height="65" as="geometry" />
+        </mxCell>
+
+        <mxCell id="otel" value="otel-collector" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="240" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="tempo" value="Tempo :3200&#10;traces" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="320" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="prom" value="Prometheus :9090&#10;metrics" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="395" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="cadv" value="cAdvisor :8088&#10;per-container CPU / memory" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="470" width="200" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="graf" value="Grafana :3000" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="545" width="200" height="45" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="client" target="gw"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="gw" target="auth"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="gw" target="cust"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="gw" target="prod"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" value="Class A" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeWidth=2;fontStyle=1" edge="1" parent="1" source="gw" target="order"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" value="saga" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="order" target="inv"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;" edge="1" parent="1" source="order" target="cust"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;" edge="1" parent="1" source="order" target="prod"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="order" target="pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="inv" target="pg"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e11" value="Class A′  nl-lookup" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeWidth=2;strokeColor=#82b366;fontStyle=1" edge="1" parent="1" source="order" target="llmgw"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e12" value="Class B  /v1/assist" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeWidth=2;strokeColor=#82b366;fontStyle=1" edge="1" parent="1" source="gw" target="llmgw"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="820" y="115" /></Array></mxGeometry></mxCell>
+        <mxCell id="e13" value="sync" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="llmgw" target="rag"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="rag" target="know"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="rag" target="locallm"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="locallm" target="ollama"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e17" value="LLM_URL toggle" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;" edge="1" parent="1" source="rag" target="mockllm"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e18" value="async (Arch B)" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="llmgw" target="kafka"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e19" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="kafka" target="ragworker"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e20" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;" edge="1" parent="1" source="ragworker" target="rag"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e21" value="MQTT QoS 1" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeColor=#d79b00;strokeWidth=2;" edge="1" parent="1" source="esp32" target="mosq"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e22" value="same wire protocol" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeColor=#b85450;dashed=1;strokeWidth=2;" edge="1" parent="1" source="devsim" target="mosq"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e23" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeColor=#d79b00;strokeWidth=2;" edge="1" parent="1" source="mosq" target="edge"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e24" value="HTTP /telemetry" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeColor=#d79b00;strokeWidth=2;" edge="1" parent="1" source="edge" target="ingest"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e25" value="telemetry.raw&#10;telemetry.discrepancy" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeColor=#d79b00;" edge="1" parent="1" source="ingest" target="kafka"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e26" value="Class C1 — AI decision&#10;(choke point preserved)" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeWidth=3;strokeColor=#82b366;fontStyle=1" edge="1" parent="1" source="ingest" target="llmgw"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1250" y="882" /><mxPoint x="1250" y="160" /><mxPoint x="820" y="160" /></Array></mxGeometry></mxCell>
+        <mxCell id="e27" value="ERP WRITE&#10;stock correction" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;strokeWidth=3;strokeColor=#d79b00;fontStyle=1" edge="1" parent="1" source="ingest" target="inv"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1000" y="1050" /><mxPoint x="20" y="1050" /><mxPoint x="20" y="357" /></Array></mxGeometry></mxCell>
+        <mxCell id="e28" value="actuation.results&#10;(harness scores decisions)" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#b85450;strokeWidth=2;" edge="1" parent="1" source="kafka" target="devsim"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="675" /><mxPoint x="620" y="965" /></Array></mxGeometry></mxCell>
+
+        <mxCell id="otelnote" value="Every service exports OTLP → otel-collector.&#10;Edges omitted for readability." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="1380" y="130" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e29" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="otelnote" target="otel"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e30" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="otel" target="tempo"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e31" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="otel" target="prom"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e32" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="tempo" target="graf"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e33" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="prom" target="graf"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e34" style="edgeStyle=orthogonalEdgeStyle;html=1;rounded=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="cadv" target="prom"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="planenote" value="TWO SEPARATE PLANES — do not merge.&#10;• Device telemetry is PRODUCT data: MQTT → HTTP → Kafka → Postgres.&#10;• OTel is the INSTRUMENT: OTLP → collector → Tempo / Prometheus.&#10;Device data must never be scraped into Prometheus, or the framing invariant is lost." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="720" width="300" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="Request classes" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;verticalAlign=top;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="860" width="300" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_txt" value="A   baseline ERP saga — no AI&#10;A′  AI replacement — same information goal&#10;B   AI augmentation — net-new capability&#10;C0  telemetry → rule → ERP write (control)&#10;C1  telemetry → RAG decision → ERP write&#10;&#10;A vs A′ and C0 vs C1 are the two paired&#10;comparisons. C is never compared to A/A′/B:&#10;those are user-initiated reads, C is a&#10;machine-initiated write." style="text;html=1;align=left;verticalAlign=top;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1352" y="885" width="280" height="190" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="classes" name="2 · Request Classes">
+    <mxGraphModel dx="1800" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="c_title" value="Request classes — the workload model" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="800" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c_sub" value="Each class is a distinct hop chain. The two PAIRED comparisons (A↔A′ read path, C0↔C1 write path) share an information or physical goal, so any difference is attributable to the AI, not to the task." style="text;html=1;fontSize=12;fontColor=#666666;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="48" width="1300" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="laneA" value="A — baseline (no AI)  ·  POST /api/orders" style="swimlane;html=1;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;opacity=50;fontStyle=1;horizontal=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1560" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="laneA"><mxGeometry x="30" y="45" width="110" height="40" as="geometry" /></mxCell>
+        <mxCell id="a2" value="api-gateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneA"><mxGeometry x="190" y="45" width="130" height="40" as="geometry" /></mxCell>
+        <mxCell id="a3" value="order-service" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneA"><mxGeometry x="370" y="45" width="130" height="40" as="geometry" /></mxCell>
+        <mxCell id="a4" value="customer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneA"><mxGeometry x="550" y="45" width="110" height="40" as="geometry" /></mxCell>
+        <mxCell id="a5" value="product" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneA"><mxGeometry x="700" y="45" width="110" height="40" as="geometry" /></mxCell>
+        <mxCell id="a6" value="inventory" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneA"><mxGeometry x="850" y="45" width="110" height="40" as="geometry" /></mxCell>
+        <mxCell id="a7" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="laneA"><mxGeometry x="1000" y="38" width="110" height="55" as="geometry" /></mxCell>
+        <mxCell id="ea1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneA" source="a1" target="a2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneA" source="a2" target="a3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneA" source="a3" target="a4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneA" source="a4" target="a5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea5" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneA" source="a5" target="a6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ea6" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneA" source="a6" target="a7"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="laneAp" value="A′ — AI replacement  ·  POST /api/orders/nl-lookup   (same information goal as GET /orders/{id})" style="swimlane;html=1;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;opacity=50;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="230" width="1560" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p1" value="client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="laneAp"><mxGeometry x="30" y="45" width="100" height="40" as="geometry" /></mxCell>
+        <mxCell id="p2" value="api-gateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneAp"><mxGeometry x="170" y="45" width="120" height="40" as="geometry" /></mxCell>
+        <mxCell id="p3" value="order-service" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneAp"><mxGeometry x="330" y="45" width="120" height="40" as="geometry" /></mxCell>
+        <mxCell id="p4" value="llm-gateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontStyle=1" vertex="1" parent="laneAp"><mxGeometry x="490" y="45" width="120" height="40" as="geometry" /></mxCell>
+        <mxCell id="p5" value="rag-service" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="laneAp"><mxGeometry x="650" y="45" width="120" height="40" as="geometry" /></mxCell>
+        <mxCell id="p6" value="knowledge" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="laneAp"><mxGeometry x="810" y="45" width="110" height="40" as="geometry" /></mxCell>
+        <mxCell id="p7" value="local-llm → ollama" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="laneAp"><mxGeometry x="960" y="45" width="150" height="40" as="geometry" /></mxCell>
+        <mxCell id="p8" value="order-service&#10;(resolve id)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneAp"><mxGeometry x="1150" y="42" width="130" height="46" as="geometry" /></mxCell>
+        <mxCell id="ep1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneAp" source="p1" target="p2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneAp" source="p2" target="p3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneAp" source="p3" target="p4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneAp" source="p4" target="p5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep5" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneAp" source="p5" target="p6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep6" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneAp" source="p6" target="p7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ep7" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneAp" source="p7" target="p8"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="laneB" value="B — AI augmentation  ·  POST /api/v1/assist   (net-new capability; reported as marginal cost, never compared against A)" style="swimlane;html=1;startSize=30;fillColor=#d5e8d4;strokeColor=#82b366;opacity=50;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="1560" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" value="client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;" vertex="1" parent="laneB"><mxGeometry x="30" y="45" width="100" height="40" as="geometry" /></mxCell>
+        <mxCell id="b2" value="api-gateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="laneB"><mxGeometry x="180" y="45" width="120" height="40" as="geometry" /></mxCell>
+        <mxCell id="b3" value="llm-gateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontStyle=1" vertex="1" parent="laneB"><mxGeometry x="350" y="45" width="120" height="40" as="geometry" /></mxCell>
+        <mxCell id="b4" value="rag-service" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="laneB"><mxGeometry x="640" y="45" width="120" height="40" as="geometry" /></mxCell>
+        <mxCell id="b5" value="knowledge + LLM" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="laneB"><mxGeometry x="820" y="45" width="140" height="40" as="geometry" /></mxCell>
+        <mxCell id="b6" value="Kafka&#10;assist.requests" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="laneB"><mxGeometry x="350" y="115" width="130" height="45" as="geometry" /></mxCell>
+        <mxCell id="b7" value="rag-worker" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="laneB"><mxGeometry x="530" y="115" width="120" height="45" as="geometry" /></mxCell>
+        <mxCell id="eb1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneB" source="b1" target="b2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eb2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneB" source="b2" target="b3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eb3" value="Architecture A — sync" style="edgeStyle=orthogonalEdgeStyle;html=1;fontStyle=1" edge="1" parent="laneB" source="b3" target="b4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eb4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneB" source="b4" target="b5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eb5" value="Architecture B — event-driven" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;fontStyle=1" edge="1" parent="laneB" source="b3" target="b6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eb6" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="laneB" source="b6" target="b7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="eb7" value="ONE shared RAG pipeline" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;fontStyle=1" edge="1" parent="laneB" source="b7" target="b4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="laneC" value="C0 / C1 — actuation path  ·  machine-initiated, WRITES ERP state   (the write-path twin of A ↔ A′)" style="swimlane;html=1;startSize=30;fillColor=#ffe6cc;strokeColor=#d79b00;opacity=50;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="560" width="1560" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="cc1" value="ESP32 / device-sim" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="laneC"><mxGeometry x="30" y="70" width="140" height="45" as="geometry" /></mxCell>
+        <mxCell id="cc2" value="mosquitto" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="laneC"><mxGeometry x="210" y="70" width="110" height="45" as="geometry" /></mxCell>
+        <mxCell id="cc3" value="edge-agent&#10;dedupe · triage" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="laneC"><mxGeometry x="360" y="70" width="130" height="45" as="geometry" /></mxCell>
+        <mxCell id="cc4" value="iot-ingest&#10;detect divergence" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1" vertex="1" parent="laneC"><mxGeometry x="530" y="70" width="140" height="45" as="geometry" /></mxCell>
+        <mxCell id="cc5" value="C0: ToleranceRule&#10;one instantaneous number" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="laneC"><mxGeometry x="720" y="30" width="180" height="45" as="geometry" /></mxCell>
+        <mxCell id="cc6" value="C1: llm-gateway → RAG&#10;+ reading history + persistence" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" vertex="1" parent="laneC"><mxGeometry x="720" y="115" width="180" height="45" as="geometry" /></mxCell>
+        <mxCell id="cc7" value="ADJUST / FLAG_FOR_COUNT / IGNORE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#333333;" vertex="1" parent="laneC"><mxGeometry x="960" y="70" width="180" height="45" as="geometry" /></mxCell>
+        <mxCell id="cc8" value="inventory-service&#10;ERP WRITE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontStyle=1" vertex="1" parent="laneC"><mxGeometry x="1200" y="70" width="150" height="45" as="geometry" /></mxCell>
+        <mxCell id="cc9" value="device-sim oracle&#10;scores every decision" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;" vertex="1" parent="laneC"><mxGeometry x="1390" y="70" width="140" height="45" as="geometry" /></mxCell>
+        <mxCell id="ec1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneC" source="cc1" target="cc2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneC" source="cc2" target="cc3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneC" source="cc3" target="cc4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneC" source="cc4" target="cc5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec5" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneC" source="cc4" target="cc6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec6" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneC" source="cc5" target="cc7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec7" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="laneC" source="cc6" target="cc7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec8" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="laneC" source="cc7" target="cc8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ec9" value="actuation.results" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;strokeColor=#b85450;" edge="1" parent="laneC" source="cc8" target="cc9"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="pairnote" value="Why the pairing works:  A and A′ reach the SAME information goal, one without AI and one through it — so the difference is the architectural tax of AI substitution, not a different task.&#10;C0 and C1 resolve the SAME physical discrepancy with the SAME three available outcomes — so the difference is the decision procedure alone. That is the only reason an accuracy comparison is meaningful." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=12;verticalAlign=middle;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="790" width="1560" height="80" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="classc" name="3 · Class C — sense · decide · act">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1050" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="l_title" value="Class C — the closed sense → decide → act loop, and what happens when the AI layer fails" style="text;html=1;fontSize=19;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1200" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s_phys" value="PHYSICAL TRUTH&#10;shelf holds 11 units" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="60" y="110" width="180" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s_belief" value="ERP BELIEF&#10;inventory-service records 12" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="60" y="200" width="180" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s_gap" value="DIVERGENCE = −1.0 unit&#10;&#10;Four possible causes, identical on&#10;an instantaneous reading:&#10;• load-cell drift&#10;• unit-mass variance&#10;• a PICK IN FLIGHT (self-resolving)&#10;• SHRINKAGE (does not resolve)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;spacingLeft=12;verticalAlign=top;spacingTop=8;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="320" y="110" width="270" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d_c0" value="C0 — ToleranceRule&#10;&#10;Input: |divergence| only&#10;&#10;1.0 &gt; 0.75 tolerance → ADJUST&#10;&#10;Necessarily wrong for a pick in flight:&#10;no threshold separates the two cases." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;spacingLeft=12;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="90" width="290" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="d_c1" value="C1 — llm-gateway → RAG&#10;&#10;Input: divergence + recent readings&#10;+ how long it has been open&#10;Retrieved: inventory-tolerance.md&#10;(10 s gate-scan window)&#10;&#10;Open 2 s → within the scan window&#10;→ IGNORE, wait for the scan." style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=12;verticalAlign=top;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="680" y="260" width="290" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act" value="ERP WRITE&#10;POST /stock  →  inventory-service" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=3;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="1070" y="150" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="oracle" value="ORACLE (device-sim)&#10;scores the decision against&#10;what physically happened" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;dashed=1;strokeWidth=2;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="1070" y="300" width="230" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fm_title" value="AI outage on a WRITE path — the RQ4 contrast" style="text;html=1;fontSize=15;fontStyle=1;align=left;" vertex="1" parent="1">
+          <mxGeometry x="60" y="470" width="700" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="fm_open" value="fail_open&#10;&#10;Fall back to the C0 rule and WRITE ANYWAY.&#10;&#10;ERP stays live. But every fallback decision is an&#10;unguided mutation, and the oracle charges for the&#10;wrong ones. On a read path this mode looked free;&#10;here it has a measurable error rate." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="510" width="420" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="fm_closed" value="fail_closed&#10;&#10;Write NOTHING. The discrepancy stays open.&#10;&#10;No wrong mutations — but belief−truth divergence&#10;accumulates for the whole outage, measured in&#10;unit·minutes, and the unresolved backlog is the&#10;consumer lag on telemetry.discrepancy." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="520" y="510" width="420" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="fm_shed" value="shed&#10;&#10;Drop the decision under backpressure.&#10;&#10;Bounds queue growth; the price is the decisions&#10;never made. Traded against accuracy on the same&#10;axes as the other two." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=12;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="980" y="510" width="420" height="160" as="geometry" />
+        </mxCell>
+
+        <mxCell id="finding" value="The reframing:  on a read path, fail_open vs fail_closed is latency-versus-availability — a degraded answer string against a 503.&#10;On a write path with physical ground truth, it becomes LATENCY-VERSUS-CORRECTNESS, with numbers on both sides:&#10;wrong-mutation rate under fail_open, and belief−truth divergence in unit·minutes under fail_closed." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;spacingLeft=14;verticalAlign=middle;fontSize=13;fontStyle=1" vertex="1" parent="1">
+          <mxGeometry x="60" y="710" width="1340" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="caveat" value="Note for analysis: the comparison is a genuine trade-off, not a rigged win for C1. Waiting out the gate-scan window costs C1 early detection of real shrinkage, while C0 catches it immediately and pays with false adjustments on picks. Net accuracy therefore depends on the pick-to-shrinkage ratio (IOT_PICK_RATE vs IOT_DISCREPANCY_RATE) — which makes that ratio an experimental factor worth sweeping, not a constant to fix." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;align=left;spacingLeft=14;verticalAlign=middle;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="830" width="1340" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="le1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="s_phys" target="s_gap"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="le2" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="s_belief" target="s_gap"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="le3" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="s_gap" target="d_c0"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="le4" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="s_gap" target="d_c1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="le5" value="ADJUST" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeWidth=2;" edge="1" parent="1" source="d_c0" target="act"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="le6" value="IGNORE" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;" edge="1" parent="1" source="d_c1" target="oracle"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="le7" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;strokeColor=#b85450;" edge="1" parent="1" source="act" target="oracle"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
