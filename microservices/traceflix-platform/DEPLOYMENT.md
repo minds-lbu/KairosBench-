@@ -14,7 +14,7 @@ which are fragile on Windows (see [Why not `make bootstrap`](#why-not-make-boots
 
 ```powershell
 make run-platform      # build 9 services -> images -> load into cluster -> deploy -> wait
-make run-experiments   # RQ1-RQ4 + drift + cost + plots  -> aiops/data/results/
+make run-experiments   # offline detection, drift and cost experiments + plots -> aiops/data/results/
 make run               # both of the above, end to end
 make run-down          # tear the namespaces back down
 
@@ -90,7 +90,7 @@ Run from **PowerShell** (not Git Bash / WSL).
 4. **Deploy** — `kubectl apply` the observability manifest + load-gen + VictoriaMetrics
    + the AIOps engine (`aiops/k8s/aiops.yaml`).
 5. **Wait** — `kubectl wait --for=condition=Available` on all deployments.
-6. **Experiments** (skipped by `run-platform`) — pip install + RQ runs + plots.
+6. **Experiments** (skipped by `run-platform`) — pip install + offline experiments + plots.
 
 ### Flags (`RUN_ARGS`)
 

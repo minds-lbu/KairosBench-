@@ -1,185 +1,261 @@
-# AML Platform — a domain-rich testbed for observability research
+# AML Platform
 
-[![ci](https://github.com/ducanhptitb19cn028/aml-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/ducanhptitb19cn028/aml-platform/actions/workflows/ci.yml)
 [![Java 21](https://img.shields.io/badge/Java-21-orange)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot 3.3](https://img.shields.io/badge/Spring%20Boot-3.3-brightgreen)](https://spring.io/projects/spring-boot)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-An anti-money-laundering (AML) microservice platform, an AIOps pipeline that
-observes it, and an evaluation harness that injects faults into the whole thing
-and measures what the pipeline detects.
+One of the three applications of the [KairosBench](../../README.md) suite. It
+represents the **regulatory** time-sensitivity context and AI workload class
+**A4** (AI in the control loop).
 
-Three parts, one repository:
-
-| Part | What it is | Where |
-|---|---|---|
-| **The application** | Three AML bounded contexts — transaction monitoring, case management, customer/KYC — in strict hexagonal Java, with a transactional outbox, consumer-side idempotency, and Pact contracts on both the async and the sync hop. | `services/` |
-| **The AIOps pipeline** | Seven Spring Boot services and two Python services that collect telemetry from the application, score it, decide, act, narrate and learn, plus a React dashboard. | `aiops/`, `ml/`, `dashboard/` |
-| **The evaluation harness** | Fault injection with observed ground truth, telemetry collection, scoring with bootstrap intervals, and a figure/values generator that fails closed when data is missing. | `eval/` |
-
-The application is not a demo of the pipeline and the pipeline is not a feature
-of the application. They are the system under test and the instrument, and the
-harness is what puts a number on the instrument.
+**Contents:** [1. Brief description](#1-brief-description) ·
+[2. System architecture](#2-system-architecture) ·
+[3. Services](#3-services) ·
+[4. Deployment](#4-deployment) ·
+[5. Using it with KairosBench](#5-using-it-with-kairosbench) ·
+[6. Further documentation](#6-further-documentation)
 
 ---
 
-## Reading order for a reviewer
+## 1. Brief description
 
-1. **This file** — what exists, what runs, what was measured.
-2. [`docs/BUSINESS_LOGIC.md`](docs/BUSINESS_LOGIC.md) — the domain: aggregates,
-   ubiquitous language, every business rule, the obligation ledger.
-3. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how the code is laid out and
-   which boundaries are enforced by tests rather than by convention.
-4. [`eval/README.md`](eval/README.md) — what the harness measures and the four
-   properties that keep a reported number attached to a run.
-5. [`eval/RUNBOOK.md`](eval/RUNBOOK.md) — cold machine to scored campaign, with
-   measured timings.
-6. [`fullDemo.md`](fullDemo.md) — the full deployment walkthrough end to end,
-   including the traps that have actually cost hours.
+The AML Platform is an anti-money-laundering (AML) system. It screens payment
+transactions against AML rules, raises alerts and turns them into
+investigation cases. It has two parts:
 
-The manuscript and its bibliography are not in this repository; they travel with
-the drafts. Everything needed to reproduce a number in them is here.
+- **The AML application.** Three bounded contexts written in Java 21 with
+  Spring Boot 3.3: transaction monitoring, case management and customer
+  know-your-customer (KYC) data. They follow a strict hexagonal architecture,
+  give each service its own PostgreSQL database, and publish domain events to
+  Apache Kafka through a transactional outbox with consumer-side idempotency.
+  Pact contracts lock both the asynchronous and the synchronous interface.
+- **The AIOps control loop (A4).** Six Spring Boot services and three Python
+  services read the application's own telemetry. They detect anomalies, decide
+  on an action, carry it out through the Kubernetes API, learn from the outcome
+  and explain incidents in natural language. A local language model (Qwen2.5,
+  served by Ollama) does the explaining. A React dashboard shows the loop's
+  state. AI therefore consumes the telemetry of the system it manages.
 
----
-
-## The system
-
-```
-┌───────────────────────── namespace: aml ──────────────────────────────────┐
-│ customer-kyc :8082 ◄─► transaction-monitoring :8081 ◄─► case-management :8080 │
-│    HPA 3-20             HPA 2-15                        HPA 2-10           │
-│                                                                            │
-│  sync HTTP (Pact-locked)   ·   async AlertRaised over Kafka (Pact-locked)  │
-└─────────────────────────────────┬──────────────────────────────────────────┘
-                                  │  metrics · logs · traces
-                                  ▼
-┌───────────────────────── namespace: aiops ────────────────────────────────┐
-│ telemetry-collector :9001 → stream-processor :9002 → ml-engine :8000       │
-│                                                            ↓               │
-│ feedback-service :9006 ← remediation-engine :9004 ← decision-engine :9003  │
-│                                    ↑                                       │
-│                       alerting-service :9005  (SSE /api/v1/stream)         │
-│                       llm-engine :8001 → ollama :11434 (Qwen2.5)           │
-│                       agent-service :9007  ·  React dashboard :80          │
-└─────────────────────────────────┬──────────────────────────────────────────┘
-                                  ▼
-┌────────────── namespace: data ───────────────┐ ┌─── namespace: monitoring ───┐
-│ postgres-kyc · postgres-monitoring ·         │ │ Prometheus · Grafana ·      │
-│ postgres-cases · kafka (KRaft, 1 broker)     │ │ Tempo · Loki                │
-└──────────────────────────────────────────────┘ └─────────────────────────────┘
-```
-
-Thirteen images, four namespaces, one node. The cluster is Docker Desktop
-Kubernetes on a single workstation — see [Scope and limits](#scope-and-limits).
-
-### AML services
-
-| Service | Aggregate(s) | Role |
-|---|---|---|
-| `transaction-monitoring` | `Transaction`, `Alert`, `AlertObligation` | Rule engine (4 rules, specification pattern). Producer of `AlertRaised`. Owner of the obligation ledger. |
-| `case-management` | `Case` | Lifecycle state machine and investigator workflow. Consumer of `AlertRaised`, producer of `CaseOpened`. |
-| `customer-kyc` | `Customer` | Master data: identity, verification state, risk profile. Synchronous provider to both of the above. |
-
-Watchlist screening, payment initiation and regulatory reporting are named in the
-domain model and are **not implemented**. Nothing in the evaluation depends on
-them.
-
-### AIOps pipeline
-
-| Stage | Service | Output topic |
-|---|---|---|
-| Collect | `telemetry-collector` | `aiops.telemetry.*` |
-| Normalise | `stream-processor` (Kafka Streams) | `aiops.features` |
-| Score | `ml-engine` (Python, IsolationForest) | `aiops.incidents` |
-| Decide | `decision-engine` | `aiops.decisions` |
-| Act | `remediation-engine` (Kubernetes API) | `aiops.actions` |
-| Learn | `feedback-service` | `aiops.outcomes` |
-| Explain | `llm-engine` (Qwen2.5 via Ollama, LoRA adapter) | `aml.llm.analysis` |
-| Surface | `alerting-service` (SSE), `agent-service`, React dashboard | — |
-
----
-
-## Two design decisions that exist because of the research question
-
-### Domain events are emitted once and consumed twice
-
-`KafkaDomainEventPublisher` writes the same state change as a Kafka message and
-as an OpenTelemetry span event, in one place:
-
-```java
-current.event(event.eventType());        // span event  → trace
-current.tag("domain.event.id", ...);     // span attribute
-kafka.send(topic, key, event);           // business event → consumer
-```
-
-The audit trail a compliance officer reads and the feature a detector consumes
-come from the same line. Trace context propagates through Kafka, so the async hop
-stays causally linkable.
-
-### The obligation ledger measures work that stops happening
-
-Raising an alert starts a regulatory duty; it does not end one. The alert must
-produce an open case within a compliance window. When the outbox dispatcher
-stalls, or the broker drops a partition, or the consumer commits its offset and
-then crashes:
-
-- `/transactions/evaluate` keeps returning 200 in single-digit milliseconds,
-- p99 latency stays flat,
-- the error rate stays zero,
-- and no case is ever opened.
-
-Every latency- and error-based indicator reads green through that. The ledger
-(`alert_obligations`, written in the same transaction as the alert and its outbox
-row) makes it visible: an obligation past its deadline and undischarged is a
-breach, counted by a scheduled sweep rather than by anything on the request path
-— because the defining symptom is that the request path is never entered again.
-A design that instruments only request handlers is structurally incapable of
-seeing this class of failure.
-
-Emitted as `aml_obligations_{opened,discharged,discharged_late,deadline_missed}_total`,
+**What makes the context regulatory.** Raising an alert creates a legal duty:
+the alert must lead to an open case within a compliance window. The
+transaction-monitoring service records each duty in an **obligation ledger**,
+in the same database transaction as the alert and its outbox row. A scheduled
+sweep counts every obligation that passes its deadline undischarged. The ledger
+is exposed as Prometheus metrics:
+`aml_obligations_{opened,discharged,discharged_late,deadline_missed}_total`,
 the `aml_obligations_{outstanding,overdue}` gauges, and the
-`aml_obligation_discharge_seconds` distribution. Two constraints hold whatever
-the window is set to: sweep interval below the obligation window, and sweep
-interval below the Prometheus scrape interval — otherwise the gauge measures the
-sweep rather than the system. Both intervals are reported alongside any result
-that uses them.
+`aml_obligation_discharge_seconds` distribution. If the outbox dispatcher stalls
+or the broker loses a partition, the request endpoint keeps returning `200` in
+milliseconds, so latency and error indicators stay green. Only the deadline
+indicators show that no case is ever opened.
 
----
+**Constraint.** Telemetry must not leave the cluster: the model and every
+observability backend run inside it.
 
-## Quickstart
+**Observability.** Every service is instrumented with OpenTelemetry. Traces go
+to Tempo, metrics to Prometheus and logs to Loki, and Grafana reads all three.
+A domain event is written once, as a Kafka message and as a span event, and
+trace context propagates through Kafka, so the asynchronous hop stays in the
+same trace.
 
-### Tests, no infrastructure
+## 2. System architecture
 
-```bash
-./mvnw verify
+```
+┌──────────────────────────────── namespace: aml ─────────────────────────────────┐
+│                                                                                 │
+│  client ──► transaction-monitoring :8081 ──(outbox → Kafka: AlertRaised)──┐     │
+│               │ rules, alerts, obligation ledger                          ▼     │
+│               │                                     case-management :8080      │
+│               │ ◄──────────(Kafka: CaseOpened)────── opens a case per alert     │
+│               ▼                                                                 │
+│  customer-kyc :8082  customer master data (synchronous HTTP provider)           │
+│                                                                                 │
+│  HPA: transaction-monitoring 2–15 · case-management 2–10 · customer-kyc 3–20   │
+└──────────────────────────────────────┬──────────────────────────────────────────┘
+                                       │ OTLP traces · metrics · logs
+                                       ▼
+┌──────────── namespace: monitoring ─────────────┐   ┌─────── namespace: data ───────┐
+│ Prometheus (kube-prometheus-stack) · Grafana · │   │ postgres-monitoring           │
+│ Tempo · Loki                                   │   │ postgres-cases · postgres-kyc │
+└──────────────────────┬─────────────────────────┘   │ kafka (KRaft, 1 broker)       │
+                       │ PromQL · LogQL · TraceQL    └───────────────────────────────┘
+                       ▼
+┌──────────────────────────────── namespace: aiops ───────────────────────────────┐
+│ telemetry-collector :9001 → stream-processor :9002 → ml-engine :8000            │
+│        (aiops.telemetry.*)        (aiops.features)       (aiops.incidents)      │
+│                                                              ▼                  │
+│ feedback-service :9006 ◄── remediation-engine :9004 ◄── decision-engine :9003   │
+│   (aiops.outcomes)          (Kubernetes API)              (aiops.decisions)     │
+│                                                                                 │
+│ llm-engine :8001 ──► ollama :11434 (Qwen2.5 3B)     alerting-service :9005 (SSE)│
+│ agent-service :9007 (operator assistant)            aiops-dashboard :80 (React) │
+│ mlflow :5000 · elasticsearch :9200                                              │
+└─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Unit, property (jqwik) and ArchUnit tests run in seconds against plain Java
-objects — no Spring context, no database. That speed is what strict hexagonal
-layering buys.
+**Request path.** A client posts a transaction to `transaction-monitoring`.
+In one database transaction, the service evaluates four rules (specification
+pattern), raises an `Alert`, opens an obligation and writes an outbox row. The
+outbox dispatcher publishes `AlertRaised` to Kafka. `case-management` consumes
+it, opens a `Case` and publishes `CaseOpened`, which discharges the obligation.
+`customer-kyc` serves customer master data over HTTP under a Pact-verified
+contract. Transaction evaluation itself does not call it at run time.
 
-### Contract pipeline
+**Control loop.** `telemetry-collector` reads the `aml` namespace's metrics,
+logs and traces from Prometheus, Loki and Tempo and publishes them to Kafka. The
+loop then normalises them into features, scores them for anomalies, decides,
+acts through the Kubernetes API and records the outcome. A language model
+explains each incident. Each of these seven stages (collect, normalise, score,
+decide, act, learn and explain) is a separate service, and the stages are
+connected through Kafka topics. `alerting-service`, `agent-service` and the
+dashboard present the loop's output to operators.
+
+The cluster is a single node (Docker Desktop Kubernetes): thirteen container
+images across four namespaces.
+
+## 3. Services
+
+### AML application (`services/`)
+
+| Service | Port | Technology | Description |
+|---|---|---|---|
+| `transaction-monitoring` | 8081 | Java 21, Spring Boot 3.3 | Evaluates each transaction against four AML rules and raises alerts. Publishes `AlertRaised` through a transactional outbox and owns the obligation ledger and its deadline sweep. Entry point: `POST /api/v1/transactions/evaluate`. |
+| `case-management` | 8080 | Java 21, Spring Boot 3.3 | Consumes `AlertRaised` and opens an investigation case. Runs the case state machine (assign, escalate, close) and publishes `CaseOpened`. |
+| `customer-kyc` | 8082 | Java 21, Spring Boot 3.3 | Customer master data: identity, verification state and risk profile. Synchronous HTTP provider (`GET /api/v1/customers/{id}`) under a Pact contract with two consumers. |
+
+### AIOps control loop (`aiops/`, `ml/`, `dashboard/`)
+
+| Service | Port | Technology | Description |
+|---|---|---|---|
+| `telemetry-collector` | 9001 | Java, Spring Boot | Pulls metrics, logs and traces of the AML services from Prometheus, Loki and Tempo and publishes them to `aiops.telemetry.*`. |
+| `stream-processor` | 9002 | Java, Kafka Streams | Normalises raw telemetry into feature vectors on `aiops.features`. |
+| `ml-engine` | 8000 | Python | Scores feature vectors with an Isolation Forest model and publishes anomalies to `aiops.incidents`. |
+| `decision-engine` | 9003 | Java, Spring Boot | Chooses a response to each incident and publishes it to `aiops.decisions`. |
+| `remediation-engine` | 9004 | Java, Spring Boot | Carries out decisions through the Kubernetes API (for example, scaling or restarting a deployment) and publishes to `aiops.actions`. |
+| `feedback-service` | 9006 | Java, Spring Boot | Records the outcome of each action on `aiops.outcomes` and logs it to MLflow. |
+| `alerting-service` | 9005 | Java, Spring Boot | Streams alerts to clients over server-sent events (`/api/v1/stream`). |
+| `llm-engine` | 8001 | Python | Writes natural-language incident analyses with Qwen2.5 through Ollama (with a LoRA adapter) and publishes them to `aml.llm.analysis`. |
+| `agent-service` | 9007 | Python | Operator assistant: answers questions by calling platform APIs as tools through Ollama. |
+| `aiops-dashboard` | 80 | React, nginx | Web dashboard for incidents, decisions and alerts. |
+
+### Supporting infrastructure
+
+| Component | Image | Description |
+|---|---|---|
+| `postgres-monitoring`, `postgres-cases`, `postgres-kyc` | `postgres:15-alpine` | One database per AML service. |
+| `kafka` | `apache/kafka:3.9.0` | Single broker in KRaft mode: domain events and every AIOps topic. |
+| `ollama` | `ollama/ollama` | Serves the Qwen2.5 3B model inside the cluster. |
+| `mlflow` | `ghcr.io/mlflow/mlflow:v2.17.0` | Experiment tracking for the feedback stage. |
+| `elasticsearch` | `elasticsearch:7.17.25` | Document store deployed with the AIOps tier. |
+| Prometheus, Grafana, Tempo, Loki | Helm charts | Metrics, dashboards, traces and logs (namespace `monitoring`). |
+
+## 4. Deployment
+
+All commands run from this folder (`microservices/aml-platform`).
+
+### 4.1 Prerequisites
+
+| Tool | Version | Notes |
+|---|---|---|
+| Docker Desktop | 24+ | Enable Kubernetes: Settings → Kubernetes → Enable Kubernetes → Apply & Restart |
+| kubectl | 1.28+ | Bundled with Docker Desktop; context `docker-desktop` |
+| Helm | 3.14+ | Installs the observability stack |
+| JDK | 21 | The Maven wrapper (`./mvnw`) is included |
+| GNU make | any | Every step below is a `make` target; `make help` lists them all |
+
+**Memory.** The full platform uses about 15 GiB under load. On Windows, raise
+the WSL 2 limit in `%USERPROFILE%\.wslconfig` (`memory=24GB`), then run
+`wsl --shutdown`. At 16 GB the cluster came up and then failed under the
+50-user load generator. See [`fullDemo.md`](fullDemo.md) §2 for the details.
+
+### 4.2 Kubernetes, step by step
+
+The order matters. Two of the failures it prevents are silent:
+- **Topics before the AIOps tier.** `stream-processor` stops for good if its
+  source topic is missing at start-up, but its pod still reports `Running`.
+- **Monitoring before the AML and AIOps manifests.** Those manifests contain
+  `ServiceMonitor` objects, which need the Prometheus Operator's custom
+  resource definitions. Without them, the services deploy but are never
+  scraped.
+
+**Step 1: start the local image registry.**
 
 ```bash
-make contract
+make cluster-up        # Windows: runs infrastructure/scripts/bootstrap.ps1
+# Linux/macOS:  bash infrastructure/scripts/bootstrap.sh
 ```
 
-Generates the Pact files from each consumer's expectations, then verifies both
-providers against them: `AlertRaised` over Kafka, and `GET /api/v1/customers/{id}`
-over HTTP with two consumers declaring different field subsets.
+This switches `kubectl` to the `docker-desktop` context and starts a registry
+at `localhost:5001`. It also installs a default observability stack, which
+step 5 replaces with the configured one.
 
-### Local, with Docker Compose
+**Step 2: build the images.** The first build takes about 3 minutes per image.
 
 ```bash
-make infra-up          # 3x Postgres, Kafka, Prometheus, Tempo, Loki
-make build
-
-cd services/transaction-monitoring && ../../mvnw spring-boot:run   # :8081
-cd services/case-management        && ../../mvnw spring-boot:run   # :8080
-cd services/customer-kyc           && ../../mvnw spring-boot:run   # :8082
+make image-aml         # transaction-monitoring, case-management, customer-kyc
+make image-aiops       # the nine AIOps images (collector … agent-service)
+make image-dashboard   # React dashboard
 ```
 
-Exercise the end-to-end flow:
+**Step 3: push them to the local registry.**
+
+```bash
+make push-aml push-aiops push-dashboard
+curl -s http://localhost:5001/v2/_catalog      # lists the pushed repositories
+```
+
+**Step 4: deploy the data layer** (three PostgreSQL StatefulSets and Kafka,
+namespace `data`).
+
+```bash
+make k8s-data          # waits for every StatefulSet to roll out
+make k8s-topics        # creates the eleven Kafka topics the loop uses
+```
+
+**Step 5: deploy the observability stack** (namespace `monitoring`). This
+installs kube-prometheus-stack, Loki and Tempo with the values files in
+`infrastructure/k8s/`. Those files enable Loki and Tempo scraping and Tempo's
+service graph.
+
+```bash
+make k8s-monitoring
+```
+
+**Step 6: deploy the AML application** (namespace `aml`).
+
+```bash
+make k8s-aml
+kubectl -n aml rollout status deploy/customer-kyc
+kubectl -n aml rollout status deploy/transaction-monitoring
+kubectl -n aml rollout status deploy/case-management
+```
+
+**Step 7: deploy the AIOps control loop** (namespace `aiops`), pull the model
+and add the optional assistant.
+
+```bash
+make k8s-aiops
+make k8s-ollama-pull   # pulls qwen2.5:3b into the ollama pod
+make k8s-agent         # optional: agent-service
+make k8s-dashboard
+```
+
+**Step 8: verify.**
+
+```bash
+make k8s-status        # pods, services and autoscalers in all four namespaces
+```
+
+**Step 9: open the services.**
+
+```bash
+make pf-aml            # case-management :8080, transaction-monitoring :8081, customer-kyc :8082
+make pf-aiops          # AIOps services :9001–9006, ml-engine :8000, llm-engine :8001, ollama :11434
+make pf-dashboard      # dashboard → http://localhost:3001
+make pf-obs            # Grafana :3000, Prometheus :9090, Loki :3100, Tempo :3200
+```
+
+**Step 10: send a transaction** and follow it through the system.
 
 ```bash
 curl -X POST http://localhost:8081/api/v1/transactions/evaluate \
@@ -188,225 +264,88 @@ curl -X POST http://localhost:8081/api/v1/transactions/evaluate \
        "originCountry":"GB","destinationCountry":"IR","channel":"SWIFT"}'
 ```
 
-Monitoring evaluates the rules, raises an `Alert`, opens an obligation and writes
-an outbox row in one transaction. The dispatcher forwards to Kafka. Case
-Management opens a `Case` and publishes `CaseOpened`, which discharges the
-obligation. Grafana → Explore → Tempo follows the trace across all of it.
+The transaction raises an alert, the alert opens a case, and the case
+discharges the obligation. To see every hop, open Grafana → Explore → Tempo.
 
-### On Kubernetes
+**One command instead.** `make k8s-full` runs steps 2–6 and the AIOps and
+dashboard deployments in the required order. It does not run `cluster-up`,
+`k8s-ollama-pull` or `k8s-agent`.
+
+**Teardown.**
 
 ```bash
-make cluster-up        # local registry + observability stack
-make image-aml image-aiops image-dashboard
-make push-aml push-aiops push-dashboard
-make k8s-full          # data + topics + monitoring + aml + aiops + dashboard
-make k8s-status
+make k8s-delete        # deletes the aml, aiops and data namespaces
+make cluster-down      # removes the observability stack and the registry
 ```
 
-`make help` lists every target. [`fullDemo.md`](fullDemo.md) is the narrated
-version with verification at each step; [`Dockerbuild.md`](Dockerbuild.md) is the
-image and registry reference; [`DEMO_K8S.md`](DEMO_K8S.md) is the shorter cluster
-path.
+The step-by-step guide with a check after every step is
+[`fullDemo.md`](fullDemo.md). An alternative path that deploys the AML services
+with the Helm charts in `infrastructure/helm/` is
+[`DEMO_K8S.md`](DEMO_K8S.md).
 
----
+### 4.3 Docker Compose (AML application only)
 
-## Evaluation
-
-`eval/` injects faults, observes when each one actually became live, collects
-Prometheus / Loki / Tempo / alerting-service, scores with bootstrap confidence
-intervals, and writes the figure and the LaTeX values file. Four properties are
-structural rather than procedural:
-
-1. **Nothing is drawn without data.** `plot_fig5.py` reads `results/scored/` and
-   exits non-zero if it is empty. No default, no fallback, no demo mode.
-2. **Ground truth is observed, not assumed.** `inject.py` reads T0 back from the
-   Kubernetes API — the Chaos Mesh `AllInjected` condition, or a Deployment
-   status condition. A trial whose injection cannot be confirmed is `unverified`
-   and the scorer drops it.
-3. **Missing stays missing.** An unavailable signal is `None` end to end.
-   `collect.py` records why, `score.py` excludes it and counts the exclusion,
-   `plot_fig5.py` draws an explicit "no data" slot. Nothing is zero-filled.
-4. **Everything is attributable.** Every artifact carries a `_provenance` block:
-   commit SHA, dirty flag, cluster topology, config hash, library versions.
-   `score.py` refuses to read a file without one.
-
-### Fault classes
-
-Two are Chaos Mesh custom resources; two are Kubernetes API operations that Chaos
-Mesh does not model. They are not interchangeable and should not be described as
-one mechanism.
-
-| Class | Target | Mechanism |
-|---|---|---|
-| `latency-anomaly` | transaction-monitoring | Chaos Mesh `NetworkChaos` — egress delay toward the broker, not the consumer loop |
-| `resource-anomaly` | case-management | Chaos Mesh `StressChaos` (CPU) |
-| `functional-anomaly` | transaction-monitoring | `kubectl patch` on the rules ConfigMap |
-| `causal-cascade` | customer-kyc | `kubectl scale --replicas=0` |
-
-### The current scored run
-
-Run `20260909T185752Z-103d54`, commit `c19b177`. **9 trials of 9 scored, 0
-excluded** — three each of causal cascade, latency anomaly and resource anomaly.
-Bootstrap intervals, 10,000 resamples, 95%.
-
-| | metrics only | metrics + logs | all three |
-|---|---|---|---|
-| Precision | 0.56 [0.50–0.61] | 0.50 [0.50–0.50] | 0.53 [0.50–0.58] |
-| Recall | 0.19 [0.14–0.24] | 0.14 [0.14–0.14] | 0.17 [0.14–0.21] |
-| F1 | 0.28 [0.22–0.34] | 0.22 [0.22–0.22] | 0.25 [0.22–0.31] |
-| Detection latency (s) | 237.7 [158.1–317.1] | 237.7 | 237.7 |
-
-Root-cause localisation, top-1 over the three services under test: threshold
-0.44 [0.11–0.78], trace 0.33 [0.11–0.67], platform 0.33 [0.00–0.67]. Top-3 is
-1.00 for every method **by construction** — with three services under test, any
-method that ranks all of them scores 1.00, so top-1 is the only discriminating
-column. Ranking over all nine monitored services instead gives top-1 0.33 and
-top-3 0.89, with case-management displacing the true cause in 5 trials.
-
-Trace sampling (five rates × 2 repeats, randomised visit order): p99 rises from
-25 ms at 0% to 30 ms at 100% — +5 ms, +19% — while throughput is unchanged at
-~75 req/s. The relationship is not well described by a line over the five rates
-(R² = 0.233). Every rate stays inside the 500 ms objective.
-
-**Read these as they are.** The three signal modalities do not separate: their
-intervals overlap, and adding logs and traces moves F1 by −3 percentage points
-rather than upward. Three trials per class is below the 20 at which a bootstrap
-interval starts carrying information about a population; `eval/config.yaml` sets
-20 and this campaign ran 3. The `functional-anomaly` class is not in the scored
-run. These are limits of the campaign, and they are reported rather than
-smoothed.
-
-### Running it
-
-```powershell
-.\eval\scripts\preflight-capacity.ps1        # can this machine host a campaign
-.\eval\chaos\install-chaos-mesh.ps1 -Verify
-.\eval\scripts\port-forward.ps1              # leave running
-python eval\runner\run_experiment.py --dry-run
-python eval\runner\run_experiment.py         # detection and localisation trials
-python eval\runner\run_rq3.py                # sampling sweep
-python eval\runner\score.py --run latest
-python eval\runner\plot_fig5.py --run latest
+```bash
+make infra-up          # PostgreSQL ×3, Kafka, Prometheus, Grafana, Tempo, Loki,
+                       # and the three AML services, built from source
+make build             # compile the Maven modules
+make aiops-infra-up    # optional: Elasticsearch, Kibana, MLflow, ml-engine, dashboard
+make infra-down        # stop and remove the containers and volumes
 ```
 
-`plot_fig5.py` prints every quantity a run did not produce and names the stage
-that would fill it. Verify the scorer before trusting it:
+The services listen on the same ports as on Kubernetes: 8080, 8081 and 8082.
+To run a single service from source instead, use
+`cd services/<service> && ../../mvnw spring-boot:run`.
 
-```powershell
-python eval\tests\test_scoring.py
+### 4.4 Tests
+
+```bash
+./mvnw verify          # unit, property (jqwik) and ArchUnit tests, no infrastructure
+make contract          # Pact: AlertRaised over Kafka, GET /customers/{id} over HTTP
+make verify            # full quality gate, including Pitest mutation testing
 ```
 
-That fixture scores a synthetic case whose answer is known in advance, including
-that a trial the platform missed is counted as a miss rather than dropped from
-the denominator.
+## 5. Using it with KairosBench
 
----
+The KairosBench regulatory campaigns run against the Docker Compose
+deployment. The campaign script brings the stack up with two overlays:
+- the application's experiment overlay, which shortens the obligation window
+  from 300 s to 30 s;
+- the harness's fault overlay,
+  [`faults/docker/aml-platform.override.yml`](../../faults/docker/).
 
-## Repository layout
-
-```
-aml-platform/
-├── pom.xml                       parent POM (multi-module)
-├── Makefile                      every command; `make help`
-│
-├── services/                     AML bounded contexts
-│   ├── transaction-monitoring/   rules, alerts, obligation ledger
-│   ├── case-management/          case lifecycle
-│   └── customer-kyc/             master data, sync provider
-│       └── src/main/java/.../
-│           ├── domain/           pure Java — no Spring, no JPA
-│           ├── application/      use cases, ports, observability hooks
-│           └── infrastructure/   REST, JPA, Kafka, scheduling adapters
-│
-├── aiops/                        collector · stream · decision · remediation
-│                                 alerting · feedback · agent
-├── ml/                           ml-engine (detection) · llm-engine (narration)
-├── dashboard/                    React + SSE
-│
-├── infrastructure/
-│   ├── docker-compose.yml        local: 3x Postgres, Kafka, Prom, Tempo, Loki
-│   ├── k8s/                      namespace manifests, RBAC, Helm values
-│   ├── helm/                     one chart per AML service
-│   └── observability/            Prometheus, Tempo, Loki configs
-│
-├── eval/                         the evaluation harness — see eval/README.md
-│   ├── chaos/                    Chaos Mesh install + rendered templates
-│   ├── runner/                   inject · collect · score · plot
-│   ├── scripts/                  capacity, port-forwards, campaign driver
-│   └── results/                  raw/ scored/ figures/ — machine-written
-│
-├── k6/                           load profiles
-├── fix/                          13 incident write-ups from bringing this up
-└── .github/workflows/ci.yml      build · contract · integration · docker
+```bash
+python scripts/kb_campaign.py --check      # preconditions only
+python scripts/kb_campaign.py              # regulatory detection matrix, about 2.6 h
+python scripts/kb_campaign.py --analyse    # cells from the runs on disk
+python scripts/kb_campaign.py --down       # stop the stack
 ```
 
----
+The harness descriptor is [`apps/aml-platform.yaml`](../../apps/aml-platform.yaml).
+The fault mapping is
+[`faults/mappings/aml-platform.yaml`](../../faults/mappings/aml-platform.yaml).
+The experiments and their results are documented in
+[`docs/experiment-regulatory-detection-matrix.md`](../../docs/experiment-regulatory-detection-matrix.md)
+and
+[`docs/experiment-obligation-deadline.md`](../../docs/experiment-obligation-deadline.md).
 
-## What each test layer proves
+## 6. Further documentation
 
-| Layer | Tool | Speed | Proves |
-|---|---|---|---|
-| Unit | JUnit + AssertJ | ms | Aggregate behaviour and invariants |
-| Property | jqwik | ms | Invariants under random input |
-| Architecture | ArchUnit | ms | Hexagonal boundaries hold; no Spring in the domain |
-| Mutation | Pitest | s | Tests catch real bugs (≥85% on `domain.*`) |
-| Integration | Testcontainers | s | JPA and Kafka actually work |
-| Contract | Pact | s | Both cross-service interfaces are stable |
-| Harness | `eval/tests/test_scoring.py` | s | The scorer reproduces a known answer |
+| Document | Covers |
+|---|---|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Code layout and the boundaries that tests enforce |
+| [`docs/BUSINESS_LOGIC.md`](docs/BUSINESS_LOGIC.md) | Domain model, business rules and the obligation ledger |
+| [`fullDemo.md`](fullDemo.md) | Full Kubernetes deployment with a check after every step |
+| [`DEMO_K8S.md`](DEMO_K8S.md) | AML services on Kubernetes using the Helm charts |
+| [`DEMO.md`](DEMO.md) | AML services on Docker Compose |
+| [`Dockerbuild.md`](Dockerbuild.md) | Container images and the local registry |
+| [`fix/`](fix/) | Thirteen write-ups of deployment problems and their fixes |
 
-`make verify` runs the quality gate. The Pact layer is what makes the services
-safe to evolve independently: if a change in Monitoring would break the event
-shape Case Management expects, the producer's CI fails before integration.
+**Scope.** The testbed runs on one node with one Kafka broker (replication
+factor 1). It cannot support claims about multi-node scheduling or broker
+redundancy. Watchlist screening, payment initiation and regulatory reporting
+appear in the domain model but are not implemented.
 
----
+## Licence
 
-## Scope and limits
-
-Stated here rather than buried, because they bound what any measurement from this
-repository can support.
-
-- **One node.** The testbed is single-node Docker Desktop Kubernetes. It cannot
-  support a claim about multi-node scheduling, cross-zone latency or
-  geographically distributed behaviour, and no collector changes that.
-- **One broker.** Kafka is a single-broker `apache/kafka:3.9.0` StatefulSet in
-  KRaft mode with replication factor 1. Any redundancy claim would describe a
-  topology that is not here.
-- **Concurrency, not rate.** The workload is 50 k6 virtual users. The achieved
-  request rate — ~75/s in the current run — is an outcome of the run, not a
-  setting.
-- **Three fault classes scored, three trials each.** Below roughly 20 trials the
-  bootstrap interval stops carrying information about a population. Every number
-  above is reported with its n.
-- **The remediation stage is scaled to zero during a campaign,** because it
-  otherwise acts on the platform mid-run. Detection-to-action latency is
-  therefore not measured in the current run and is stated as unmeasured rather
-  than estimated.
-- **Egress is a negative claim.** Absence of policy rejections is not evidence of
-  absence of egress, so the check counts connections to addresses outside the
-  cluster's own pod, service and node ranges directly.
-- **Three of six AML contexts exist.** The other three are named in the domain
-  model and nothing depends on them.
-
----
-
-## Why a purpose-built platform
-
-Observability research usually runs on toy benchmarks (DeathStarBench,
-TrainTicket) or on anonymised production traces. The first has little semantic
-content and is easy to overfit a detector to; the second has no ground truth and
-no way to inject a controlled fault.
-
-This is a third option: a domain-rich platform under full control, where
-
-- aggregate state machines give deterministic ground truth for normal behaviour,
-- domain events reach a trace and a consumer through one mechanism,
-- faults are injected with an observed timestamp and a known target,
-- cross-service causal flows give a detector real propagation paths, and
-- the compliance domain supplies an obligation whose breach no latency or error
-  signal can see.
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

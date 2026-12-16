@@ -63,7 +63,7 @@ the per-request-class results.
 
 There is also a reflexivity problem worth stating explicitly in the paper: the
 AIOps tier emits its own telemetry, which enters the same pipeline it consumes.
-Its observability cost must be counted in RQ4, and its own faults are inside the
+Its observability cost must be counted in the telemetry-cost measurement, and its own faults are inside the
 system under test.
 
 ---
@@ -76,11 +76,11 @@ system under test.
 When a callee is uninstrumented — a database, a broker, an external LLM endpoint
 — there is no matching server span, and the whole client span duration is
 unattributable. Charging it to *network* would be badly wrong for exactly the
-case RQ1 cares about: an LLM call is almost entirely callee-side compute, and
+case the computation:communication characterisation cares about: an LLM call is almost entirely callee-side compute, and
 counting it as network would manufacture the opposite of the expected result.
 
 The harness therefore charges unmatched client spans to **application** time and
-should report the unmatched fraction alongside every RQ1 figure. If that
+should report the unmatched fraction alongside every computation:communication figure. If that
 fraction is large, the computation:communication split is weakly identified and
 the claim must be softened accordingly.
 

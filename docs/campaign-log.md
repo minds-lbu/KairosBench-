@@ -95,8 +95,9 @@ service publishes no quantile series at all — only `_count`, `_sum`, `_max` an
 
     latency  SLI  p99 nan -> nan ms (+nan%)      not breached
     deadline SLI  60 missed, 60 peak overdue     BREACHED
-    RQ2 demonstrated: the deadline SLI detected a fault that the
-    latency and error SLIs were structurally unable to see.
+
+followed by a closing line declaring that the deadline SLI had detected a fault
+that the latency and error SLIs were structurally unable to see.
 
 A metric that was never collected was reported as evidence that the latency
 family did not detect the fault, and that is precisely the claim the paper

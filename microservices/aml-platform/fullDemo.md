@@ -53,7 +53,7 @@ and explore the React dashboard.
   - [14b. Load Testing with k6](#14b-load-testing-with-k6)
     - [Install k6](#install-k6)
     - [Baseline 50-VU test](#baseline-50-vu-test)
-    - [RQ3 tracing overhead experiment](#rq3-tracing-overhead-experiment)
+    - [Tracing overhead experiment](#tracing-overhead-experiment)
     - [Reading the output](#reading-the-output)
   - [15. AIOps Pipeline in Action](#15-aiops-pipeline-in-action)
     - [Check ml-engine health](#check-ml-engine-health)
@@ -274,7 +274,7 @@ aml-platform/
 ├── dashboard/                  # React 18 + Vite + Tailwind
 ├── k6/                         # Load testing (k6)
 │   ├── load-test.js            #   50-VU baseline (paper §4.1)
-│   ├── rq3-overhead.js         #   RQ3 tracing overhead experiment
+│   ├── rq3-overhead.js         #   tracing overhead experiment
 │   ├── run-rq3.ps1             #   Automation: all 4 sampling-rate runs
 │   └── lib/
 │       ├── data.js             #     Test data generators
@@ -916,9 +916,9 @@ k6 run --out json=results/baseline.json k6/load-test.js
 | Structuring (£9 000–£9 999) | 10 % | AML-303 |
 | Crypto off-ramp | 5 % | AML-404 |
 
-### RQ3 tracing overhead experiment
+### Tracing overhead experiment
 
-RQ3 measures p95 latency and throughput across four `TRACE_SAMPLE_RATE` values
+This experiment measures p95 latency and throughput across four `TRACE_SAMPLE_RATE` values
 (0 %, 10 %, 50 %, 100 %). The `run-rq3.ps1` script automates all four runs:
 it patches the `aiops-config` ConfigMap, triggers a rolling restart of AML
 deployments, waits 60 s for Prometheus to establish a clean baseline, then runs
@@ -984,7 +984,7 @@ aml_cases_opened...............: 298
 aml_error_rate.................: 0.00%  ✓ rate<0.01
 ```
 
-For RQ3, compare the `p(95)` column across the four `rq3_rate_*.json` files.
+Compare the `p(95)` column across the four `rq3_rate_*.json` files.
 The pod CPU numbers come from Prometheus — query during each run:
 
 ```promql
@@ -1995,10 +1995,10 @@ k6 run k6/load-test.js                     # 50-VU baseline (paper §4.1)
 k6 run --out json=results/baseline.json \
        k6/load-test.js                     # save full JSON for analysis
 
-# RQ3: all four sampling-rate runs (patches ConfigMap + restarts pods)
+# Tracing overhead: all four sampling-rate runs (patches ConfigMap + restarts pods)
 cd k6 ; .\run-rq3.ps1 ; cd ..
 
-# Single RQ3 rate manually
+# A single sampling rate, manually
 kubectl patch configmap aiops-config -n aiops --type merge `
   -p '{"data":{"TRACE_SAMPLE_RATE":"0.1"}}'
 kubectl rollout restart deployment -n aml
@@ -2136,8 +2136,8 @@ kubectl logs -n aiops deploy/ml-engine | Select-String "IsolationForest fitted"
 # ── Trace features are per cycle (harness, 2026-11-05) ──────
 # collect_traces now queries Tempo once per 60 s cycle per service
 # (cycle_series) as well as once per trial window (series, used by
-# the RQ2 trace baseline). Runs collected before this change have no
-# per-cycle trace features; RQ1's all-signal configuration reports
+# the trace-based localisation baseline). Runs collected before this change have no
+# per-cycle trace features; the all-signal detection configuration reports
 # the trace family as unusable on them rather than reusing the old
 # trial-constant columns.
 
@@ -2153,14 +2153,14 @@ python eval\runner\run_experiment.py --dry-run
 # ── Smoke run (~30 min, exercises every stage) ──────────────
 python eval\runner\run_experiment.py --fault latency-anomaly --trials 2
 
-# ── Full fault injection run (RQ1, RQ2) ─────────────────────
+# ── Full fault injection run (detection, localisation) ──────
 # 4 fault classes x 20 trials x ~12 min ≈ 16 h wall clock. Run overnight.
 # Lower --trials if needed, but report whatever number you used.
 python eval\runner\run_experiment.py
 
-# ── Sampling-rate sweep (RQ3) ───────────────────────────────
+# ── Sampling-rate sweep ─────────────────────────────────────
 # Needs k6 on PATH. Randomises rate visit order across repeats.
-# Records throughput and pod processor use alongside p95; the RQ3
+# Records throughput and pod processor use alongside p95; the sweep's
 # table has a column for each and the sweep used to collect only p95.
 python eval\runner\run_rq3.py
 

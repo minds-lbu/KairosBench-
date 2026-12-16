@@ -1,19 +1,19 @@
 # KairosBench: the transactional context
 
-This application is one of four in the [KairosBench](../kairosbench) suite. It
+This application is one of four in the [KairosBench](../../README.md) suite. It
 contributes the **transactional** context — a millisecond-scale order saga —
 and the AI classes **A2** (augmentation) and **A3** (replacement of a
 deterministic path). This file covers what a campaign here produces today, what
 it cannot produce yet and why, and how to run one. The shared protocol lives in
-the harness, in `kairosbench/docs/campaign.md`.
+the harness, in [`docs/campaign.md`](../../docs/campaign.md).
 
 Three experiments run against this application, each documented in full:
 
-- [experiment 4 — the transactional detection matrix](../kairosbench/docs/experiment-transactional-detection-matrix.md):
+- [experiment 4 — the transactional detection matrix](../../docs/experiment-transactional-detection-matrix.md):
   the common taxonomy on the order saga. Fills two of three columns.
-- [experiment 6 — the AI-fault matrix](../kairosbench/docs/experiment-ai-fault-matrix.md):
+- [experiment 6 — the AI-fault matrix](../../docs/experiment-ai-fault-matrix.md):
   F6 and F7 crossed with the circuit breaker in front of the model tier.
-- [experiment 5 — request-class characterisation](../kairosbench/docs/experiment-request-class-characterisation.md):
+- [experiment 5 — request-class characterisation](../../docs/experiment-request-class-characterisation.md):
   the architectural tax, 197x at the median.
 
 > **The IoT/edge tier is out of scope (2026-08-13, supervisor's decision.)**
@@ -24,6 +24,7 @@ Three experiments run against this application, each documented in full:
 > streaming row group and no edge-versus-cloud placement result. Nothing below
 > asks you to work on them.
 
+    $env:KB_HOME = (Resolve-Path ..\..).Path   # PowerShell; bash: export KB_HOME=$(cd ../.. && pwd)
     python scripts/kb_campaign.py --check     # preconditions
     python scripts/kb_campaign.py             # the transactional matrix, ~2.6 h
     python scripts/kb_campaign.py --analyse   # cells from the runs on disk
@@ -40,7 +41,7 @@ them through the OpenTelemetry semantic conventions and the profile's queries
 run as written. Those two columns are measurable now.
 
 The families that make the context *transactional* are not. All three are
-`status: to-be-instrumented` in `kairosbench/slis/transactional.yaml`:
+`status: to-be-instrumented` in [`slis/transactional.yaml`](../../slis/transactional.yaml):
 
 | Indicator | Needs |
 |---|---|
@@ -107,7 +108,7 @@ of the dependency rather than of one caller's view of it.
 
 All of it is in force in **every phase of every run, baseline included**, so it
 is part of the measured baseline rather than part of any fault. It lives in
-`kairosbench/faults/docker/erp-ai-hybrid.override.yml`, not in this repository:
+[`faults/docker/erp-ai-hybrid.override.yml`](../../faults/docker/erp-ai-hybrid.override.yml), not in this repository:
 
 - **Toxiproxy** carrying the calls to inventory-service, so F1 and F2 can be
   injected on a connection rather than in application code.
@@ -124,7 +125,7 @@ unlike the regulatory overlay the harness does not have to add them.
 
 ## What it found
 
-Full detail, provenance and deviations: `kairosbench/docs/campaign-log.md`,
+Full detail, provenance and deviations: [`docs/campaign-log.md`](../../docs/campaign-log.md),
 run 006. Three repetitions per configuration; the context-specific column is
 absent by construction.
 

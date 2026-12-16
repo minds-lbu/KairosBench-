@@ -1,240 +1,227 @@
 # KairosBench
 
-**An OpenTelemetry-native microservice benchmark suite spanning time-sensitivity
-regimes and AI workload classes.**
+**An open-source, observability-aware benchmark suite of cloud-native AI-hybrid
+microservice applications.**
 
-Existing microservice benchmark suites hold two things constant: the workload is
-interactive and latency-critical, and AI, where present, is a leaf. KairosBench
-asks what changes when they vary — and whether, because every suite holds both
-fixed, the field has quietly optimised for one corner of the design space.
+KairosBench provides three purpose-built microservice applications that differ
+in scale, in time-sensitivity context and in where AI sits in the architecture.
+Every application is instrumented with OpenTelemetry. Beside them, the suite
+provides a measurement harness, a common fault taxonomy and context-specific
+indicator profiles. Together these measure **whether each injected fault is
+observable** from the telemetry alone and, where it is not, why. Observability
+is the measured outcome, not a property assumed of the system under test.
 
-> **Status: one context measured of four.** The applications exist and are
-> instrumented. The harness runs campaigns, and the regulatory context has been
-> measured end to end — `results/regulatory-detection-matrix/` and
-> [`docs/campaign-log.md`](docs/campaign-log.md). The interactive, transactional
-> and streaming contexts have not: two of their four indicator profiles are not
-> emitted by any application yet, which is the critical path and is not a matter
-> of running for longer. See [Open work](#open-work).
-
----
-
-## The design space
-
-| | TraceFlix | AML-Platform | ERP-AI-Hybrid | *OTel Demo* |
-|---|---|---|---|---|
-| **Role** | suite | suite | suite | ***control (third-party)*** |
-| **Services** | 9 | 10 | ~15 + edge tier | ~15–20 |
-| **Regime** | interactive | regulatory | mixed | interactive |
-| **AI class** | A1 | A4 | A2 / A3 | A1 |
-| **Languages** | Java, Python | Java, Python | Java, Python, TS, C++ | 10+ |
-| **Comms** | REST | REST + Kafka | REST + Kafka + MQTT | gRPC + HTTP + Kafka |
-| **Constraint** | concept drift | no telemetry egress | non-determinism | — |
-
-**AI workload classes.** `A0` none · `A1` classical ML on the critical path ·
-`A2` LLM augmentation (net-new, no baseline) · `A3` LLM replacement of a
-deterministic path (directly comparable — measures the architectural tax) ·
-`A4` AI in the control loop (consumes the telemetry of the system it manages).
-
-`A3` and `A4` are not benchmarked anywhere in the existing literature.
-
-**Time-sensitivity regimes.** `interactive` (tail latency) · `transactional`
-(saga correctness) · `regulatory` (deadline + auditability) · `streaming`
-(bounded staleness). Every prior suite is `interactive` only.
-
----
-
-## The two design rules
-
-**1. The harness imports no application code.**
-Its only contract with an application is *"emit OpenTelemetry using these
-semantic conventions."* Everything else arrives through a YAML descriptor in
-[`apps/`](apps/) or is read back out of Tempo, Prometheus and Loki over HTTP.
-Checked by `make check-isolation`.
-
-This is why the suite can include an application we did not write, and it is why
-the three suite members keep their **independent lineage** — vendoring a shared
-harness library into them would reintroduce exactly the confound that
-independence buys.
-
-**2. Independent lineage is a feature, not an accident.**
-A suite whose applications share one repository, one tracer and one team's idioms
-cannot separate properties of microservices from properties of its own
-implementation. The three KairosBench applications were built independently on
-different stacks with no shared code, so **a finding that replicates across all
-three is implementation-independent**. `make independence` measures that claim
-rather than asserting it.
+**Contents:** [Applications](#the-applications) ·
+[Dimensions of variation](#dimensions-of-variation) ·
+[Repository layout](#repository-layout) ·
+[Getting started](#getting-started) ·
+[Experiments and results](#experiments-and-results) ·
+[Design rules](#design-rules) ·
+[Known limitations](#known-limitations) ·
+[Licence](#licence)
 
 ---
 
 ## The applications
 
-Each application is its own repository. This one holds the instrument, the fault
-taxonomy, the indicator profiles and the paper — it does not vendor them.
+Each application has its own folder under [`microservices/`](microservices/).
+Its README is organised the same way in each case: a brief description, the
+system architecture, a table of all services, and step-by-step deployment on
+Kubernetes and Docker Compose.
 
-| Application | Role | Repository |
-|---|---|---|
-| **AML Platform** | suite — regulatory | https://github.com/ducanhptitb19cn028/aml-platform |
-| **TraceFlix** | suite — interactive | https://github.com/ducanhptitb19cn028/traceflix-platform |
-| **ERP AI-Hybrid** | suite — transactional / streaming | https://github.com/ducanhptitb19cn028/erp-ai-hybrid |
-| **OpenTelemetry Demo** | **third-party control** | https://github.com/open-telemetry/opentelemetry-demo |
+| Application | Domain | Context | AI class | Services | Guide |
+|---|---|---|---|---|---|
+| **TraceFlix** | Media streaming front end | interactive | A1 | 9 | [`microservices/traceflix-platform/`](microservices/traceflix-platform/README.md) |
+| **AML Platform** | Anti-money-laundering compliance | regulatory | A4 | 10 (3 domain + 7 control loop) | [`microservices/aml-platform/`](microservices/aml-platform/README.md) |
+| **ERP AI-Hybrid** | Enterprise resource planning | transactional | A2, A3 | 14 (8 Java + 6 Python) | [`microservices/erp-ai-hybrid/`](microservices/erp-ai-hybrid/README.md) |
+| *OpenTelemetry Demo* | E-commerce | interactive | A1 | 14 | third-party **control**, used unmodified: [opentelemetry-demo](https://github.com/open-telemetry/opentelemetry-demo) (release v1.2.1) |
 
-The harness expects them as sibling directories by default. `make clone`
-fetches any that are missing; set `KB_APPS_DIR` if they live elsewhere.
+|  | TraceFlix | AML Platform | ERP AI-Hybrid | OpenTelemetry Demo |
+|---|---|---|---|---|
+| Languages | Java, Python | Java, Python | Java, Python | 10+ |
+| Communication | REST | REST, Kafka (outbox) | REST, Kafka | gRPC, HTTP, Kafka |
+| Persistence | embedded database | PostgreSQL ×3 | PostgreSQL, vector store | PostgreSQL, Redis |
+| Deployment | Kubernetes | Docker Compose, Kubernetes | Docker Compose, Kubernetes | Docker Compose, Kubernetes |
+| Fault mechanism | Chaos Mesh | Chaos Mesh; Compose equivalents | Chaos Mesh; Compose equivalents | flagd (native) |
+| Defining constraint | telemetry non-stationarity | no telemetry egress | model non-determinism | — |
+| Licence | MIT | MIT | MIT | Apache-2.0 |
 
-This directory is not itself version-controlled. It holds the instrument, the
-profiles and the paper; the applications it measures are versioned in the
-repositories above.
+The service counts are the static counts declared by each application. The
+number of services a request actually traverses is derived from its traces.
 
-Nothing records automatically which application state produced a result. Each
-descriptor therefore declares a `commit:`, and `kb verify` checks the local
-checkout against it and refuses to record a run that does not match.
+## Dimensions of variation
 
-## Layout
+**Time-sensitivity contexts.** Each context decides which indicator can see a
+failure:
+
+| Context | Measured by |
+|---|---|
+| `interactive` | Tail latency of requests |
+| `transactional` | Correctness of multi-service sagas |
+| `regulatory` | Deadlines and auditability |
+| `streaming` | Bounded staleness |
+
+Existing microservice suites model the interactive context only.
+
+**AI workload classes.**
+
+| Class | Meaning |
+|---|---|
+| `A0` | No AI |
+| `A1` | Classical inference on the critical path |
+| `A2` | Language-model augmentation: a new capability with no non-AI baseline |
+| `A3` | Language-model replacement of a deterministic path, directly comparable with it |
+| `A4` | AI in the control loop: it consumes the telemetry of the system it manages |
+
+No prior suite represents A3 or A4.
+
+## Repository layout
 
 ```
-apps/*.yaml            descriptors — the only harness↔application coupling.
-                       Design-space coordinates, request classes, lifecycle,
-                       repository URL and the commit results came from.
-faults/taxonomy.yaml   ONE fault taxonomy, applied identically to every app
-faults/mappings/       how each fault is produced against one deployment —
-                       the second and last coupling point
-faults/docker/         the compose overlay and proxy configuration the
-                       mechanisms need. Harness equipment: the applications
-                       are not modified to be faulted
+microservices/         the three applications, one folder each, each with its own README
+  traceflix-platform/  interactive context: nine-service media front end
+  aml-platform/        regulatory context: AML services and the AIOps control loop
+  erp-ai-hybrid/       transactional context: ERP order saga with language-model services
+apps/*.yaml            application descriptors: the only coupling between harness and
+                       application (context, AI class, request classes, lifecycle,
+                       source repository and the commit results came from)
+faults/taxonomy.yaml   one fault taxonomy, applied identically to every application
+faults/mappings/       how each fault is produced against each deployment
+faults/docker/         the Compose overlays and proxy configuration that fault
+                       injection needs; the applications are not modified to be faulted
 campaigns/*.yaml       what to run: faults, schedule, repetitions, seed
-slis/                  regime-specific SLI profiles — this is the RQ2 argument
-src/kairosbench/       the harness (HTTP + YAML; nothing else)
+slis/                  context-specific indicator profiles (one file per context)
+src/kairosbench/       the harness (HTTP + YAML only)
   backends/            Tempo (TraceQL) · Prometheus (PromQL) · Loki (LogQL)
-  campaign.py          the runner: matrix, injection, verification, provenance
+  campaign.py          campaign runner: matrix, injection, verification, provenance
   probe.py             reads indicators off a running application
-  analyse.py           runs -> detection-matrix cells
+  analyse.py           turns runs into detection-matrix cells
   metrics.py           trace-derived metrics
-  independence.py      the section-3.2 statistic
-Alex_Cloud_Native_AI_Hybrid_Workload/
-                       the manuscript in Springer format for the Journal of
-                       Cloud Computing, plus the scripts that build and check
-                       it. main.tex is generated from sections/ by flatten.py,
-                       because Springer requires a single .tex file.
-results/               per-app, per-run outputs — committed as evidence
-microservices/         the three applications, one folder each:
-  aml-platform/        regulatory (AML) pipeline
-  erp-ai-hybrid/       transactional ERP with AI services
-  traceflix-platform/  interactive streaming platform
+  independence.py      dependency-overlap statistic across the applications
+results/               per-campaign, per-run outputs, committed as evidence
+docs/                  campaign runbook, one document per experiment, and the run log
+tests/                 harness tests
 ```
 
-The applications in `microservices/` are source snapshots of their own
-repositories (see `repo:` in each `apps/*.yaml`). To run campaigns against
-them, set `KB_APPS_DIR=microservices`.
+The folders in `microservices/` are source snapshots of each application's own
+repository, whose address is the `repo:` field of `apps/<app>.yaml`. To
+reproduce a reported run exactly, check out the commit named in that
+descriptor's `commit:` field.
 
-## Quickstart
+## Getting started
+
+**1. Deploy an application.** Follow §4 of its README:
+[TraceFlix](microservices/traceflix-platform/README.md#4-deployment) ·
+[AML Platform](microservices/aml-platform/README.md#4-deployment) ·
+[ERP AI-Hybrid](microservices/erp-ai-hybrid/README.md#4-deployment).
+Deploy one application at a time: running two together would make them
+compete for the host's resources.
+
+**2. Install the harness** (Python 3.11 or later):
 
 ```bash
-make clone           # clone any application not already beside this repo
-make install         # install the harness (kb)
-make apps            # list the suite and its design-space coordinates
-make pin             # show what each application is checked out at
-make verify          # backends, live-mode gates, provenance — per app
-make independence    # dependency-overlap statistic
-
-kb run <campaign> --dry-run   # the randomised order, without running it
-kb run <campaign>             # execute the matrix
-kb analyse <campaign>         # collapse the runs into cells
+make install           # installs the `kb` command
+export KB_APPS_DIR=microservices      # the harness finds the applications here
+make apps              # list the suite and each application's workload configuration
+make verify            # backends, live-mode gates and provenance, per application
 ```
 
-## What has been measured
+**3. Run a campaign.** Use the harness directly, or the application's own
+script, which prepares the deployment first (see §5 of each application
+README):
 
-| Campaign | Application | Runs | Fills |
-|---|---|---|---|
-| AML obligation deadline | AML | 3 | Fig. 1, the §6.2 illustration |
-| Regulatory detection matrix | AML | 21 + 3 re-runs | Table V, Regulatory rows |
-| Interactive detection matrix | TraceFlix | 15 | Table V, Interactive rows |
-| Transactional detection matrix | ERP | 15 | Table V, Transactional rows (2 of 3 columns) |
-| Request-class characterisation | all three | 6 classes | Tables IV, VI, VII |
-| AI-fault matrix | ERP | 9, two breaker settings | Table V, AI rows; §6.3 |
+```bash
+kb run <campaign> --dry-run    # show the randomised order without running it
+kb run <campaign>              # execute the matrix
+kb analyse <campaign>          # collapse the runs into detection-matrix cells
+```
 
-**The paper has no placeholders left.** Every quantity in it came out of a run
-recorded in [`docs/campaign-log.md`](docs/campaign-log.md). Gaps that remain are
-marked in place rather than left pending: a dash where a quantity is not
-identifiable from the available instrumentation, `n/i` where the indicator is
-not implemented in any application, and an absent row where the application or
-tier was not deployed.
+Other targets: `make independence` (dependency-overlap statistic),
+`make check-isolation` (proves the harness imports no application code),
+`make test` (harness tests). `make help` lists them all.
 
-**What the measurements show.** Which indicator family sees a fault is decided
-by the shape of failure that reaches it, not by the fault's name. A two-way
-partition fails 97 % of client requests in the interactive context while
-neither objective-bearing family breaches, because a percentile over completed
-requests never records a request that hangs — and the same fault is caught in
-seconds where the caller fails fast. In the regulatory context, faults that
-arrest asynchronous work move no latency or error indicator at all. On the AI
-axis: the network share of the critical path collapses from 38.5 % to below
-1 % once an inference span is on the path, replacing a deterministic lookup
-with a model costs 197× the median latency, and under a `fail_open` breaker
-losing the model entirely makes the system look **54× faster** while every
-conventional indicator stays silent.
+## Experiments and results
 
-## Running a campaign
+[`docs/campaign.md`](docs/campaign.md) is the runbook. Each experiment has its
+own document, covering:
+- what it measures;
+- the fault mechanisms and any deviation from the taxonomy;
+- how to run it;
+- what it found;
+- what it cannot support.
 
-[`docs/campaign.md`](docs/campaign.md) is the index: what is runnable today,
-what is blocked and in what order the blockers must clear.
+| # | Experiment | Application | Runs | Document | Results |
+|---|---|---|---|---|---|
+| 1 | AML obligation deadline | AML Platform | 3 | [doc](docs/experiment-obligation-deadline.md) | [`microservices/aml-platform/eval/rq2/`](microservices/aml-platform/eval/rq2/) |
+| 2 | Regulatory detection matrix | AML Platform | 21 + 3 re-runs | [doc](docs/experiment-regulatory-detection-matrix.md) | [`results/regulatory-detection-matrix/`](results/regulatory-detection-matrix/) |
+| 3 | Interactive detection matrix | TraceFlix | 15 | [doc](docs/experiment-interactive-detection-matrix.md) | [`results/interactive-detection-matrix/`](results/interactive-detection-matrix/) |
+| 4 | Transactional detection matrix | ERP AI-Hybrid | 15 | [doc](docs/experiment-transactional-detection-matrix.md) | [`results/transactional-detection-matrix/`](results/transactional-detection-matrix/) |
+| 5 | Request-class characterisation | all three | 6 request classes | [doc](docs/experiment-request-class-characterisation.md) | [`results/classes/`](results/classes/) |
+| 6 | AI-fault matrix | ERP AI-Hybrid | 9, under two breaker settings | [doc](docs/experiment-ai-fault-matrix.md) | [`results/ai-fault-matrix/`](results/ai-fault-matrix/) |
 
-**Each experiment has its own file beside it**, covering what it asks, what it
-measures, the mechanisms and how they deviate from the declared taxonomy, how
-to run it, what it found, and what it cannot support:
+[`docs/campaign-log.md`](docs/campaign-log.md) records every run that has been
+executed: the commit and configuration that produced it, and the defects it
+exposed. The log is append-only. A gap in a result is marked in place:
+- a dash where the available instrumentation cannot identify the quantity;
+- `n/i` where no application implements the indicator;
+- an absent row where the application or tier was not deployed.
 
-| | |
-|---|---|
-| 1 | [`experiment-obligation-deadline.md`](docs/experiment-obligation-deadline.md) |
-| 2 | [`experiment-regulatory-detection-matrix.md`](docs/experiment-regulatory-detection-matrix.md) |
-| 3 | [`experiment-interactive-detection-matrix.md`](docs/experiment-interactive-detection-matrix.md) |
-| 4 | [`experiment-transactional-detection-matrix.md`](docs/experiment-transactional-detection-matrix.md) |
-| 5 | [`experiment-request-class-characterisation.md`](docs/experiment-request-class-characterisation.md) |
-| 6 | [`experiment-ai-fault-matrix.md`](docs/experiment-ai-fault-matrix.md) |
+**What the measurements show.** Which indicator family detects a fault depends
+on the form of failure that reaches it, not on the fault's name.
 
-[`docs/campaign-log.md`](docs/campaign-log.md) records every run that has
-actually been executed, with the commit and configuration that produced it, and
-the defects each one exposed. It is append-only.
+- **Interactive context.** A two-way network partition makes 97 % of client
+  requests fail, yet neither latency nor error indicators breach. A percentile
+  computed over completed requests never records a request that hangs. The
+  same fault is detected within seconds where the caller fails fast.
+- **Regulatory context.** Faults that halt asynchronous work move no latency
+  or error indicator at all. Only the deadline indicators detect them.
+- **AI on the request path.** The network's share of the critical path falls
+  from 38.5 % to below 1 % once an inference span is on the path. Replacing a
+  deterministic lookup with a model costs 197 times the median latency. Under
+  a `fail_open` circuit breaker, losing the model entirely makes the system
+  look **54 times faster**, while every conventional indicator stays silent.
 
-## Research questions
+## Design rules
 
-| | Question | Status |
-|---|---|---|
-| **RQ1** | Does the classic computation:communication characterisation survive an LLM tier? | metrics implemented, uncollected |
-| **RQ2** | Does time-sensitivity regime determine which SLI can see a fault? | regulatory context measured; three contexts blocked on SLIs |
-| **RQ3** | How does an LLM/RAG tier change tail-at-scale and failure propagation? | factors declared in descriptors |
-| **RQ4** | What does full-fidelity OpenTelemetry cost per request class? | `metrics.telemetry_cost` implemented |
-| **RQ5** | Edge rule vs cloud LLM — where should the decision run? | **out of scope** — ERP's edge tier is descoped |
+**1. The harness imports no application code.** Its only contract with an
+application is to emit OpenTelemetry using the agreed semantic conventions.
+Everything else comes from a YAML descriptor in [`apps/`](apps/), or is read
+back from Tempo, Prometheus and Loki over HTTP. `make check-isolation` enforces
+the rule. It is also why the suite can include an application that we did not
+write.
 
-**The unit of comparison is `(regime × fault × SLI)` — never app-vs-app
-throughput.** The applications differ in everything at once; comparing their
-absolute performance would be unsound, and no result here does so.
+**2. The applications have independent lineage.** If a suite's applications
+share one codebase, one tracer and one team's idioms, it cannot separate
+properties of microservices from properties of its own implementation. The
+three KairosBench applications were built independently, on different stacks
+and with no shared code. A finding that replicates across all three is
+therefore independent of the implementation. `make independence` measures this
+claim instead of asserting it.
 
-## Open work
+**3. The unit of comparison is `(context × fault × indicator)`, never one
+application's throughput against another's.** The applications differ in
+everything at once, so comparing their absolute performance would be unsound,
+and no result here does so.
 
-Ordered. Item 1 blocks everything downstream.
+## Known limitations
 
-1. **Instrument the regime-specific SLIs.** Every SLI in `slis/` marked
-   `status: to-be-instrumented` does not exist yet in the applications. They are
-   the entire point of RQ2 — without them the suite can produce the regulatory
-   row group and latency numbers for the rest, which is close to the
-   single-regime result it exists to challenge.
-2. **Write a fault mapping per application.** `faults/mappings/aml-platform.yaml`
-   is the only one. Each needs Chaos Mesh for the Kubernetes deployments and
-   flagd for the control app, expressed in the same declarative form so the
-   taxonomy stays common.
-3. **Tag a release in the two unpinned application repositories.**
-   `aml-platform` now declares the commit its results came from;
-   `traceflix-platform` and `erp-ai-hybrid` still carry placeholders, so `main`
-   moves under them and their results would not be reproducible.
-4. **Run the TraceFlix live campaign (`TF_LIVE=1`).** Its previously reported
-   numbers came from a simulator; `kb verify` refuses to record a run without
-   the live-mode gate satisfied.
-5. Collect the topology and telemetry-cost tables, which need trace-side and
-   collector-side accounting rather than fault injection.
-6. Decide where the instrument is released, and record it in the paper's
-   Availability section — currently a placeholder.
+- **Context-specific indicators that are not yet instrumented.** Indicators in
+  [`slis/`](slis/) marked `status: to-be-instrumented` are not yet emitted by
+  any application. They include the saga indicators of the transactional
+  context. Where they are missing, the harness records the indicator as
+  unmeasured, never as undetected.
+- **Streaming context.** It is defined but out of scope. ERP AI-Hybrid's
+  IoT/edge tier stays deployed, but no campaign exercises it.
+- **Pinned commits.** `apps/aml-platform.yaml` names the commit its results
+  came from. The TraceFlix and ERP AI-Hybrid descriptors still carry
+  placeholders until those repositories are tagged.
+- **TraceFlix live mode.** TraceFlix also contains a telemetry simulator. The
+  harness refuses to record a TraceFlix run unless the live-mode gate
+  (`TF_LIVE=1`) is set.
+- **Host.** Every campaign runs on a single host, one application at a time.
 
 ## Licence
 
-MIT — as are all three suite applications. The control application is
-Apache-2.0 and is **linked, not vendored** — it is neither relicensed nor
-copied into this repository.
+MIT, as are all three suite applications. The control application is
+Apache-2.0. It is **linked, not vendored**: it is neither relicensed nor copied
+into this repository.

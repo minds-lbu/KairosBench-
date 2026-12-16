@@ -174,6 +174,6 @@ between repetitions and every prior baseline number becomes suspect.
 
 ## 7. Explicitly out of scope
 
-OTA firmware update · LoRaWAN/NB-IoT (adds a radio-stack variable that answers no RQ) ·
+OTA firmware update · LoRaWAN/NB-IoT (adds a radio-stack variable outside the scope of this testbed) ·
 computer-vision item recognition · a production device-management plane · UHF bulk RFID
 (noted as an upgrade path in `hardware.md`, not a phase).

@@ -92,7 +92,7 @@ stack runs with `ERP_DEPTH=full` and the test flips to asserting the real positi
 
 | Symptom | Cause |
 |---|---|
-| Class B returns `503` | `AI_FAILURE_MODE=fail_closed` with the AI layer down. The contrast between modes is the RQ4 finding, so the test accepts it. |
+| Class B returns `503` | `AI_FAILURE_MODE=fail_closed` with the AI layer down. The contrast between the two modes is a measured outcome, so the test accepts it. |
 | A′ comes back `degraded` | Same, on the replacement path. The test then checks the caller is *told* it was degraded rather than being quietly given a wrong answer. |
 | Async poll times out | Kafka or rag-worker is not up. The poll gives up after 20 attempts rather than hanging. |
 | Cold-chain folder 404s on `{{inventory}}` | Running against k8s without port-forwarding 8084. |

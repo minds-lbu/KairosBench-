@@ -246,15 +246,15 @@ scoring without restarting containers. For a clean database, `make down-volumes 
 The per-run procedure, repetition counts and configuration matrix live in
 [`docs/experiment-protocol.md`](experiment-protocol.md). Operationally:
 
-| Target | Benchmark | RQ | Pairing |
-|---|---|---|---|
-| `make bench-b1` | End-to-end latency by request class | RQ1 / RQ3 | A vs A′; B separately |
-| `make bench-b2` | Dependency complexity from traces | RQ1 | Run after b1 has produced traffic |
-| `make bench-b4-baseline` / `bench-b4-ai` | Scalability, 100/500/1000 VUs | RQ2 | Run both |
-| `make bench-b5` | Resilience — kill the AI layer under load | RQ4 | **Repeat under `fail_open` and `fail_closed`; the contrast is the finding** |
-| `make bench-b6-sync` / `bench-b6-async` | Sync vs event-driven AI | RQ3 / RQ4 | The headline experiment — run both |
-| `make bench-b7-c0` / `bench-b7-c1` | Actuation path, rule vs AI decision | RQ1 / RQ4 | **Run both**; repeat per failure mode |
-| `make bench-b8` | Ambient telemetry load over the B1 workload | RQ2 / RQ4 | Closes the "your mesh was idle" validity threat |
+| Target | Benchmark | Pairing |
+|---|---|---|
+| `make bench-b1` | End-to-end latency by request class | A vs A′; B separately |
+| `make bench-b2` | Dependency complexity from traces | Run after b1 has produced traffic |
+| `make bench-b4-baseline` / `bench-b4-ai` | Scalability, 100/500/1000 VUs | Run both |
+| `make bench-b5` | Resilience — kill the AI layer under load | **Repeat under `fail_open` and `fail_closed`; the contrast is the finding** |
+| `make bench-b6-sync` / `bench-b6-async` | Sync vs event-driven AI | The headline experiment — run both |
+| `make bench-b7-c0` / `bench-b7-c1` | Actuation path, rule vs AI decision | **Run both**; repeat per failure mode |
+| `make bench-b8` | Ambient telemetry load over the B1 workload | Closes the "your mesh was idle" validity threat |
 
 B5 and B7 are **paired designs**. A single run of either tells you almost nothing; the
 comparison between the two levels is the result.

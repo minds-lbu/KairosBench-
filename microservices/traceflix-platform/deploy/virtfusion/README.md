@@ -9,13 +9,13 @@ joined by a private **WireGuard** mesh, each running its tier with **Docker Comp
 
 | VM | Role | Type | WG IP | Runs |
 |----|------|------|-------|------|
-| **VM1** | AIOps engine + dashboard | **GPU** | `10.10.0.1` | torch/XGBoost training (RQ4), online/offline experiments, FastAPI + React dashboard |
+| **VM1** | AIOps engine + dashboard | **GPU** | `10.10.0.1` | torch/XGBoost model training, online/offline experiments, FastAPI + React dashboard |
 | **VM2** | TraceFlix services | normal | `10.10.0.2` | movie/actor/review microservices, load-generator, OTel collector |
 | **VM3** | Telemetry backends | normal | `10.10.0.3` | Prometheus, VictoriaMetrics, Loki, Tempo |
 | **VM4** | Public gateway | normal | `10.10.0.4` | Grafana + nginx (TLS + auth) — the only public VM |
 
 **Why the GPU lands on VM1 only:** the sole GPU consumer is the AIOps engine —
-`aiops/ml/models/detectors.py` trains the torch **LSTM** and **fusion** models (RQ4)
+`aiops/ml/models/detectors.py` trains the torch **LSTM** and **fusion** models
 and XGBoost. The microservices and telemetry tiers are pure CPU/IO.
 
 ```
@@ -37,8 +37,8 @@ and XGBoost. The microservices and telemetry tiers are pure CPU/IO.
 ```
 
 > **Two reproduction paths, both work after this deploy:**
-> 1. **Synthetic (default, no wiring needed).** The dashboard on VM1 runs RQ1–RQ4 and
->    the online-vs-offline + cost experiments on synthetic data — VM2/VM3 not required.
+> 1. **Synthetic (default, no wiring needed).** The dashboard on VM1 runs the detection experiments,
+>    including the online-vs-offline and cost experiments, on synthetic data — VM2/VM3 not required.
 > 2. **Live.** VM2 emits real MELT into VM3; VM1's collectors (optional env in
 >    `vm1-gpu/docker-compose.yml`) pull from VM3 for live episodes; Grafana visualises.
 

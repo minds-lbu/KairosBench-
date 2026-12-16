@@ -144,7 +144,7 @@ divergence calculation actually needs.
 
 No new service. The model deepens inside the existing ones, because splitting inventory into
 warehouse-management and inventory-management services would change the Class-A hop count and
-confound RQ1 with a refactor.
+confound the dependency-coupling measurements with a refactor.
 
 | Service | Gains |
 |---|---|

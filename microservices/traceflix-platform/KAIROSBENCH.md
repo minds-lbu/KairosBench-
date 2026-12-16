@@ -1,19 +1,20 @@
 # KairosBench: the interactive context
 
-This application is one of four in the [KairosBench](../kairosbench) suite. It
+This application is one of four in the [KairosBench](../../README.md) suite. It
 occupies the **interactive** time-sensitivity context and carries AI workload
 class **A1** (classical ML on the critical path). This file covers what a
 measurement campaign here produces, how to run one, and what is known to be
 wrong with the result if you read it carelessly. The shared protocol lives in
-the harness, in `kairosbench/docs/campaign.md`; nothing here repeats it.
+the harness, in [`docs/campaign.md`](../../docs/campaign.md); nothing here repeats it.
 
 Two experiments run against this application, each documented in full:
 
-- [experiment 3 — the interactive detection matrix](../kairosbench/docs/experiment-interactive-detection-matrix.md):
+- [experiment 3 — the interactive detection matrix](../../docs/experiment-interactive-detection-matrix.md):
   the control row group, and the only one injected with Chaos Mesh.
-- [experiment 5 — request-class characterisation](../kairosbench/docs/experiment-request-class-characterisation.md):
+- [experiment 5 — request-class characterisation](../../docs/experiment-request-class-characterisation.md):
   topology and telemetry volume for the browse class.
 
+    $env:KB_HOME = (Resolve-Path ..\..).Path   # PowerShell; bash: export KB_HOME=$(cd ../.. && pwd)
     $env:TF_LIVE = "1"                        # PowerShell; the gate is enforced
     python scripts/kb_campaign.py --check     # preconditions
     python scripts/kb_campaign.py             # the interactive matrix, ~2 h
@@ -72,7 +73,7 @@ the system" are different claims, and only the second licenses reading a cell.
 
 ## What it found
 
-Full detail, provenance and deviations: `kairosbench/docs/campaign-log.md`,
+Full detail, provenance and deviations: [`docs/campaign-log.md`](../../docs/campaign-log.md),
 run 005. Three repetitions per configuration, all injections verified.
 
 | Fault | Latency | Error | client failures | p99 during injection |
