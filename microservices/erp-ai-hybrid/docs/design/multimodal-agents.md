@@ -144,8 +144,8 @@ the sweep.
 
 ## 5. Request classes and factors
 
-See [metrics-addendum.md § Multimodal track](metrics-addendum.md#multimodal-track--classes-c2c3-staged)
-for the class definitions, the six factors, the metric rows and the CI checks.
+The class definitions, the six factors, the metric rows and the CI checks are part of
+the multimodal track's measurement plan.
 
 ## 6. Invariant impact
 

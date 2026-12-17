@@ -254,8 +254,6 @@ Restore by restarting the backend without the `KUBECONFIG` override.
 
 ## Related
 
-- [`DATA_LABELLING.md`](DATA_LABELLING.md) — the label schema both paths emit.
-- [`INTEGRATION.md`](INTEGRATION.md) — metric-name mapping and the collector flow.
 - `streaming/cluster_detect.py` — the engine, and why it refuses rather than
   falls back.
 - `collectors/chaos.py` — how a CR becomes a label, and why `AllInjected` matters.

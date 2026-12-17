@@ -2,7 +2,7 @@
 
 This document explains **how the code is organised** and **why**. For the domain
 model itself, read [`BUSINESS_LOGIC.md`](BUSINESS_LOGIC.md); for what the
-platform is measured with, [`../eval/README.md`](../eval/README.md).
+platform is measured with, the measurement harness in `eval/`.
 
 It covers three layers that are built to different standards on purpose:
 
@@ -358,7 +358,7 @@ Two consequences worth knowing before reading a measurement:
   detector, three different sets of observable signals. The live pipeline and the
   scored detector are the same algorithm and not the same execution.
 
-The harness itself is described in [`../eval/README.md`](../eval/README.md). Its
+The harness itself lives in `eval/`. Its
 one architectural rule is that it fails closed: no default value, no fallback, no
 demo mode, and no artifact without a provenance stamp.
 

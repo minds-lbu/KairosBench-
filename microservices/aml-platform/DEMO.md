@@ -8,7 +8,6 @@
 > | [`DEMO_K8S.md`](DEMO_K8S.md) | The three AML services on Docker Desktop Kubernetes |
 > | [`fullDemo.md`](fullDemo.md) | **Everything**: AML + the AIOps pipeline + Ollama + dashboard, with verification at each step |
 > | [`Dockerbuild.md`](Dockerbuild.md) | Images and the local registry |
-> | [`eval/RUNBOOK.md`](eval/RUNBOOK.md) | Cold machine to a scored measurement campaign |
 
 ---
 

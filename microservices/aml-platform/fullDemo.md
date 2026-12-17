@@ -8,7 +8,6 @@
 > | [`DEMO_K8S.md`](DEMO_K8S.md) | The three AML services on Docker Desktop Kubernetes |
 > | [`fullDemo.md`](fullDemo.md) | **Everything**: AML + the AIOps pipeline + Ollama + dashboard, with verification at each step |
 > | [`Dockerbuild.md`](Dockerbuild.md) | Images and the local registry |
-> | [`eval/RUNBOOK.md`](eval/RUNBOOK.md) | Cold machine to a scored measurement campaign |
 
 ---
 
@@ -615,7 +614,7 @@ make pf-dashboard
 
 ```bash
 make pf-obs
-# Grafana    → http://localhost:3000  (admin / <generated at install>)
+# Grafana    → http://localhost:3000  (user admin; password: see "Grafana" below)
 # Prometheus → http://localhost:9090
 ```
 
@@ -1530,12 +1529,11 @@ Outcomes feed back into the LoRA training buffer automatically via feedback-serv
 
 Open `http://localhost:3000`.
 
-| Field | Value |
-|---|---|
-| Username | `admin` |
-| Password | `<generated at install>` |
+Log in as `admin`. The Helm chart generates a random admin password when it
+installs Grafana, so every cluster has its own. Read it with the command below,
+then set a password of your own under **Profile → Change password**.
 
-> Retrieve at any time (PowerShell):
+> Retrieve the generated password (PowerShell):
 > ```powershell
 > $pw = kubectl get secret -n monitoring kube-prom-stack-grafana -o jsonpath="{.data.admin-password}"
 > [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($pw))

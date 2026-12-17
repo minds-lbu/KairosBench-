@@ -117,7 +117,7 @@ proposal. Classic safety-stock formulation, matching `MARC-MINBE` semantics:
 ROP = μ_demand × L + z · σ_demand · √L
 ```
 
-This is *also* the D0 baseline recommender ([admin-and-recommendation.md §3](admin-and-recommendation.md)),
+This is *also* the D0 baseline recommender,
 which is why Phase 8 depends on Phase 5: without `lead_time_days` and demand history there is
 no rule baseline to compare RAG against.
 
@@ -259,8 +259,7 @@ ERP_DEPTH=full   # plant/sloc/bin/batch + posted document.
 
 Do not flip the default until B1/B2/B4 have been re-run under `full` and both sets are recorded
 with timestamped manifests. The cost of ERP domain realism in a microservices baseline is a
-number worth reporting on purpose, and it is worthless if it is measured by accident. See
-[README.md §5](README.md).
+number worth reporting on purpose, and it is worthless if it is measured by accident.
 
 ## 7. What is deliberately not inherited
 

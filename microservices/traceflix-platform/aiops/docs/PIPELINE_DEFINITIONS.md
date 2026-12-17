@@ -1,10 +1,7 @@
 # Pipeline Definitions — Online vs Offline
 
 Short, precise definitions of the two anomaly-detection pipelines in this repo,
-as they are actually implemented. For the full comparison and external sources
-see [`ONLINE_VS_OFFLINE.md`](ONLINE_VS_OFFLINE.md); for the end-to-end walkthrough
-see [`ONLINE_PIPELINE.md`](ONLINE_PIPELINE.md); for how the *labelled* telemetry
-below gets its ground truth see [`DATA_LABELLING.md`](DATA_LABELLING.md).
+as they are actually implemented.
 
 ## Offline pipeline
 
@@ -61,5 +58,4 @@ four mechanisms:
 > offline model decays to **F1 ≈ 0.36** (against a trivial floor of 0.292) while
 > the online model holds at **≈ 0.97** once traces are present — but the two
 > adaptive policies are **tied** under thin telemetry, and on a *stationary*
-> stream the frozen model is the best of the three. See
-> [`ONLINE_PIPELINE.md`](ONLINE_PIPELINE.md).
+> stream the frozen model is the best of the three.

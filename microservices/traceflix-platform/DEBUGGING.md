@@ -2,8 +2,7 @@
 
 How to find a fault in the platform, by layer. Complements
 [`DEPLOYMENT.md`](DEPLOYMENT.md) (which covers bring-up and has a
-symptom→cause→fix table for the recurring deployment failures) and
-[`DEMO.md`](DEMO.md) (the guided tour).
+symptom→cause→fix table for the recurring deployment failures).
 
 > **`make` is blocked on the Windows dev machine.** Smart App Control refuses
 > Chocolatey's unsigned `make.exe`, so every `make <target>` below is written as

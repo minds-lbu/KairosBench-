@@ -42,7 +42,6 @@ you must record — see §6.3.
 |---|---|
 | Install and operate the system | **this document** |
 | See the repository layout and per-service detail | [`README.md`](../README.md) |
-| Know exactly how a number is defined and collected | [`docs/metrics.md`](metrics.md) — the methodology spine |
 | Run a paper-grade experiment | [`docs/experiment-protocol.md`](experiment-protocol.md) |
 | Understand the service topology | [`docs/architecture.md`](architecture.md) |
 | Understand the Phase 5 ERP domain model | [`docs/design/erp-domain.md`](design/erp-domain.md) |
@@ -206,9 +205,7 @@ Set them in `.env`, then recreate the affected services.
 ≥10 repetitions, 60 s warm-up discarded, randomised run order, Mann-Whitney U with
 Cliff's delta. Never report a point comparison. The full procedure — including the
 configuration matrix and the validity threats to address — is in
-[`docs/experiment-protocol.md`](experiment-protocol.md); the metric definitions are in
-[`docs/metrics.md`](metrics.md). **Any new measurement gets a row in `metrics.md` before
-it gets code.**
+[`docs/experiment-protocol.md`](experiment-protocol.md).
 
 ---
 

@@ -8,7 +8,7 @@ once and understand every decision the domain models make.
 > If you want to know *how* the code is structured, read
 > [`ARCHITECTURE.md`](ARCHITECTURE.md).
 > If you want to know *what the platform is measured with*, read
-> [`../eval/README.md`](../eval/README.md).
+> the measurement harness in `eval/`.
 > This document is about **the business**.
 
 ---
@@ -614,7 +614,7 @@ into the case-creation request, and onward into the case's own events.
 A single causal chain spans both services. The detection model can
 reason over that chain.
 
-What that buys the measurement side is in [`../eval/README.md`](../eval/README.md):
+What that buys the measurement side (the harness in `eval/`):
 the same causal chain is what a fault-injection trial's ground truth is checked
 against, and the same labels are what the detector's features are built from.
 

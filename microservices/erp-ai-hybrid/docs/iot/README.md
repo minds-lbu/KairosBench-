@@ -9,14 +9,12 @@ Shipped so far: `services/iot-ingest` (64 tests), `ai/device-sim` (33 tests),
 `devices/edge/edge-agent` (19 tests), Mosquitto in compose, the IoT knowledge corpus,
 `make bench-b7-c0` / `bench-b7-c1` / `bench-b8`. Not yet run: any measurement pass.
 
-Companion docs: [hardware.md](hardware.md) (bill of materials, wiring, calibration) ·
-[device-protocol.md](device-protocol.md) (envelope schema, topics, trace context, device trust) ·
-[metrics-addendum.md](metrics-addendum.md) (proposed rows for `docs/metrics.md`).
+Companion doc: [device-protocol.md](device-protocol.md) (envelope schema, topics, trace context, device trust).
 
-**Forward-looking:** [docs/design/](../design/README.md) extends this to a 10–50 node BLE fleet
+**Forward-looking:** `docs/design/` extends this to a 10–50 node BLE fleet
 and adds Phases 5–9 (ERP domain depth, RBAC knowledge projection, admin surface,
 recommendation). Phase 3 below is the WiFi/MQTT rig; the BLE arm is Phase 9 and needs a BLE-5
-board — see [ble-transport.md §1](../design/ble-transport.md).
+board.
 
 ## 1. The governing decision
 

@@ -151,7 +151,7 @@ if each SKU's stock position is INTERNAL.
 **5 — The device is not a user.** `iot-ingest` calls `llm-gateway` on behalf of a *device*, and
 a device performs no interactive login (device-protocol §4). If that call inherits an
 administrative context, then the C1 path is a privilege-escalation channel: anyone who can
-spoof a BLE advert ([ble-transport.md §6](ble-transport.md)) reaches restricted corpora through
+spoof a BLE advert reaches restricted corpora through
 it. The Class-C context is `SVC_IOT` scoped to the device's site and zone, ceiling `RESTRICTED`,
 and it must be *narrower* than any human role, not wider.
 
@@ -174,7 +174,7 @@ distributions are reported alone, never against B.
 
 ## 6. Metrics
 
-Rows staged in [metrics-addendum.md](metrics-addendum.md). One of them is not a metric:
+One of the staged rows is not a metric:
 
 **Cross-role leakage rate must be zero, and it is a correctness gate, not a performance
 number.** Implement it as an adversarial test suite, not a benchmark: for every projected
