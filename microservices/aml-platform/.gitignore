@@ -65,7 +65,6 @@ paper_ICPE/
 # campaign), eval/README.md (what the harness is), eval/results/README.md.
 eval/FILL_TBD.md
 eval/MEASUREMENT_MAP.md
-KAIROSBENCH.md
 docs/research-design.md
 # k6 and campaign runtime logs. eval/results/k6-sustained.err reached 13 GB of
 # repeated "Request Failed ... EOF" warnings on 2026-08-25 and was staged whole

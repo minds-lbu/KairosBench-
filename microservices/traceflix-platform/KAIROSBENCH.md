@@ -1,6 +1,6 @@
 # KairosBench: the interactive context
 
-This application is one of four in the [KairosBench](../../README.md) suite. It
+This application is one of the three in the [KairosBench](../../README.md) suite. It
 occupies the **interactive** time-sensitivity context and carries AI workload
 class **A1** (classical ML on the critical path). This file covers what a
 measurement campaign here produces, how to run one, and what is known to be
@@ -40,13 +40,12 @@ it does not, so a difference between rows is attributable to the fault alone.
 telemetry simulator, not from the running cluster.** The harness refuses to
 record a run unless `TF_LIVE=1` is set, and the campaign script refuses to
 start without it. Do not remove the gate. It is the single cheapest protection
-against publishing generated numbers as measured ones, and this project has
-already been bitten once by exactly that failure.
+against publishing generated numbers as measured ones.
 
 ## What a campaign here measures
 
 `interactive-detection-matrix` applies the common fault taxonomy through
-**Chaos Mesh**, which is the mechanism the paper declares — this is the one
+**Chaos Mesh**, which is the mechanism the fault taxonomy declares — this is the one
 application in the suite where no substitution is needed. Five configurations,
 three repetitions, randomised order.
 

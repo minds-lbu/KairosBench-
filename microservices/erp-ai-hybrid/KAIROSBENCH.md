@@ -1,6 +1,6 @@
 # KairosBench: the transactional context
 
-This application is one of four in the [KairosBench](../../README.md) suite. It
+This application is one of the three in the [KairosBench](../../README.md) suite. It
 contributes the **transactional** context — a millisecond-scale order saga —
 and the AI classes **A2** (augmentation) and **A3** (replacement of a
 deterministic path). This file covers what a campaign here produces today, what
@@ -16,13 +16,12 @@ Three experiments run against this application, each documented in full:
 - [experiment 5 — request-class characterisation](../../docs/experiment-request-class-characterisation.md):
   the architectural tax, 197x at the median.
 
-> **The IoT/edge tier is out of scope (2026-08-13, supervisor's decision.)**
+> **The IoT/edge tier is out of scope.**
 > `iot-ingest`, `edge-agent`, `mosquitto` and `device-sim` stay in the
 > deployment and keep running — they are part of the application, and the
 > measured saga should see a realistic neighbour — but no campaign exercises
-> them, the streaming indicators are not instrumented, and the paper reports no
-> streaming row group and no edge-versus-cloud placement result. Nothing below
-> asks you to work on them.
+> them, the streaming indicators are not instrumented, and the suite reports no
+> streaming row group and no edge-versus-cloud placement result.
 
     $env:KB_HOME = (Resolve-Path ..\..).Path   # PowerShell; bash: export KB_HOME=$(cd ../.. && pwd)
     python scripts/kb_campaign.py --check     # preconditions
@@ -52,11 +51,10 @@ The families that make the context *transactional* are not. All three are
 None of those metric names occurs anywhere in this repository. The harness
 skips the indicators, records which it skipped in the run's provenance, and
 leaves the context-specific column **unmeasured**. Unmeasured is not
-undetected, and it must not be transcribed into the paper as one.
+undetected, and it must not be reported as one.
 
 The streaming context — the IoT tier's staleness and ingestion completeness —
-is out of scope and has no campaign. It is not on this list and should not be
-worked on.
+is out of scope and has no campaign.
 
 So the prediction this application is built to test is the one it cannot test
 yet: that a compensating saga returns success at the API boundary, so the error
@@ -108,7 +106,7 @@ of the dependency rather than of one caller's view of it.
 
 All of it is in force in **every phase of every run, baseline included**, so it
 is part of the measured baseline rather than part of any fault. It lives in
-[`faults/docker/erp-ai-hybrid.override.yml`](../../faults/docker/erp-ai-hybrid.override.yml), not in this repository:
+[`faults/docker/erp-ai-hybrid.override.yml`](../../faults/docker/erp-ai-hybrid.override.yml), not in the application's own files:
 
 - **Toxiproxy** carrying the calls to inventory-service, so F1 and F2 can be
   injected on a connection rather than in application code.
@@ -178,12 +176,9 @@ whatever the sampling interval.
    HELD and COMMITTED are disjoint, so the difference goes negative as commits
    accumulate and satisfies `< 1` forever. The gauges are implemented as named;
    what needs deciding is the expression and the objective. The hypotheses are
-   pre-registered, so agree the change with the supervisor and record it before
-   any run uses it.
+   pre-registered, so record the change before any run uses it.
 3. **Tag the repository** and set `commit:` in `apps/erp-ai-hybrid.yaml`; it
    still reads `TBD-tag-the-repository-first`. The last campaign ran against an
    uncommitted tree and had to record a diff to stay reproducible.
 4. **Re-run the transactional matrix** once the saga counters exist, so the
    third column is filled by the same campaign that filled the other two.
-
-The IoT staleness gauge used to be item 3 on this list. It is not any more.

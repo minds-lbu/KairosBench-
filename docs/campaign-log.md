@@ -443,9 +443,8 @@ error family fires at 8 s.
 with about 24 obligations in the 60 s trailing window, one still in flight puts
 the ratio at 0.958 against an objective of 0.99. Nothing is lost and nothing is
 late — the objective is finer grained than the window can resolve. The
-indicator is pre-registered (§5.7 of the paper), so it is reported unchanged
-and the defect is recorded in the paper's `STATUS.md` for the supervisor to
-rule on. Under F4 and F5 the same indicator goes to 0.000, so the two cases are
+indicator is pre-registered, so it is reported unchanged and the defect is
+recorded as open. Under F4 and F5 the same indicator goes to 0.000, so the two cases are
 not confusable in the data even though both read "yes" in the table.
 
 ### Defect found and corrected mid-campaign
@@ -652,8 +651,8 @@ which nothing failed is indistinguishable from a run in which nothing was
 measured. Both read `no data` in a single repetition; the cells above read
 `no` because at least one repetition of each configuration recorded a defined
 zero. The defect affects all four row groups, since every profile inherits this
-family unchanged. It is recorded in the paper's `STATUS.md` and is **not** fixed
-here: it is a pre-registered indicator, and correcting the query after seeing
+family unchanged. It is recorded as open and is **not** fixed here: it is a
+pre-registered indicator, and correcting the query after seeing
 the data is a change to agree and re-run, not to make quietly.
 
 **Transcribed into:** Table V (Interactive rows), §6.2.

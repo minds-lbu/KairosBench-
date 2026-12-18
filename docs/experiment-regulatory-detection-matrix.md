@@ -141,9 +141,8 @@ therefore reports the F2 row at the total-failure rate, and this row is why the
 about 24 obligations in the trailing window, a single one still in flight puts
 the ratio at 0.958 against an objective of 0.99. Nothing is lost and nothing is
 late. Under F4 and F5 the same indicator goes to 0.000, so the two cases are
-not confusable in the data even though both read "yes". The defect is recorded
-in the paper's `STATUS.md`; the indicator is pre-registered, so it is reported
-as measured rather than quietly re-specified.
+not confusable in the data even though both read "yes". The indicator is
+pre-registered, so it is reported as measured rather than quietly re-specified.
 
 ## What it cannot support
 

@@ -64,9 +64,9 @@ running.
 4. **Three indicator defects are open**, each found by a campaign and each
    affecting cells already reported: the error-rate query is undefined when
    nothing fails, `pipeline-completeness` breaches at its own quantisation
-   floor, and `reservation-leak` does not compute. All three are recorded in
-   the paper's `STATUS.md`. They are pre-registered indicators, so they are
-   reported as measured and corrected only by agreement.
+   floor, and `reservation-leak` does not compute. They are pre-registered
+   indicators, so they are reported as measured and corrected only by
+   agreement.
 
 Cleared since this file was written: `kb run` exists, with a campaign spec
 format, a fault-mapping format per application, Chaos Mesh and container-level
